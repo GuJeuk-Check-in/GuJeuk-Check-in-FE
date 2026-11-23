@@ -44,6 +44,30 @@ export interface UsageStatusResponse {
   usageStatus: UsageStatus;
 }
 
+export interface UsageHistoryItem {
+  id: number;
+  purpose: number;
+  name: string;
+  count: number | null;
+  visitDate: string;
+  startTime: string;
+  endTime: string;
+  seat: number | null;
+}
+
+export interface UsageHistoryListResponse {
+  content: UsageHistoryItem[];
+  pageable: { pageNumber: number; pageSize: number };
+  totalElements: number;
+  totalPages: number;
+  last: boolean;
+}
+
+export interface UsageHistoryListRequest {
+  page: number;
+  purpose?: number;
+}
+
 export interface UsageGroup {
   id: 'pc' | 'pingPong' | 'sing';
   label: string;
@@ -60,6 +84,8 @@ export interface UsageHistoryDetailResponse {
   seat: number | null;
   count: number | null;
 }
+
+export type UpdateUsageHistoryRequest = UsageHistoryDetailResponse;
 
 interface UsageHistoryDetailBase {
   purpose: number;
