@@ -3,47 +3,58 @@ import type { UsageHistoryRecord } from '@entities/usage';
 import { adminTokens } from '@center/tokens';
 import { PageTitle } from '@shared/ui';
 import styled from '@emotion/styled';
-import { useMemo, useState } from 'react';
 import { FaCheck } from 'react-icons/fa6';
+
+interface PurposeFilter {
+  id: number;
+  name: string;
+}
 
 interface UsageHistoryBoardProps {
   records: readonly UsageHistoryRecord[];
+  purposeFilters: readonly PurposeFilter[];
+  selectedPurposeId: number | null;
+  hasMore: boolean;
+  isLoadingMore: boolean;
+  onSelectPurpose: (purposeId: number | null) => void;
+  onLoadMore: () => void;
   onDelete: (record: UsageHistoryRecord) => void;
 }
 
 const ALL = '전체';
 
-export const UsageHistoryBoard = ({ records, onDelete }: UsageHistoryBoardProps) => {
-  const [selected, setSelected] = useState(ALL);
-
-  const filters = useMemo(
-    () => [ALL, ...new Set(records.map((record) => record.purposeName))],
-    [records],
-  );
-  const visibleRecords = selected === ALL
-    ? records
-    : records.filter((record) => record.purposeName === selected);
+export const UsageHistoryBoard = ({
+  records,
+  purposeFilters,
+  selectedPurposeId,
+  hasMore,
+  isLoadingMore,
+  onSelectPurpose,
+  onLoadMore,
+  onDelete,
+}: UsageHistoryBoardProps) => {
+  const filters = [{ id: null, name: ALL }, ...purposeFilters];
 
   return (
     <Container>
       <Title>종료된 이용대장 신청서</Title>
       <FilterList role="group" aria-label="이용 목적 필터">
-        {filters.map((filter) => (
+        {filters.map(({ id, name }) => (
           <FilterChip
-            key={filter}
+            key={id ?? ALL}
             type="button"
-            aria-pressed={selected === filter}
-            $active={selected === filter}
-            onClick={() => setSelected(filter)}
+            aria-pressed={selectedPurposeId === id}
+            $active={selectedPurposeId === id}
+            onClick={() => onSelectPurpose(id)}
           >
-            {selected === filter && <FaCheck size="12px" aria-hidden="true" />}
-            {filter}
+            {selectedPurposeId === id && <FaCheck size="12px" aria-hidden="true" />}
+            {name}
           </FilterChip>
         ))}
       </FilterList>
-      {visibleRecords.length > 0 ? (
+      {records.length > 0 ? (
         <List aria-label="종료된 이용대장 목록">
-          {visibleRecords.map((record) => (
+          {records.map((record) => (
             <li key={record.id}>
               <UsageHistoryCard record={record} onDelete={() => onDelete(record)} />
             </li>
@@ -51,6 +62,11 @@ export const UsageHistoryBoard = ({ records, onDelete }: UsageHistoryBoardProps)
         </List>
       ) : (
         <EmptyState role="status">종료된 이용대장 기록이 없습니다.</EmptyState>
+      )}
+      {hasMore && (
+        <MoreButton type="button" onClick={onLoadMore} disabled={isLoadingMore}>
+          {isLoadingMore ? '불러오는 중...' : '더보기'}
+        </MoreButton>
       )}
     </Container>
   );
@@ -111,6 +127,25 @@ const List = styled.ul`
   margin: 0;
   padding: 0;
   list-style: none;
+`;
+
+const MoreButton = styled.button`
+  display: block;
+  min-width: 180px;
+  height: 48px;
+  margin: 32px auto 0;
+  border: 1px solid ${({ theme }) => adminTokens(theme).colors.cardBorder};
+  border-radius: 32px;
+  background: ${({ theme }) => adminTokens(theme).colors.white};
+  color: ${({ theme }) => adminTokens(theme).colors.primaryDark};
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+
+  &:disabled {
+    cursor: default;
+    opacity: 0.6;
+  }
 `;
 
 const EmptyState = styled.p`

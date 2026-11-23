@@ -1,15 +1,31 @@
+import { useState } from 'react';
 import { Modal } from '@center/ui/modal';
 import { ConfirmModal } from '@shared/ui/ConfirmModal';
 import { useDeleteUsageHistory } from '@features/usage/delete-history';
 import { UsageHistoryBoard } from '@widgets/usage';
-import { previewUsageHistory } from './model/previewUsageHistory';
+import { findPurposeName, usePurposeOptions } from '@entities/purpose';
+import { toUsageHistoryRecords, useUsageHistory } from '@entities/usage';
 
 const UsageHistory = () => {
   const { modal, confirmModal, handleDelete } = useDeleteUsageHistory();
+  const [selectedPurposeId, setSelectedPurposeId] = useState<number | null>(null);
+  const { options } = usePurposeOptions();
+  const { data, hasNextPage, isFetchingNextPage, fetchNextPage } = useUsageHistory(selectedPurposeId ?? undefined);
+
+  const records = toUsageHistoryRecords(data ?? [], (purposeId) => findPurposeName(options, purposeId) ?? '');
 
   return (
     <>
-      <UsageHistoryBoard records={previewUsageHistory} onDelete={handleDelete} />
+      <UsageHistoryBoard
+        records={records}
+        purposeFilters={options}
+        selectedPurposeId={selectedPurposeId}
+        hasMore={hasNextPage}
+        isLoadingMore={isFetchingNextPage}
+        onSelectPurpose={setSelectedPurposeId}
+        onLoadMore={fetchNextPage}
+        onDelete={handleDelete}
+      />
       <Modal isOpen={modal.isOpen} config={modal.config} onClose={modal.closeModal} />
       <ConfirmModal isOpen={confirmModal.isOpen} config={confirmModal.config} onClose={confirmModal.closeModal} />
     </>
