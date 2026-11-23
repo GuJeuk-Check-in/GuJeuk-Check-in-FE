@@ -1,52 +1,81 @@
 import { useState } from 'react';
 import styled from '@emotion/styled';
-import { adminTokens } from '@center/tokens';
 import { Modal, useModal } from '@center/ui/modal';
 import { ActionButton, CancelButton, EditButton, BackLink, DetailPanel } from '@shared/ui';
-import { applyUsageHistoryPatch, UsageHistoryDetailFields, validateUsageHistoryDetail } from '@entities/usage';
+import {
+  applyUsageHistoryPatch,
+  toUpdateUsageHistoryRequest,
+  UsageHistoryDetailFields,
+  validateUsageHistoryDetail,
+} from '@entities/usage';
+import { useUpdateUsageHistory } from '@features/usage/update-history';
 import { useUnsavedChanges } from '@shared/lib/useUnsavedChanges';
 import { ConfirmModal } from '@shared/ui/ConfirmModal';
-import { openApiPendingNotice } from '@shared/lib/openApiPendingNotice';
 import { openInputCheckNotice } from '@shared/lib/openInputCheckNotice';
 import type { UsageHistoryDetail, UsageTimeField } from '@entities/usage';
 
 interface UsageHistoryDetailViewProps {
-  readonly detail?: UsageHistoryDetail;
+  readonly historyId: number;
+  readonly detail: UsageHistoryDetail;
 }
 
-export const UsageHistoryDetailView = ({ detail }: UsageHistoryDetailViewProps) => {
+export const UsageHistoryDetailView = ({ historyId, detail }: UsageHistoryDetailViewProps) => {
+  const [saved, setSaved] = useState(detail);
   const [draft, setDraft] = useState(detail);
   const [isEditing, setIsEditing] = useState(false);
   const [openField, setOpenField] = useState<UsageTimeField | null>(null);
   const modal = useModal();
-  const { isDirty, guard } = useUnsavedChanges({ value: draft, initial: detail, enabled: isEditing });
+  const { mutate, isPending } = useUpdateUsageHistory();
+  const { isDirty, guard } = useUnsavedChanges({ value: draft, initial: saved, enabled: isEditing });
 
   const handleEdit = () => setIsEditing(true);
 
   const handleCancel = () => {
-    setDraft(detail);
+    setDraft(saved);
     setOpenField(null);
     setIsEditing(false);
   };
 
   const handleSave = () => {
-    const error = draft && validateUsageHistoryDetail(draft);
+    const error = validateUsageHistoryDetail(draft);
     if (error) {
       openInputCheckNotice(modal, error);
       return;
     }
-    openApiPendingNotice(modal, '수정');
+    if (isPending) return;
+
+    mutate(
+      { id: historyId, payload: toUpdateUsageHistoryRequest(draft) },
+      {
+        onSuccess: () => {
+          setSaved(draft);
+          setOpenField(null);
+          setIsEditing(false);
+          modal.openModal({
+            title: '수정되었습니다',
+            subtitle: '이용 기록이 저장되었습니다.',
+            buttons: [{ label: '확인', onClick: modal.closeModal }],
+          });
+        },
+        onError: () => {
+          modal.openModal({
+            title: '수정에 실패했습니다',
+            subtitle: '이용 기록을 수정하지 못했습니다. 입력한 내용을 확인한 뒤 다시 시도해주세요.',
+            buttons: [{ label: '확인', onClick: modal.closeModal }],
+          });
+        },
+      },
+    );
   };
 
   return (
     <Card>
       <BackLink to="/usage/history" label="종료된 이용대장 목록으로" />
-      {draft ? (
-        <Content>
+      <Content>
           <UsageHistoryDetailFields
             detail={draft}
             isEditing={isEditing}
-            onChange={(patch) => setDraft((previous) => previous && applyUsageHistoryPatch(previous, patch))}
+            onChange={(patch) => setDraft((previous) => applyUsageHistoryPatch(previous, patch))}
             openField={openField}
             onOpenFieldChange={setOpenField}
           />
@@ -54,16 +83,13 @@ export const UsageHistoryDetailView = ({ detail }: UsageHistoryDetailViewProps) 
             {isEditing ? (
               <>
                 <CancelButton content="취소" onClick={handleCancel} />
-                <ActionButton content="저장" onClick={handleSave} disable={!isDirty} />
+                <ActionButton content="저장" onClick={handleSave} disable={!isDirty || isPending} />
               </>
             ) : (
               <EditButton content="수정" onClick={handleEdit} />
             )}
           </Actions>
-        </Content>
-      ) : (
-        <StatusText role="status">종료된 이용대장 기록을 찾을 수 없습니다.</StatusText>
-      )}
+      </Content>
       <Modal isOpen={modal.isOpen} config={modal.config} onClose={modal.closeModal} />
       <ConfirmModal isOpen={guard.isOpen} config={guard.config} onClose={guard.onClose} />
     </Card>
@@ -86,11 +112,4 @@ const Actions = styled.div`
   display: flex;
   justify-content: center;
   gap: 3rem;
-`;
-
-const StatusText = styled.p`
-  margin: 0;
-  color: ${({ theme }) => adminTokens(theme).colors.secondaryText};
-  font-size: 20px;
-  line-height: 1.6;
 `;
