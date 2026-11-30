@@ -7,3 +7,4 @@ export { MAX_GRADE_BY_SCHOOL_TYPE } from './lib/formatUserDetail';
 export { UserInformationCard } from './ui/UserInformationCard';
 export { UserDetailFields } from './ui/UserDetailFields';
 export { prepareUserUpdate } from './lib/prepareUserUpdate';
+export { getUserExcel } from './api/user.api';

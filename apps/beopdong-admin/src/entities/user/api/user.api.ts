@@ -1,4 +1,4 @@
-import { axiosInstance } from '@shared/api';
+import { axiosInstance, fetchExcelFile } from '@shared/api';
 import type { UpdateUserRequest, UserDetail, UserListResponse, UserSearchResponse } from '../model/types';
 
 type UserDetailResponse = Omit<UserDetail, 'route'> & { route: UserDetail['route'] | '기타' };
@@ -28,3 +28,6 @@ export const getUserDetail = async (userId: string, signal: AbortSignal): Promis
 export const updateUser = async (userId: string, request: UpdateUserRequest): Promise<void> => {
   await axiosInstance.patch(`/user/${userId}`, request);
 };
+
+export const getUserExcel = (yearMonth: string) =>
+  fetchExcelFile(`/organ/excel/user/${yearMonth}`, `${yearMonth} 회원 목록.xlsx`);
