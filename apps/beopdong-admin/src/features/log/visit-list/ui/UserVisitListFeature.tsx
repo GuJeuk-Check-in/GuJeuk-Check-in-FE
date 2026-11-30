@@ -9,6 +9,7 @@ import { useRef, useState } from 'react';
 import { useConfirmDelete } from '@shared/lib/useConfirmDelete';
 import { useLoadFailureModal } from '@shared/lib/useLoadFailureModal';
 import { useConfirmModal } from '@shared/lib/useConfirmModal';
+import { useNow } from '@shared/lib/useNow';
 import { isNotFoundError } from '@shared/lib/isNotFoundError';
 import { PageTitle } from '@shared/ui';
 
@@ -32,6 +33,7 @@ const DELETE_MESSAGES = {
   pendingSubtitle: '현재 기록은 삭제되지 않았습니다.',
 };
 
+const CHECK_OUT_REFRESH_INTERVAL_MS = 60 * 1000;
 const CHECK_OUT_FAILURE_MESSAGE = '퇴실 처리하지 못했습니다. 잠시 후 다시 시도해주세요.';
 
 const EMPTY_MESSAGE = '방문 기록이 없습니다.';
@@ -64,6 +66,7 @@ export const UserVisitListFeature = ({
   const { confirmModal: checkOutModal, openConfirm: openCheckOutConfirm } = useConfirmModal();
   const [isCheckingOut, setIsCheckingOut] = useState(false);
   const checkOutInFlight = useRef(false);
+  const now = useNow(CHECK_OUT_REFRESH_INTERVAL_MS);
   const failureModal = useLoadFailureModal({
     title: '방명록을 불러오지 못했어요',
     isError,
@@ -119,7 +122,11 @@ export const UserVisitListFeature = ({
                 isDeleting={isDeleting}
                 onDelete={() => handleDelete(visit)}
                 isCheckingOut={isCheckingOut}
-                onCheckOut={onCheckOut && (() => handleCheckOut(visit))}
+                onCheckOut={
+                  onCheckOut && visit.checkOutDeadline && now < visit.checkOutDeadline
+                    ? () => handleCheckOut(visit)
+                    : undefined
+                }
               />
             </li>
           ))}

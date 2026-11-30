@@ -1,5 +1,6 @@
 import { formatPhone, toPhoneDigits } from '@center/ui/form';
 import { findPurposeId, findPurposeName, type PurposeOption } from '@entities/purpose';
+import { getCheckOutDeadline } from './getCheckOutDeadline';
 import { isAdultAge } from './isAdultAge';
 import type {
   AdultVisitDetailResponse,
@@ -33,7 +34,7 @@ export const toVisitSummary = (dto: VisitListItemDto, options: readonly PurposeO
   name: dto.name,
   purposes: dto.purpose.map((id) => purposeNameById(options, id)),
   visitDate: dto.visitDate,
-  canCheckOut: dto.checkedOut === false,
+  checkOutDeadline: dto.checkedOut === false ? getCheckOutDeadline(dto.visitDate, dto.visitTime) : null,
 });
 
 const isAdultDetail = (dto: VisitDetailResponse): dto is AdultVisitDetailResponse => isAdultAge(dto.age);
