@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { LuCircleAlert } from 'react-icons/lu';
+import { isAxiosError } from 'axios';
 import { isNotFoundError } from './isNotFoundError';
 import { useConfirmModal } from './useConfirmModal';
 
@@ -41,7 +42,7 @@ export const useLoadFailureModal = ({ title, isError, error, failedAt, onRetry, 
     current.openConfirm({
       icon: <LuCircleAlert />,
       title: current.title,
-      subtitle: SUBTITLE,
+      subtitle: (isAxiosError<{ message?: string }>(current.error) && current.error.response?.data?.message) || SUBTITLE,
       showCancel: false,
       onConfirm: current.onRetry,
     });
