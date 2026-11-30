@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { MdErrorOutline } from 'react-icons/md';
 import type { useModal } from '@center/ui/modal';
 import { useSortableItems } from '@center/ui/sortable-board';
+import { getApiErrorMessage } from '@entities/auth';
 import type { Purpose } from '@entities/purpose';
 import { useUpdatePurposeMovement } from './useUpdatePurposeMovement';
 
@@ -22,12 +23,12 @@ export const useReorderPurpose = (initialPurposes: readonly Purpose[] | undefine
           onSuccess: () => {
             setAnnouncement(`${movedItem.purpose} 순서를 변경했습니다.`);
           },
-          onError: () => {
+          onError: (error) => {
             rollback();
             failureModal.openModal({
               icon: <MdErrorOutline />,
               title: '순서 변경에 실패했습니다',
-              subtitle: '이용대장으로 돌아가 다시 변경해주세요',
+              subtitle: getApiErrorMessage(error, '이용대장으로 돌아가 다시 변경해주세요'),
               buttons: [{ label: '이용대장으로', variant: 'primary', onClick: failureModal.closeModal }],
             });
           },
