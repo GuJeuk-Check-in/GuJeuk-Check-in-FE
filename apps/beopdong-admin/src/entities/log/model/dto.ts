@@ -5,6 +5,7 @@ export interface VisitListItemDto {
   name: string | null;
   visitDate: string;
   purpose: number[];
+  checkedOut: boolean;
 }
 
 export interface VisitListResponse {

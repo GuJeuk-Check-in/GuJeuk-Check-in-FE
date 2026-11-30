@@ -1,8 +1,9 @@
-import { UserVisitListFeature, useDeleteVisitMutation, useInfiniteUserVisitList } from '@features/log/visit-list';
+import { UserVisitListFeature, useCheckOutVisitMutation, useDeleteVisitMutation, useInfiniteUserVisitList } from '@features/log/visit-list';
 
 const UserVisitList = () => {
   const { data, isLoading, isFetching, isError, errorUpdatedAt, hasNextPage, fetchNextPage, refetch } = useInfiniteUserVisitList();
   const { mutateAsync: deleteVisit } = useDeleteVisitMutation();
+  const { mutateAsync: checkOutVisit } = useCheckOutVisitMutation();
 
   return (
     <UserVisitListFeature
@@ -17,6 +18,7 @@ const UserVisitList = () => {
       }}
       onRetry={() => void refetch()}
       onDelete={deleteVisit}
+      onCheckOut={checkOutVisit}
     />
   );
 };

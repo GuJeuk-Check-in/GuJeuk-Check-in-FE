@@ -33,6 +33,7 @@ export const toVisitSummary = (dto: VisitListItemDto, options: readonly PurposeO
   name: dto.name,
   purposes: dto.purpose.map((id) => purposeNameById(options, id)),
   visitDate: dto.visitDate,
+  canCheckOut: dto.checkedOut === false,
 });
 
 const isAdultDetail = (dto: VisitDetailResponse): dto is AdultVisitDetailResponse => isAdultAge(dto.age);
