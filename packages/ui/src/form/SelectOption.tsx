@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import styled from '@emotion/styled';
 import { adminTokens } from '@center/tokens';
-import { fieldFocusStyle } from './fieldFocusStyle';
+import { fieldFocusStyle, invalidFieldStyle } from './fieldFocusStyle';
 import { IoIosArrowDown, IoIosArrowUp } from 'react-icons/io';
 import {
   DropdownContainer, DropdownLabel, DropdownHeader,
@@ -14,8 +14,10 @@ type SelectOptionProps = {
   icon?: ReactNode;
   placeholder?: string;
   disabled?: boolean;
+  invalid?: boolean;
   legacy?: boolean;
   variant?: 'default' | 'outline';
+  inlineOptions?: boolean;
 } & ({
   multiple?: false;
   value: string;
@@ -27,9 +29,10 @@ type SelectOptionProps = {
 });
 
 export const SelectOption = (props: SelectOptionProps) => {
-  const { label, options, icon, placeholder = `${label} 선택`, disabled = false, legacy = false, variant = 'default' } = props;
+  const { label, options, icon, placeholder = `${label} 선택`, disabled = false, invalid = false, legacy = false, variant = 'default', inlineOptions = false } = props;
   const outline = variant === 'outline';
   const id = useId();
+  const container = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
   const selected = props.multiple ? props.value : [props.value];
@@ -37,6 +40,22 @@ export const SelectOption = (props: SelectOptionProps) => {
   useEffect(() => {
     if (disabled) setOpen(false);
   }, [disabled]);
+
+  useEffect(() => {
+    if (!open || !inlineOptions) return;
+    const closeOnOutsideClick = (event: MouseEvent) => {
+      if (!container.current?.contains(event.target as Node)) setOpen(false);
+    };
+    const closeOnOutsideFocus = () => {
+      if (!container.current?.contains(document.activeElement)) setOpen(false);
+    };
+    document.addEventListener('click', closeOnOutsideClick);
+    document.addEventListener('keyup', closeOnOutsideFocus);
+    return () => {
+      document.removeEventListener('click', closeOnOutsideClick);
+      document.removeEventListener('keyup', closeOnOutsideFocus);
+    };
+  }, [open, inlineOptions]);
 
   const handleSelect = (option: string) => {
     if (disabled) return;
@@ -53,8 +72,9 @@ export const SelectOption = (props: SelectOptionProps) => {
 
   return (
     <Container
+      ref={container}
       onBlur={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
+        if (!inlineOptions && !event.currentTarget.contains(event.relatedTarget)) setOpen(false);
       }}
       onKeyDown={(event) => {
         if (event.key === 'Escape') {
@@ -65,7 +85,8 @@ export const SelectOption = (props: SelectOptionProps) => {
     >
       {label && <DropdownLabel id={`${id}-label`} htmlFor={id}>{label}</DropdownLabel>}
       <Trigger
-        $legacy={legacy} disabled={disabled}
+        $legacy={legacy} $invalid={invalid} disabled={disabled}
+        aria-invalid={invalid || undefined}
         type="button" id={id} ref={trigger}
         aria-labelledby={label ? `${id}-label ${id}-value` : `${id}-value`}
         aria-expanded={open} aria-controls={open ? `${id}-options` : undefined}
@@ -78,7 +99,7 @@ export const SelectOption = (props: SelectOptionProps) => {
         </DropdownArrowIcon>
       </Trigger>
       {open && !disabled && (
-        <Options $legacy={legacy} $outline={outline} id={`${id}-options`} role="group" aria-labelledby={label ? `${id}-label` : `${id}-value`}>
+        <Options $legacy={legacy} $outline={outline} $inline={inlineOptions} id={`${id}-options`} role="group" aria-labelledby={label ? `${id}-label` : `${id}-value`}>
           {options.map((option) => (
             <Option $legacy={legacy} $outline={outline} key={option} type="button" aria-pressed={selected.includes(option)} onClick={() => handleSelect(option)}>
               <SelectionMark aria-hidden="true" $outline={outline} $selected={selected.includes(option)} />
@@ -95,7 +116,7 @@ const Container = styled(DropdownContainer)`
   width: 100%;
 `;
 
-const Trigger = styled(DropdownHeader.withComponent('button'))<{ $legacy: boolean }>`
+const Trigger = styled(DropdownHeader.withComponent('button'))<{ $legacy: boolean; $invalid: boolean }>`
   gap: 0.75rem;
   min-height: calc(${({ theme }) => adminTokens(theme).components.fieldHeight} + 0.125rem);
   height: auto;
@@ -112,6 +133,7 @@ const Trigger = styled(DropdownHeader.withComponent('button'))<{ $legacy: boolea
   `}
 
   ${({ theme }) => fieldFocusStyle(theme)}
+  ${({ $invalid, theme }) => $invalid && invalidFieldStyle(theme)}
 `;
 
 const Icon = styled.span`
@@ -126,7 +148,7 @@ const Value = styled(DropdownValue)`
   overflow-wrap: anywhere;
 `;
 
-const Options = styled(DropdownList)<{ $legacy: boolean; $outline: boolean }>`
+const Options = styled(DropdownList)<{ $legacy: boolean; $outline: boolean; $inline: boolean }>`
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.5rem;
@@ -152,6 +174,10 @@ const Options = styled(DropdownList)<{ $legacy: boolean; $outline: boolean }>`
     top: calc(3.5rem + 2.5rem);
     margin: 0;
     animation-fill-mode: none;
+  `}
+  ${({ $inline }) => $inline && `
+    position: static;
+    margin-top: 0;
   `}
   @media (prefers-reduced-motion: reduce) {
     animation: none;

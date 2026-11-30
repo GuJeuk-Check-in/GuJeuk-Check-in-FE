@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState, type ChangeEvent, type KeyboardEvent } from 'react';
 import { adminTokens } from '@center/tokens';
-import { fieldFocusStyle } from './fieldFocusStyle';
+import { fieldFocusStyle, invalidFieldStyle } from './fieldFocusStyle';
 import { keyframes } from '@emotion/react';
 import styled from '@emotion/styled';
 import { IoIosArrowDown, IoIosArrowUp } from 'react-icons/io';
@@ -15,6 +15,7 @@ interface TimePickerFieldProps {
   readonly onOpenChange?: (open: boolean) => void;
   readonly panelTitle?: string;
   readonly disabled?: boolean;
+  readonly invalid?: boolean;
 }
 
 type Period = '오전' | '오후';
@@ -39,6 +40,7 @@ export const TimePickerField = ({
   onOpenChange,
   panelTitle = '방문시간',
   disabled = false,
+  invalid = false,
 }: TimePickerFieldProps) => {
   const id = useId();
   const trigger = useRef<HTMLButtonElement>(null);
@@ -107,6 +109,8 @@ export const TimePickerField = ({
         ref={trigger}
         aria-labelledby={`${id}-label ${id}-value`}
         disabled={disabled}
+        $invalid={invalid}
+        aria-invalid={invalid || undefined}
         aria-expanded={open}
         aria-controls={open ? `${id}-panel` : undefined}
         onClick={() => setOpen(!open)}
@@ -182,7 +186,8 @@ interface SpinnerProps {
   readonly onEnter?: () => void;
 }
 
-const WHEEL_STEP_DISTANCE = 40;
+const WHEEL_STEP_DISTANCE = 50;
+const WHEEL_STEP_INTERVAL_MS = 70;
 
 const Spinner = ({
   label,
@@ -215,16 +220,27 @@ const Spinner = ({
     const element = column.current;
     if (!element) return undefined;
     let distance = 0;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const release = () => {
+      timer = undefined;
+      step();
+    };
+    const step = () => {
+      if (Math.abs(distance) < WHEEL_STEP_DISTANCE) return;
+      stepForWheel.current(distance > 0 ? 1 : -1);
+      distance = 0;
+      timer = setTimeout(release, WHEEL_STEP_INTERVAL_MS);
+    };
     const handleWheel = (event: WheelEvent) => {
       event.preventDefault();
       distance += event.deltaY;
-      if (Math.abs(distance) >= WHEEL_STEP_DISTANCE) {
-        stepForWheel.current(distance > 0 ? 1 : -1);
-        distance = 0;
-      }
+      if (timer === undefined) step();
     };
     element.addEventListener('wheel', handleWheel, { passive: false });
-    return () => element.removeEventListener('wheel', handleWheel);
+    return () => {
+      element.removeEventListener('wheel', handleWheel);
+      clearTimeout(timer);
+    };
   }, []);
 
   const handleKeyDown = (event: KeyboardEvent) => {
@@ -322,16 +338,19 @@ const Spinner = ({
 
 const roll = (direction: 1 | -1) => keyframes`
   from {
-    opacity: 0.2;
-    transform: translateY(${direction * 14}px);
+    opacity: 0.6;
+    transform: translateY(${direction * ROW_HEIGHT}px);
+  }
+  60% {
+    opacity: 1;
+    transform: translateY(${direction * -6}px);
   }
   to {
-    opacity: 1;
     transform: translateY(0);
   }
 `;
 
-const Trigger = styled.button`
+const Trigger = styled.button<{ $invalid: boolean }>`
   display: flex;
   align-items: center;
   gap: 12px;
@@ -352,6 +371,7 @@ const Trigger = styled.button`
   }
 
   ${({ theme }) => fieldFocusStyle(theme)}
+  ${({ $invalid, theme }) => $invalid && invalidFieldStyle(theme)}
 `;
 
 const Value = styled.span`
@@ -413,7 +433,7 @@ const ColumnLabel = styled.span`
 
 const Roll = styled.span<{ $direction: 1 | -1 }>`
   display: inline-block;
-  animation: ${({ $direction }) => roll($direction)} 0.18s ease-out;
+  animation: ${({ $direction }) => roll($direction)} 0.35s ease-out;
 
   @media (prefers-reduced-motion: reduce) {
     animation: none;
@@ -487,9 +507,28 @@ const ConfirmButton = styled.button`
   font: inherit;
   font-size: 20px;
   cursor: pointer;
+  transition: all 0.2s ease-in-out;
+
+  &:hover {
+    background-color: ${({ theme }) => adminTokens(theme).colors.primaryLight};
+    transform: translateY(-2px);
+  }
+
+  &:active {
+    transform: scale(0.98);
+  }
 
   &:focus-visible {
     outline: 2px solid ${({ theme }) => adminTokens(theme).colors.primaryDark};
     outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+
+    &:hover,
+    &:active {
+      transform: none;
+    }
   }
 `;
