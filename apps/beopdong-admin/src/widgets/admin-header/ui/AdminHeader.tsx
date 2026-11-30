@@ -9,6 +9,7 @@ import { Link, matchPath, useLocation } from 'react-router-dom';
 import { BeopdongLogo, ExportIcon } from '@shared/assets';
 import { ADMIN_NAVIGATION } from '@shared/config/adminNavigation';
 import { useExportVisitExcel } from '@features/log/export-excel';
+import { useExportUserExcel } from '@features/user/export-excel';
 import { ExcelLoadingModal } from './ExcelLoadingModal';
 import { ExportModal } from './ExportModal';
 import { MemberExportModal } from './MemberExportModal';
@@ -20,6 +21,8 @@ const toDateString = (date: Date) => {
   return `${date.getFullYear()}-${month}-${day}`;
 };
 
+const toYearMonthString = (date: Date) => toDateString(date).slice(0, 7);
+
 const GUESTBOOK_EXPORT_LABEL = '방명록 엑셀 추출';
 const MEMBER_EXPORT_LABEL = '회원 정보 엑셀 추출';
 
@@ -28,6 +31,7 @@ export const AdminHeader = () => {
   const [exportTitle, setExportTitle] = useState<string | null>(null);
   const notice = useModal();
   const { mutate: exportVisitExcel, isPending: isVisitExporting } = useExportVisitExcel();
+  const { mutate: exportUserExcel, isPending: isUserExporting } = useExportUserExcel();
   const isMenuPath = ADMIN_NAVIGATION.some(({ path }) => Boolean(matchPath(path, pathname)));
 
   return (
@@ -93,11 +97,18 @@ export const AdminHeader = () => {
           onClose={() => setExportTitle(null)}
           onConfirm={() => {
             setExportTitle(null);
-            openApiPendingNotice(notice, MEMBER_EXPORT_LABEL, '엑셀 파일은 아직 내려받을 수 없습니다.');
+            exportUserExcel(toYearMonthString(new Date()), {
+              onError: (error) =>
+                notice.openModal({
+                  title: '엑셀 다운로드에 실패했습니다.',
+                  subtitle: error.message,
+                  buttons: [{ label: '확인', onClick: notice.closeModal }],
+                }),
+            });
           }}
         />
       )}
-      {isVisitExporting && <ExcelLoadingModal />}
+      {(isVisitExporting || isUserExporting) && <ExcelLoadingModal />}
       <Modal isOpen={notice.isOpen} config={notice.config} onClose={notice.closeModal} />
     </>
   );
