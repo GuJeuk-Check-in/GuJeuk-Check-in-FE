@@ -8,8 +8,17 @@ import { openApiPendingNotice } from '@shared/lib/openApiPendingNotice';
 import { Link, matchPath, useLocation } from 'react-router-dom';
 import { BeopdongLogo, ExportIcon } from '@shared/assets';
 import { ADMIN_NAVIGATION } from '@shared/config/adminNavigation';
+import { useExportVisitExcel } from '@features/log/export-excel';
+import { ExcelLoadingModal } from './ExcelLoadingModal';
 import { ExportModal } from './ExportModal';
 import { MemberExportModal } from './MemberExportModal';
+
+const DAILY_PERIOD = '일계';
+const toDateString = (date: Date) => {
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${date.getFullYear()}-${month}-${day}`;
+};
 
 const GUESTBOOK_EXPORT_LABEL = '방명록 엑셀 추출';
 const MEMBER_EXPORT_LABEL = '회원 정보 엑셀 추출';
@@ -18,6 +27,7 @@ export const AdminHeader = () => {
   const { pathname } = useLocation();
   const [exportTitle, setExportTitle] = useState<string | null>(null);
   const notice = useModal();
+  const { mutate: exportVisitExcel, isPending: isVisitExporting } = useExportVisitExcel();
   const isMenuPath = ADMIN_NAVIGATION.some(({ path }) => Boolean(matchPath(path, pathname)));
 
   return (
@@ -63,7 +73,18 @@ export const AdminHeader = () => {
           onClose={() => setExportTitle(null)}
           onConfirm={(period) => {
             setExportTitle(null);
-            openApiPendingNotice(notice, `${exportTitle}(${period})`, '엑셀 파일은 아직 내려받을 수 없습니다.');
+            if (period !== DAILY_PERIOD) {
+              openApiPendingNotice(notice, `${exportTitle}(${period})`, '엑셀 파일은 아직 내려받을 수 없습니다.');
+              return;
+            }
+            exportVisitExcel(toDateString(new Date()), {
+              onError: (error) =>
+                notice.openModal({
+                  title: '엑셀 다운로드에 실패했습니다.',
+                  subtitle: error.message,
+                  buttons: [{ label: '확인', onClick: notice.closeModal }],
+                }),
+            });
           }}
         />
       )}
@@ -76,6 +97,7 @@ export const AdminHeader = () => {
           }}
         />
       )}
+      {isVisitExporting && <ExcelLoadingModal />}
       <Modal isOpen={notice.isOpen} config={notice.config} onClose={notice.closeModal} />
     </>
   );

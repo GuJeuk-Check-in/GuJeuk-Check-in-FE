@@ -1,4 +1,4 @@
-import { axiosInstance } from '@shared/api';
+import { axiosInstance, fetchExcelFile } from '@shared/api';
 import type { CreateVisitResponse, VisitDetailResponse, VisitListResponse, VisitRequest } from '../model/dto';
 
 export const VISIT_PAGE_SIZE = 30;
@@ -25,3 +25,5 @@ export const createVisit = async (payload: VisitRequest) => {
   const response = await axiosInstance.post<CreateVisitResponse>('/log', payload);
   return response.data;
 };
+
+export const getVisitExcel = (date: string) => fetchExcelFile(`/organ/excel/log/${date}`, `${date} 방명록.xlsx`);
