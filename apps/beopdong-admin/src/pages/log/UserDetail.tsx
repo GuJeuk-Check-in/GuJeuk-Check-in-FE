@@ -1,15 +1,22 @@
-import { getVisitPurposeOptions } from '@entities/purpose';
+import { LoadErrorView } from '@center/ui/feedback';
+import { usePurposeOptions } from '@entities/purpose';
 import { VisitForm, VisitPageLayout } from '@widgets/log';
 
-interface UserDetailProps {
-  readonly title: string;
-  readonly variant: 'minor' | 'adult';
-}
+const UserDetail = () => {
+  const { options, isError, refetch } = usePurposeOptions();
 
-const UserDetail = ({ title, variant }: UserDetailProps) => {
   return (
-    <VisitPageLayout title={title}>
-      <VisitForm key={variant} purposeOptions={getVisitPurposeOptions(variant)} variant={variant} />
+    <VisitPageLayout title="방명록 추가">
+      {isError ? (
+        <LoadErrorView
+          title="이용대장 목록을 불러올 수 없습니다"
+          hint="이용대장을 선택해야 방명록을 추가할 수 있습니다"
+          retryLabel="이용대장 다시 조회하기"
+          onRetry={() => void refetch()}
+        />
+      ) : (
+        <VisitForm purposeNames={options.map(({ name }) => name)} />
+      )}
     </VisitPageLayout>
   );
 };

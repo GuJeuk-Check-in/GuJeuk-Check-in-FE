@@ -1,31 +1,72 @@
+export type ReservationStatus = 'RESERVATION' | 'NONE' | 'SUB_INCLUDE';
+
+export interface SubPurposeDto {
+  subPurposeId: number;
+  subPurpose: string;
+  subPurposeReservation: boolean;
+}
+
+export interface PurposeDto {
+  purposeId: number;
+  purpose: string;
+  reservationStatus: ReservationStatus;
+  subPurposes: SubPurposeDto[];
+}
+
+export interface PurposeListDto {
+  purposes: PurposeDto[];
+}
+
+export interface SubPurpose {
+  id: number;
+  name: string;
+  reservable: boolean;
+}
+
+export interface Purpose {
+  id: number;
+  purpose: string;
+  reservationStatus: ReservationStatus;
+  subPurposes: SubPurpose[];
+}
+
+export type PurposeResponse = Purpose;
+
 export interface CreatePurposeRequest {
   purpose: string;
-  reservationStatus: boolean;
+  reservationStatus: ReservationStatus;
 }
 
 export interface UpdatePurposeRequest {
-  id: number;
   purpose: string;
-  reservationStatus: boolean;
+  reservationStatus: ReservationStatus;
 }
 
-export interface PurposeResponse {
-  id: number;
+export interface CreateSubPurposeRequest {
   purpose: string;
-  reservationStatus: boolean;
+  reservationStatus: ReservationStatus;
+  subPurpose: string;
+  subPurposeReservation: boolean;
+}
+
+export interface UpdateSubPurposeRequest {
+  subPurpose: string;
+  subPurposeReservation: boolean;
 }
 
 export type UpdatePurposeMovementRequest = {
   purposeId: number[];
 };
 
-export interface Purpose {
-  id: number;
-  purpose: string;
-  reservationStatus: boolean;
+export interface PurposeFormSubPurpose {
+  key: string;
+  serverId?: number;
+  name: string;
+  reservable: boolean;
 }
 
-export interface PurposeStore {
-  purposes: Purpose[];
-  updatePurpose: (id: number, newPurpose: string) => void;
+export interface PurposeFormValues {
+  purpose: string;
+  reservationStatus: boolean;
+  subPurposes: PurposeFormSubPurpose[];
 }
