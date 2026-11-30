@@ -1,7 +1,7 @@
 import { useCallback } from 'react';
 import { useInfiniteQuery, useMutation, useQueryClient, type InfiniteData } from '@tanstack/react-query';
 import type { AxiosError } from 'axios';
-import { deleteVisit, getVisits, toVisitSummary, type UserVisitSummary } from '@entities/log';
+import { checkOutVisit, deleteVisit, getVisits, toVisitSummary, type UserVisitSummary } from '@entities/log';
 import { usePurposeOptions } from '@entities/purpose';
 
 interface ServerError {
@@ -62,5 +62,14 @@ export const useDeleteVisitMutation = () => {
       queryClient.removeQueries({ queryKey: ['visitDetail', visit.id] });
       return queryClient.invalidateQueries({ queryKey: ['visitList'] });
     },
+  });
+};
+
+export const useCheckOutVisitMutation = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation<void, AxiosError<ServerError>, UserVisitSummary>({
+    mutationFn: (visit) => checkOutVisit(visit.id),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['visitList'] }),
   });
 };
