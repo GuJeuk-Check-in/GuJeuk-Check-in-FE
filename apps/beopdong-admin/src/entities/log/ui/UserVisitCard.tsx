@@ -43,7 +43,7 @@ export const UserVisitCard = ({ visit, isDeleting = false, isCheckingOut = false
         <Date>{visit.visitDate ? formatDateKoreanPadded(visit.visitDate) : '—'}</Date>
       </CardContent>
       <RightSection>
-        {onCheckOut && visit.canCheckOut && (
+        {onCheckOut && (
           <CheckOutButton type="button" disabled={isCheckingOut} onClick={onCheckOut} aria-label={`${getVisitDisplayName(visit)} 퇴실하기`}>
             퇴실하기
           </CheckOutButton>
