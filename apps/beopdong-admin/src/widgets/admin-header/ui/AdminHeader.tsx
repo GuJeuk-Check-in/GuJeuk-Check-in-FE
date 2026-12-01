@@ -4,24 +4,31 @@ import { Sidebar, SidebarBrandImage } from '@center/ui/layout';
 import { ExportButton, MenuLink as HeaderLink } from '@center/ui/button';
 import { useState } from 'react';
 import { Modal, useModal } from '@center/ui/modal';
-import { openApiPendingNotice } from '@shared/lib/openApiPendingNotice';
+import { formatDateToISOString } from '@center/ui/form';
 import { Link, matchPath, useLocation } from 'react-router-dom';
 import { BeopdongLogo, ExportIcon } from '@shared/assets';
 import { ADMIN_NAVIGATION } from '@shared/config/adminNavigation';
+import type { VisitExcelRequest } from '@entities/log';
 import { useExportVisitExcel } from '@features/log/export-excel';
 import { useExportUserExcel } from '@features/user/export-excel';
 import { ExcelLoadingModal } from './ExcelLoadingModal';
-import { ExportModal } from './ExportModal';
+import { ExportModal, type ExportPeriod } from './ExportModal';
 import { MemberExportModal } from './MemberExportModal';
 
-const DAILY_PERIOD = '일계';
-const toDateString = (date: Date) => {
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  const day = String(date.getDate()).padStart(2, '0');
-  return `${date.getFullYear()}-${month}-${day}`;
-};
+const toYearMonthString = (date: Date) => formatDateToISOString(date).slice(0, 7);
 
-const toYearMonthString = (date: Date) => toDateString(date).slice(0, 7);
+const toVisitExcelRequest = (period: ExportPeriod, selectedDate: string): VisitExcelRequest => {
+  switch (period) {
+    case '일계':
+      return { period: 'day', date: selectedDate };
+    case '월계':
+      return { period: 'month', yearMonth: selectedDate.slice(0, 7) };
+    case '상반기':
+      return { period: 'half', year: selectedDate.slice(0, 4), half: 1 };
+    case '하반기':
+      return { period: 'half', year: selectedDate.slice(0, 4), half: 2 };
+  }
+};
 
 const GUESTBOOK_EXPORT_LABEL = '방명록 엑셀 추출';
 const MEMBER_EXPORT_LABEL = '회원 정보 엑셀 추출';
@@ -33,6 +40,12 @@ export const AdminHeader = () => {
   const { mutate: exportVisitExcel, isPending: isVisitExporting } = useExportVisitExcel();
   const { mutate: exportUserExcel, isPending: isUserExporting } = useExportUserExcel();
   const isMenuPath = ADMIN_NAVIGATION.some(({ path }) => Boolean(matchPath(path, pathname)));
+  const showExportError = (error: Error) =>
+    notice.openModal({
+      title: '엑셀 다운로드에 실패했습니다.',
+      subtitle: error.message,
+      buttons: [{ label: '확인', onClick: notice.closeModal }],
+    });
 
   return (
     <>
@@ -75,20 +88,9 @@ export const AdminHeader = () => {
         <ExportModal
           title={exportTitle}
           onClose={() => setExportTitle(null)}
-          onConfirm={(period) => {
+          onConfirm={(period, date) => {
             setExportTitle(null);
-            if (period !== DAILY_PERIOD) {
-              openApiPendingNotice(notice, `${exportTitle}(${period})`, '엑셀 파일은 아직 내려받을 수 없습니다.');
-              return;
-            }
-            exportVisitExcel(toDateString(new Date()), {
-              onError: (error) =>
-                notice.openModal({
-                  title: '엑셀 다운로드에 실패했습니다.',
-                  subtitle: error.message,
-                  buttons: [{ label: '확인', onClick: notice.closeModal }],
-                }),
-            });
+            exportVisitExcel(toVisitExcelRequest(period, date), { onError: showExportError });
           }}
         />
       )}
@@ -97,14 +99,7 @@ export const AdminHeader = () => {
           onClose={() => setExportTitle(null)}
           onConfirm={() => {
             setExportTitle(null);
-            exportUserExcel(toYearMonthString(new Date()), {
-              onError: (error) =>
-                notice.openModal({
-                  title: '엑셀 다운로드에 실패했습니다.',
-                  subtitle: error.message,
-                  buttons: [{ label: '확인', onClick: notice.closeModal }],
-                }),
-            });
+            exportUserExcel(toYearMonthString(new Date()), { onError: showExportError });
           }}
         />
       )}

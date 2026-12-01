@@ -1,6 +1,7 @@
 import { isAxiosError } from 'axios';
 import { axiosInstance } from './axiosInstance';
 
+const EXCEL_TIMEOUT_MS = 20000;
 const EXCEL_ERROR_MESSAGE = '엑셀 파일을 내려받지 못했습니다. 연결을 확인한 뒤 다시 시도해주세요.';
 
 const parseFileName = (disposition: string | undefined, fallback: string) => {
@@ -25,7 +26,7 @@ const readServerMessage = async (data: unknown) => {
 
 export const fetchExcelFile = async (url: string, fallbackFileName: string) => {
   try {
-    const response = await axiosInstance.get<Blob>(url, { responseType: 'blob' });
+    const response = await axiosInstance.get<Blob>(url, { responseType: 'blob', timeout: EXCEL_TIMEOUT_MS });
     return {
       blob: response.data,
       fileName: parseFileName(response.headers['content-disposition'], fallbackFileName),
