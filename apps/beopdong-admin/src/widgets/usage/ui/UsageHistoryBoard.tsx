@@ -17,6 +17,10 @@ interface UsageHistoryBoardProps {
   records: readonly UsageHistoryRecord[];
   purposeFilters: readonly PurposeFilter[];
   selectedPurposeId: number | null;
+  isPurposeLoading: boolean;
+  hasPurposeError: boolean;
+  isRetryingPurposes: boolean;
+  onRetryPurposes: () => void;
   hasMore: boolean;
   isLoadingMore: boolean;
   isLoading: boolean;
@@ -36,6 +40,10 @@ export const UsageHistoryBoard = ({
   records,
   purposeFilters,
   selectedPurposeId,
+  isPurposeLoading,
+  hasPurposeError,
+  isRetryingPurposes,
+  onRetryPurposes,
   hasMore,
   isLoadingMore,
   isLoading,
@@ -66,15 +74,29 @@ export const UsageHistoryBoard = ({
             {name}
           </FilterChip>
         ))}
+        {isPurposeLoading && <FilterStatus role="status">이용 목적을 불러오는 중...</FilterStatus>}
       </FilterList>
+      {hasPurposeError && (
+        <TopNotice>
+          <RetryNotice
+            message={
+              purposeFilters.length > 0
+                ? '최신 이용 목적을 불러오지 못했습니다. 이전에 조회한 목적이 표시되고 있습니다.'
+                : '이용 목적을 불러오지 못해 목적 이름과 필터를 표시할 수 없습니다.'
+            }
+            isRetrying={isRetryingPurposes}
+            onRetry={onRetryPurposes}
+          />
+        </TopNotice>
+      )}
       {hasRefreshError && (
-        <RefreshNotice>
+        <TopNotice>
           <RetryNotice
             message="최신 목록을 불러오지 못했습니다. 이전에 조회한 목록이 표시되고 있습니다."
             isRetrying={isRefreshing}
             onRetry={onRetry}
           />
-        </RefreshNotice>
+        </TopNotice>
       )}
       {isLoading ? (
         <LoadingView />
@@ -131,6 +153,12 @@ const FilterList = styled.div`
   margin: 0 auto 32px;
 `;
 
+const FilterStatus = styled.span`
+  align-self: center;
+  color: ${({ theme }) => adminTokens(theme).colors.text};
+  font-size: 16px;
+`;
+
 const FilterChip = styled.button<{ $active: boolean }>`
   display: inline-flex;
   align-items: center;
@@ -161,7 +189,7 @@ const FilterChip = styled.button<{ $active: boolean }>`
   }
 `;
 
-const RefreshNotice = styled.div`
+const TopNotice = styled.div`
   margin-bottom: 20px;
 `;
 
