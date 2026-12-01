@@ -1,7 +1,7 @@
 import { UserVisitListFeature, useDeleteVisitMutation, useInfiniteUserVisitList } from '@features/log/visit-list';
 
 const UserVisitList = () => {
-  const { data, isLoading, isFetching, isError, errorUpdatedAt, hasNextPage, fetchNextPage, refetch } = useInfiniteUserVisitList();
+  const { data, isLoading, isFetching, isError, error, errorUpdatedAt, hasNextPage, fetchNextPage, refetch } = useInfiniteUserVisitList();
   const { mutateAsync: deleteVisit } = useDeleteVisitMutation();
 
   return (
@@ -11,6 +11,7 @@ const UserVisitList = () => {
       isFetching={isFetching}
       isLast={!hasNextPage}
       isError={isError}
+      error={error}
       failedAt={errorUpdatedAt}
       onLoadMore={() => {
         if (!isFetching) void fetchNextPage();

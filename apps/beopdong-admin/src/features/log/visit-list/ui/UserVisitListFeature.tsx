@@ -16,6 +16,7 @@ interface UserVisitListFeatureProps {
   isFetching?: boolean;
   isLast?: boolean;
   isError?: boolean;
+  error?: unknown;
   failedAt?: number;
   onLoadMore?: () => void;
   onRetry?: () => void;
@@ -41,6 +42,7 @@ export const UserVisitListFeature = ({
   isFetching = false,
   isLast = true,
   isError = false,
+  error,
   failedAt = 0,
   onLoadMore,
   onRetry,
@@ -59,6 +61,7 @@ export const UserVisitListFeature = ({
   const failureModal = useLoadFailureModal({
     title: '방명록을 불러오지 못했어요',
     isError,
+    error,
     failedAt,
     onRetry: () => onRetry?.(),
     blockers: [confirmModal.isOpen, checkOutModal.isOpen, modal.isOpen],
