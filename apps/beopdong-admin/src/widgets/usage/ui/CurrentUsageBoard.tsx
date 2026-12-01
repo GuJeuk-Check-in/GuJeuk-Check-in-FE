@@ -4,11 +4,14 @@ import { LoadErrorView } from '@center/ui/feedback';
 import styled from '@emotion/styled';
 import { LoadingView, PageTitle } from '@shared/ui';
 import { EmptyState } from './EmptyState';
+import { RetryNotice } from './RetryNotice';
 
 interface CurrentUsageBoardProps {
   groups: readonly UsageGroup[];
   isLoading: boolean;
   hasLoadError: boolean;
+  hasRefreshError: boolean;
+  isRefreshing: boolean;
   onRetry: () => void;
   onEndEarly: (record: UsageRecord) => void;
 }
@@ -17,10 +20,12 @@ export const CurrentUsageBoard = ({
   groups,
   isLoading,
   hasLoadError,
+  hasRefreshError,
+  isRefreshing,
   onRetry,
   onEndEarly,
 }: CurrentUsageBoardProps) => {
-  const activeGroups = groups.filter(({ records }) => records.length > 0); // 빈 그룹만 걸러내기 위한 필터(API 연동 후에는 수정할 예정)
+  const activeGroups = groups.filter(({ records }) => records.length > 0);
   const isEmpty = !isLoading && !hasLoadError && activeGroups.length === 0;
 
   return (
@@ -29,6 +34,15 @@ export const CurrentUsageBoard = ({
       {isLoading && <LoadingView />}
       {hasLoadError && (
         <LoadErrorView title="사용 현황을 불러올 수 없습니다" retryLabel="다시 조회하기" onRetry={onRetry} />
+      )}
+      {hasRefreshError && (
+        <RefreshNotice>
+          <RetryNotice
+            message="최신 현황을 불러오지 못했습니다. 이전에 조회한 현황이 표시되고 있습니다."
+            isRetrying={isRefreshing}
+            onRetry={onRetry}
+          />
+        </RefreshNotice>
       )}
       {isEmpty && <EmptyState role="status">현재 사용 중인 이용대장이 없습니다.</EmptyState>}
       <List>
@@ -54,6 +68,10 @@ const Container = styled.section`
 
 const Title = styled(PageTitle)`
   margin: 0 0 32px;
+`;
+
+const RefreshNotice = styled.div`
+  margin-bottom: 20px;
 `;
 
 const List = styled.div`
