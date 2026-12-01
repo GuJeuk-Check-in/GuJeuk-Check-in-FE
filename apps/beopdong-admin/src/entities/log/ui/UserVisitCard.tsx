@@ -21,11 +21,12 @@ import { getVisitDisplayName } from '../lib/getVisitDisplayName';
 interface UserVisitCardProps {
   visit: UserVisitSummary;
   isDeleting?: boolean;
+  isCheckingOut?: boolean;
   onDelete: () => void;
   onCheckOut?: () => void;
 }
 
-export const UserVisitCard = ({ visit, isDeleting = false, onDelete, onCheckOut }: UserVisitCardProps) => {
+export const UserVisitCard = ({ visit, isDeleting = false, isCheckingOut = false, onDelete, onCheckOut }: UserVisitCardProps) => {
   return (
     <Container>
       <CardLink
@@ -42,8 +43,8 @@ export const UserVisitCard = ({ visit, isDeleting = false, onDelete, onCheckOut 
         <Date>{visit.visitDate ? formatDateKoreanPadded(visit.visitDate) : '—'}</Date>
       </CardContent>
       <RightSection>
-        {onCheckOut && visit.canCheckOut && (
-          <CheckOutButton type="button" onClick={onCheckOut} aria-label={`${getVisitDisplayName(visit)} 퇴실하기`}>
+        {onCheckOut && (
+          <CheckOutButton type="button" disabled={isCheckingOut} onClick={onCheckOut} aria-label={`${getVisitDisplayName(visit)} 퇴실하기`}>
             퇴실하기
           </CheckOutButton>
         )}
@@ -122,6 +123,11 @@ const CheckOutButton = styled(OutlineDangerButton)`
   border-width: 0.1875rem;
   border-radius: 1.75rem;
   font-size: 1.125rem;
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
 `;
 
 const CloseButton = styled(RecordCloseButton)`

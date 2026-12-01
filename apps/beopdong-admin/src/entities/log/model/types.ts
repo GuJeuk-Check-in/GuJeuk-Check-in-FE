@@ -6,7 +6,7 @@ export interface UserVisitSummary {
   purposes: readonly string[];
   visitDate: string;
   age?: number;
-  canCheckOut?: boolean;
+  checkOutDeadline?: number | null;
 }
 
 export interface UserVisitDetailRecord {

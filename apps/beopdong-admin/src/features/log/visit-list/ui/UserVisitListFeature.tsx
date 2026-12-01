@@ -4,10 +4,13 @@ import { adminTokens } from '@center/tokens';
 import { formatDateKoreanPadded } from '@center/ui/form';
 import { UserVisitCard, getVisitDisplayName, type UserVisitSummary } from '@entities/log';
 import styled from '@emotion/styled';
+import { isAxiosError } from 'axios';
+import { useRef, useState } from 'react';
 import { useConfirmDelete } from '@shared/lib/useConfirmDelete';
 import { useLoadFailureModal } from '@shared/lib/useLoadFailureModal';
 import { useConfirmModal } from '@shared/lib/useConfirmModal';
-import { openApiPendingNotice } from '@shared/lib/openApiPendingNotice';
+import { useNow } from '@shared/lib/useNow';
+import { isNotFoundError } from '@shared/lib/isNotFoundError';
 import { PageTitle } from '@shared/ui';
 
 interface UserVisitListFeatureProps {
@@ -21,6 +24,7 @@ interface UserVisitListFeatureProps {
   onLoadMore?: () => void;
   onRetry?: () => void;
   onDelete?: (visit: UserVisitSummary) => Promise<void>;
+  onCheckOut?: (visit: UserVisitSummary) => Promise<void>;
 }
 
 const DELETE_MESSAGES = {
@@ -29,6 +33,9 @@ const DELETE_MESSAGES = {
     [getVisitDisplayName(visit), formatDateKoreanPadded(visit.visitDate), visit.purposes.join(', ')].join(' · '),
   pendingSubtitle: '현재 기록은 삭제되지 않았습니다.',
 };
+
+const CHECK_OUT_REFRESH_INTERVAL_MS = 60 * 1000;
+const CHECK_OUT_FAILURE_MESSAGE = '퇴실 처리하지 못했습니다. 잠시 후 다시 시도해주세요.';
 
 const EMPTY_MESSAGE = '방문 기록이 없습니다.';
 const ERROR_MESSAGE = '방명록을 불러오지 못했어요.';
@@ -47,6 +54,7 @@ export const UserVisitListFeature = ({
   onLoadMore,
   onRetry,
   onDelete,
+  onCheckOut,
 }: UserVisitListFeatureProps) => {
   const { modal, confirmModal, isDeleting, handleDelete } = useConfirmDelete<UserVisitSummary>(DELETE_MESSAGES, {
     onDelete,
@@ -58,6 +66,9 @@ export const UserVisitListFeature = ({
     },
   });
   const { confirmModal: checkOutModal, openConfirm: openCheckOutConfirm } = useConfirmModal();
+  const [isCheckingOut, setIsCheckingOut] = useState(false);
+  const checkOutInFlight = useRef(false);
+  const now = useNow(CHECK_OUT_REFRESH_INTERVAL_MS);
   const failureModal = useLoadFailureModal({
     title: '방명록을 불러오지 못했어요',
     isError,
@@ -67,11 +78,38 @@ export const UserVisitListFeature = ({
     blockers: [confirmModal.isOpen, checkOutModal.isOpen, modal.isOpen],
   });
 
+  const runCheckOut = async (visit: UserVisitSummary) => {
+    if (!onCheckOut) return;
+    checkOutInFlight.current = true;
+    setIsCheckingOut(true);
+    try {
+      await onCheckOut(visit);
+    } catch (error) {
+      modal.openModal({
+        title: '퇴실에 실패했습니다.',
+        subtitle: (isAxiosError<{ message?: string }>(error) && error.response?.data?.message) || CHECK_OUT_FAILURE_MESSAGE,
+        buttons: [
+          {
+            label: '확인',
+            onClick: () => {
+              modal.closeModal();
+              if (isNotFoundError(error)) onRetry?.();
+            },
+          },
+        ],
+      });
+    } finally {
+      checkOutInFlight.current = false;
+      setIsCheckingOut(false);
+    }
+  };
+
   const handleCheckOut = (visit: UserVisitSummary) => {
+    if (checkOutInFlight.current) return;
     openCheckOutConfirm({
       title: '이 사용자를 퇴실하시겠습니까?',
       subtitle: formatVisitSubtitle(visit),
-      onConfirm: () => openApiPendingNotice(modal, '퇴실', '현재 퇴실 처리되지 않았습니다.'),
+      onConfirm: () => void runCheckOut(visit),
     });
   };
 
@@ -86,7 +124,12 @@ export const UserVisitListFeature = ({
                 visit={visit}
                 isDeleting={isDeleting}
                 onDelete={() => handleDelete(visit)}
-                onCheckOut={() => handleCheckOut(visit)}
+                isCheckingOut={isCheckingOut}
+                onCheckOut={
+                  onCheckOut && visit.checkOutDeadline && now < visit.checkOutDeadline
+                    ? () => handleCheckOut(visit)
+                    : undefined
+                }
               />
             </li>
           ))}

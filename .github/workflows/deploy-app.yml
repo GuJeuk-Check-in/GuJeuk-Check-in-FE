@@ -1,0 +1,106 @@
+name: 앱 운영 배포
+run-name: ${{ inputs.app }} 운영 배포 · ${{ github.sha }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      app:
+        description: 배포할 앱
+        required: true
+        type: choice
+        options:
+          - 법동 관리자
+          - 구즉 관리자
+          - 구즉 체크인
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-production-${{ inputs.app }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/develop'
+    runs-on: ubuntu-latest
+    environment:
+      name: ${{ inputs.app }}
+      deployment: false
+    outputs:
+      project: ${{ steps.build.outputs.project }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-node-yarn
+      - name: 선택한 앱 검사 및 빌드
+        id: build
+        env:
+          APP: ${{ inputs.app }}
+          VITE_BEOPDONG_API_BASE_URL: ${{ vars.VITE_BEOPDONG_API_BASE_URL }}
+          VITE_API_BASE_URL: ${{ vars.VITE_API_BASE_URL }}
+          VITE_GA_MEASUREMENT_ID: ${{ vars.VITE_GA_MEASUREMENT_ID }}
+          VITE_SENTRY_DSN: ${{ vars.VITE_SENTRY_DSN }}
+          VITE_SENTRY_TRACES_SAMPLE_RATE: ${{ vars.VITE_SENTRY_TRACES_SAMPLE_RATE }}
+          VITE_SENTRY_TRACE_PROPAGATION_TARGETS: ${{ vars.VITE_SENTRY_TRACE_PROPAGATION_TARGETS }}
+          VITE_MIXPANEL_TOKEN: ${{ vars.VITE_MIXPANEL_TOKEN }}
+          VITE_MIXPANEL_DEBUG: ${{ vars.VITE_MIXPANEL_DEBUG }}
+        run: |
+          case "$APP" in
+            '법동 관리자')
+              workspace=beopdong-admin
+              project=beopdong-admin-prod
+              api_url=$VITE_BEOPDONG_API_BASE_URL
+              ;;
+            '구즉 관리자')
+              workspace=gujeuk-admin
+              project=gujeuk-check-in-main
+              api_url=$VITE_API_BASE_URL
+              ;;
+            '구즉 체크인')
+              workspace=gujeuk-check-in
+              project=gujeuk-check-in-user
+              api_url=$VITE_API_BASE_URL
+              ;;
+            *) echo "::error::지원하지 않는 앱입니다."; exit 1 ;;
+          esac
+          if ! [[ "$api_url" =~ [^[:space:]] ]]; then
+            echo "::error::선택한 앱의 GitHub Environment에 운영 API 주소를 설정하세요."
+            exit 1
+          fi
+          yarn workspace "@gujeuk/$workspace" check
+          test -s "apps/$workspace/dist/index.html"
+          echo "dist=apps/$workspace/dist" >> "$GITHUB_OUTPUT"
+          echo "project=$project" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: app-dist
+          path: ${{ steps.build.outputs.dist }}
+          if-no-files-found: error
+          overwrite: true
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.app }}
+    steps:
+      - uses: actions/download-artifact@v8.0.2
+        with:
+          name: app-dist
+          path: dist
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Cloudflare Pages 운영 배포
+        working-directory: ${{ runner.temp }}
+        env:
+          PROJECT: ${{ needs.build.outputs.project }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          : "${CLOUDFLARE_ACCOUNT_ID:?Missing CLOUDFLARE_ACCOUNT_ID}"
+          : "${CLOUDFLARE_API_TOKEN:?Missing CLOUDFLARE_API_TOKEN}"
+          # Outside a Git checkout, Pages defaults to the project's production branch.
+          npx --yes wrangler@4.169.1 pages deploy "$GITHUB_WORKSPACE/dist" \
+            --project-name="$PROJECT" --commit-hash="$GITHUB_SHA"
