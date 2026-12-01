@@ -1,10 +1,9 @@
 import { useState } from 'react';
 import styled from '@emotion/styled';
-import { DetailInput, TimePickerField, VisitDatePicker } from '@center/ui/form';
+import { DetailInput, formatDateKoreanPadded, formatDateToISOString, TimePickerField, VisitDatePicker } from '@center/ui/form';
 import { IoMdPerson } from 'react-icons/io';
 import { TbTargetArrow } from 'react-icons/tb';
 import { CalendarIcon, SeatIcon } from '@shared/ui/icons';
-import { formatDateKoreanPadded, formatDateToISOString } from '@center/ui/form';
 import { toHourMinute, toHourMinuteSecond } from '@shared/lib/formatTime';
 import type { UsageHistoryDetail, UsageHistoryDetailPatch } from '../model/types';
 import { getHeadcountError, toHeadcountValue } from '../lib/headcount';
@@ -66,6 +65,7 @@ export const UsageHistoryDetailFields = ({
       />
       {isEditing ? (
         <VisitDatePicker
+          maxDate={new Date()}
           label="방문날짜"
           value={detail.visitDate}
           icon={<CalendarIcon />}

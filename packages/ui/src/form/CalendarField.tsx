@@ -16,9 +16,10 @@ interface CalendarFieldProps {
   readonly variant?: 'default' | 'wide';
   readonly span?: 'full' | 'double';
   readonly formatValue?: (date: Date) => string;
+  readonly maxDate?: Date;
 }
 
-export const CalendarField = ({ value, onChange, label = '방문 날짜', legacy = false, invalid = false, icon, variant = 'default', span = 'full', formatValue = formatCalendarDate }: CalendarFieldProps) => {
+export const CalendarField = ({ value, onChange, label = '방문 날짜', legacy = false, invalid = false, icon, variant = 'default', span = 'full', formatValue = formatCalendarDate, maxDate }: CalendarFieldProps) => {
   const wide = variant === 'wide';
   const id = useId();
   const trigger = useRef<HTMLButtonElement>(null);
@@ -63,7 +64,7 @@ export const CalendarField = ({ value, onChange, label = '방문 날짜', legacy
       {open && (
         <CalendarWrapper $legacy={legacy} $wide={wide} $span={span} id={`${id}-calendar`} role="group" aria-labelledby={`${id}-label`}>
           <StyledCalendar
-            $legacy={legacy} $wide={wide} value={value} onChange={handleDateSelect}
+            $legacy={legacy} $wide={wide} value={value} onChange={handleDateSelect} maxDate={maxDate}
             calendarType="gregory" locale="ko-KR"
             nextLabel={wide ? <IoIosArrowForward aria-hidden="true" /> : '›'}
             prevLabel={wide ? <IoIosArrowBack aria-hidden="true" /> : '‹'}
