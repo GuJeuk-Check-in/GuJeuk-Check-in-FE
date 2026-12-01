@@ -6,10 +6,22 @@ import { UsageHistoryBoard } from '@widgets/usage';
 import { findPurposeName, usePurposeOptions } from '@entities/purpose';
 import { toUsageHistoryRecords, useUsageHistory } from '@entities/usage';
 
+const getMissingPurposeName = (isLoading: boolean, isError: boolean) => {
+  if (isLoading) return '목적 불러오는 중...';
+  if (isError) return '목적 확인 불가';
+  return '';
+};
+
 const UsageHistory = () => {
   const { modal, confirmModal, handleDelete } = useDeleteUsageHistory();
   const [selectedPurposeId, setSelectedPurposeId] = useState<number | null>(null);
-  const { options } = usePurposeOptions();
+  const {
+    options,
+    isLoading: isPurposeLoading,
+    isFetching: isPurposeFetching,
+    isError: isPurposeError,
+    refetch: refetchPurposes,
+  } = usePurposeOptions();
   const {
     data,
     isPending,
@@ -23,7 +35,11 @@ const UsageHistory = () => {
     fetchNextPage,
   } = useUsageHistory(selectedPurposeId ?? undefined);
 
-  const records = toUsageHistoryRecords(data ?? [], (purposeId) => findPurposeName(options, purposeId) ?? '');
+  const missingPurposeName = getMissingPurposeName(isPurposeLoading, isPurposeError);
+  const records = toUsageHistoryRecords(
+    data ?? [],
+    (purposeId) => findPurposeName(options, purposeId) ?? missingPurposeName,
+  );
 
   return (
     <>
@@ -31,6 +47,10 @@ const UsageHistory = () => {
         records={records}
         purposeFilters={options}
         selectedPurposeId={selectedPurposeId}
+        isPurposeLoading={isPurposeLoading}
+        hasPurposeError={isPurposeError}
+        isRetryingPurposes={isPurposeFetching}
+        onRetryPurposes={() => refetchPurposes()}
         hasMore={hasNextPage}
         isLoadingMore={isFetchingNextPage}
         isLoading={isPending}
