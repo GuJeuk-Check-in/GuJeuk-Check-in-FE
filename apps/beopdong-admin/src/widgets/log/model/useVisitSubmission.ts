@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { isAxiosError } from 'axios';
 import { useModal } from '@center/ui/modal';
-import { getApiErrorMessage } from '@entities/auth';
+import { getApiErrorMessage } from '@shared/lib/getApiErrorMessage';
 import { openApiPendingNotice } from '@shared/lib/openApiPendingNotice';
 import { openInputCheckNotice } from '@shared/lib/openInputCheckNotice';
 import type { VisitFormData, VisitFormVariant } from './visitForm';

@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react';
-import { getApiErrorMessage, updatePassword, type UpdatePasswordRequest } from '@entities/auth';
+import { updatePassword, type UpdatePasswordRequest } from '@entities/auth';
+import { getApiErrorMessage } from '@shared/lib/getApiErrorMessage';
 import { CURRENT_PASSWORD_MISMATCH_MESSAGE, type MutationCallbacks } from '@center/ui/auth';
 import { isAxiosError } from 'axios';
 

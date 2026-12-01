@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import { MdErrorOutline } from 'react-icons/md';
 import type { useModal } from '@center/ui/modal';
 import { useSortableItems } from '@center/ui/sortable-board';
-import { getApiErrorMessage } from '@entities/auth';
+import { getApiErrorMessage } from '@shared/lib/getApiErrorMessage';
 import type { Purpose } from '@entities/purpose';
 import { useUpdatePurposeMovement } from './useUpdatePurposeMovement';
 

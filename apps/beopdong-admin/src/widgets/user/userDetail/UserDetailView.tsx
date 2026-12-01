@@ -2,7 +2,7 @@ import { useState } from 'react';
 import styled from '@emotion/styled';
 import { Modal, useModal } from '@center/ui/modal';
 import { ActionButton, CancelButton, EditButton } from '@shared/ui';
-import { getApiErrorMessage } from '@entities/auth';
+import { getApiErrorMessage } from '@shared/lib/getApiErrorMessage';
 import { MAX_GRADE_BY_SCHOOL_TYPE, UserDetailFields, type UpdateUserRequest, type UserDetail } from '@entities/user';
 import { useUpdateUser } from '@features/user/update-user';
 import { SchoolSearchModal } from '@features/school/search-school';
