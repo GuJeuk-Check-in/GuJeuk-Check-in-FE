@@ -57,7 +57,6 @@ export const UsageHistoryDetailView = ({ historyId, detail }: UsageHistoryDetail
       { id: historyId, payload: toUpdateUsageHistoryRequest(draft) },
       {
         onSuccess: () => {
-          setSyncedDetail(detail);
           setSaved(draft);
           setOpenField(null);
           setIsEditing(false);
