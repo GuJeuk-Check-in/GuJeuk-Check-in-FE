@@ -38,6 +38,7 @@ export const UsageHistoryDetailView = ({ historyId, detail }: UsageHistoryDetail
   const handleEdit = () => setIsEditing(true);
 
   const handleCancel = () => {
+    if (isPending) return;
     setDraft(saved);
     setOpenField(null);
     setIsEditing(false);
@@ -51,6 +52,7 @@ export const UsageHistoryDetailView = ({ historyId, detail }: UsageHistoryDetail
     }
     if (isPending) return;
 
+    setOpenField(null);
     mutate(
       { id: historyId, payload: toUpdateUsageHistoryRequest(draft) },
       {
@@ -80,17 +82,19 @@ export const UsageHistoryDetailView = ({ historyId, detail }: UsageHistoryDetail
     <Card>
       <BackLink to="/usage/history" label="종료된 이용대장 목록으로" />
       <Content>
-          <UsageHistoryDetailFields
-            detail={draft}
-            isEditing={isEditing}
-            onChange={(patch) => setDraft((previous) => applyUsageHistoryPatch(previous, patch))}
-            openField={openField}
-            onOpenFieldChange={setOpenField}
-          />
+          <FieldGroup disabled={isPending}>
+            <UsageHistoryDetailFields
+              detail={draft}
+              isEditing={isEditing}
+              onChange={(patch) => setDraft((previous) => applyUsageHistoryPatch(previous, patch))}
+              openField={openField}
+              onOpenFieldChange={setOpenField}
+            />
+          </FieldGroup>
           <Actions>
             {isEditing ? (
               <>
-                <CancelButton content="취소" onClick={handleCancel} />
+                <CancelButton content="취소" onClick={handleCancel} disable={isPending} />
                 <ActionButton content="저장" onClick={handleSave} disable={!isDirty || isPending} />
               </>
             ) : (
@@ -114,6 +118,13 @@ const Content = styled.div`
   gap: 32px;
   width: 100%;
   margin: 0 auto;
+`;
+
+const FieldGroup = styled.fieldset`
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
 `;
 
 const Actions = styled.div`
