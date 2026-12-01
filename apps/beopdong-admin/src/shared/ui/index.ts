@@ -4,3 +4,4 @@ export * from './input';
 export * from './PageTitle';
 export * from './BackLink';
 export * from './DetailPanel';
+export * from './LoadingView';

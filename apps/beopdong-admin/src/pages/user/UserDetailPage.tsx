@@ -4,12 +4,12 @@ import { isAxiosError } from 'axios';
 import { useParams } from 'react-router-dom';
 import { useUserDetail } from '@entities/user';
 import { UserDetailView } from '@widgets/user';
-import { BackLink, DetailPanel, PageTitle } from '@shared/ui';
+import { BackLink, DetailPanel, LoadingView, PageTitle } from '@shared/ui';
 
 const UserDetailContent = ({ userId }: { userId: string }) => {
   const { data, error, isPending, refetch } = useUserDetail(userId);
 
-  if (isPending) return <Status role="status">회원 정보를 불러오는 중입니다.</Status>;
+  if (isPending) return <LoadingView />;
   if (isAxiosError(error) && error.response?.status === 404) {
     return <Status role="alert">회원을 찾을 수 없습니다.</Status>;
   }

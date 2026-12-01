@@ -3,6 +3,7 @@ import styled from '@emotion/styled';
 import { Modal } from '@center/ui/modal';
 import { ConfirmModal } from '@shared/ui/ConfirmModal';
 import { FailureModal } from '@shared/ui/FailureModal';
+import { LoadingView } from '@shared/ui';
 import { SortableBoardShell, SortableTile } from '@center/ui/sortable-board';
 import { usePurposeManagement } from '@features/purpose/manage-purpose';
 import { PurposeCard, usePurposeList } from '@entities/purpose';
@@ -23,33 +24,37 @@ export const PurposeBoard = () => {
           <RetryButton type="button" onClick={() => void refetch()}>다시 조회</RetryButton>
         </StaleNotice>
       )}
-      <Board
-        isLoading={isLoading}
-        isError={isLoadingError}
-        error={error}
-        onRetry={() => void refetch()}
-        items={items.map((item) => item.id)}
-        sensors={sensors}
-        onDragEnd={handleDragEnd}
-        touchAction="pan-y"
-        leadingSlot={<PurposeAddBox onClick={() => setIsAddOpen(true)} />}
-      >
-        {items.map((purpose) => (
-          <SortableTile
-            key={purpose.id}
-            id={purpose.id}
-            label={`${purpose.purpose} 순서 변경`}
-            disabled={isReordering || modal.isOpen || failureModal.isOpen || confirmModal.isOpen}
-          >
-            <PurposeCard
-              purpose={purpose}
-              onUpdate={handleUpdate}
-              onDelete={handleDelete}
-              isDeleting={isDeleting}
-            />
-          </SortableTile>
-        ))}
-      </Board>
+      {isLoading ? (
+        <LoadingView />
+      ) : (
+        <Board
+          isLoading={false}
+          isError={isLoadingError}
+          error={error}
+          onRetry={() => void refetch()}
+          items={items.map((item) => item.id)}
+          sensors={sensors}
+          onDragEnd={handleDragEnd}
+          touchAction="pan-y"
+          leadingSlot={<PurposeAddBox onClick={() => setIsAddOpen(true)} />}
+        >
+          {items.map((purpose) => (
+            <SortableTile
+              key={purpose.id}
+              id={purpose.id}
+              label={`${purpose.purpose} 순서 변경`}
+              disabled={isReordering || modal.isOpen || failureModal.isOpen || confirmModal.isOpen}
+            >
+              <PurposeCard
+                purpose={purpose}
+                onUpdate={handleUpdate}
+                onDelete={handleDelete}
+                isDeleting={isDeleting}
+              />
+            </SortableTile>
+          ))}
+        </Board>
+      )}
       {isAddOpen && (
         <PurposeAddModal
           onClose={() => setIsAddOpen(false)}

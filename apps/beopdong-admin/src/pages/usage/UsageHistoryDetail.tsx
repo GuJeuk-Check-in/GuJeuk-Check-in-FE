@@ -3,7 +3,7 @@ import { useParams } from 'react-router-dom';
 import { UsageHistoryDetailView } from '@widgets/usage';
 import { LoadErrorView } from '@center/ui/feedback';
 import { useUsageHistoryDetail } from '@entities/usage';
-import { PageTitle } from '@shared/ui';
+import { LoadingView, PageTitle } from '@shared/ui';
 
 const UsageHistoryDetail = () => {
   const { historyId } = useParams();
@@ -13,6 +13,7 @@ const UsageHistoryDetail = () => {
     <Container>
       <PageTitle>종료 기록 상세</PageTitle>
       {detail && <UsageHistoryDetailView key={historyId} historyId={Number(historyId)} detail={detail} />}
+      {isLoading && <LoadingView />}
       {!isLoading && !detail && (
         <LoadErrorView
           title="종료된 이용대장 기록을 찾을 수 없습니다"

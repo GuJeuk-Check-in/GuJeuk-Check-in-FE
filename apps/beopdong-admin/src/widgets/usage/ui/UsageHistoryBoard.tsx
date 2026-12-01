@@ -1,9 +1,11 @@
 import { UsageHistoryCard } from '@entities/usage';
 import type { UsageHistoryRecord } from '@entities/usage';
 import { adminTokens } from '@center/tokens';
-import { PageTitle } from '@shared/ui';
+import { LoadingView, PageTitle } from '@shared/ui';
+import { LoadErrorView } from '@center/ui/feedback';
 import styled from '@emotion/styled';
 import { FaCheck } from 'react-icons/fa6';
+import { EmptyState } from './EmptyState';
 
 interface PurposeFilter {
   id: number;
@@ -16,6 +18,9 @@ interface UsageHistoryBoardProps {
   selectedPurposeId: number | null;
   hasMore: boolean;
   isLoadingMore: boolean;
+  isLoading: boolean;
+  hasLoadError: boolean;
+  onRetry: () => void;
   onSelectPurpose: (purposeId: number | null) => void;
   onLoadMore: () => void;
   onDelete: (record: UsageHistoryRecord) => void;
@@ -29,6 +34,9 @@ export const UsageHistoryBoard = ({
   selectedPurposeId,
   hasMore,
   isLoadingMore,
+  isLoading,
+  hasLoadError,
+  onRetry,
   onSelectPurpose,
   onLoadMore,
   onDelete,
@@ -52,7 +60,11 @@ export const UsageHistoryBoard = ({
           </FilterChip>
         ))}
       </FilterList>
-      {records.length > 0 ? (
+      {isLoading ? (
+        <LoadingView />
+      ) : hasLoadError ? (
+        <LoadErrorView title="목록을 불러올 수 없습니다" retryLabel="다시 조회하기" onRetry={onRetry} />
+      ) : records.length > 0 ? (
         <List aria-label="종료된 이용대장 목록">
           {records.map((record) => (
             <li key={record.id}>
@@ -73,6 +85,9 @@ export const UsageHistoryBoard = ({
 };
 
 const Container = styled.section`
+  flex: 1;
+  display: flex;
+  flex-direction: column;
   width: 100%;
   min-width: 0;
 `;
@@ -146,14 +161,4 @@ const MoreButton = styled.button`
     cursor: default;
     opacity: 0.6;
   }
-`;
-
-const EmptyState = styled.p`
-  margin: 0;
-  padding: 32px;
-  background: ${({ theme }) => adminTokens(theme).colors.white};
-  border-radius: ${({ theme }) => adminTokens(theme).components.fieldRadius};
-  color: ${({ theme }) => adminTokens(theme).colors.text};
-  font-size: 20px;
-  line-height: 1.6;
 `;

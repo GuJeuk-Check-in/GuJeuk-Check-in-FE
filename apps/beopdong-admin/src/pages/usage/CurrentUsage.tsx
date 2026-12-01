@@ -6,11 +6,17 @@ import { toUsageGroups, useUsageStatus } from '@entities/usage';
 
 const CurrentUsage = () => {
   const { modal, confirmModal, handleEndEarly } = useEndEarlyUsage();
-  const { data: usageStatus } = useUsageStatus();
+  const { data: usageStatus, isPending, isError, refetch } = useUsageStatus();
 
   return (
     <>
-      <CurrentUsageBoard groups={usageStatus ? toUsageGroups(usageStatus) : []} onEndEarly={handleEndEarly} />
+      <CurrentUsageBoard
+        groups={usageStatus ? toUsageGroups(usageStatus) : []}
+        isLoading={isPending}
+        hasLoadError={isError && !usageStatus}
+        onRetry={() => refetch()}
+        onEndEarly={handleEndEarly}
+      />
       <Modal isOpen={modal.isOpen} config={modal.config} onClose={modal.closeModal} />
       <ConfirmModal isOpen={confirmModal.isOpen} config={confirmModal.config} onClose={confirmModal.closeModal} />
     </>

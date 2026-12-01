@@ -10,7 +10,7 @@ const UsageHistory = () => {
   const { modal, confirmModal, handleDelete } = useDeleteUsageHistory();
   const [selectedPurposeId, setSelectedPurposeId] = useState<number | null>(null);
   const { options } = usePurposeOptions();
-  const { data, hasNextPage, isFetchingNextPage, fetchNextPage } = useUsageHistory(selectedPurposeId ?? undefined);
+  const { data, isPending, isError, refetch, hasNextPage, isFetchingNextPage, fetchNextPage } = useUsageHistory(selectedPurposeId ?? undefined);
 
   const records = toUsageHistoryRecords(data ?? [], (purposeId) => findPurposeName(options, purposeId) ?? '');
 
@@ -22,6 +22,9 @@ const UsageHistory = () => {
         selectedPurposeId={selectedPurposeId}
         hasMore={hasNextPage}
         isLoadingMore={isFetchingNextPage}
+        isLoading={isPending}
+        hasLoadError={isError && !data}
+        onRetry={() => refetch()}
         onSelectPurpose={setSelectedPurposeId}
         onLoadMore={fetchNextPage}
         onDelete={handleDelete}

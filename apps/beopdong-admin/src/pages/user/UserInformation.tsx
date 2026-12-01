@@ -5,7 +5,7 @@ import { LoadErrorView } from '@center/ui/feedback';
 import { useUserList } from '@entities/user';
 import { useSearchUser } from '@features/user/user-search';
 import { UserListWithSearch } from '@widgets/user';
-import { PageTitle } from '@shared/ui';
+import { LoadingView, PageTitle } from '@shared/ui';
 
 const UserInformation = () => {
   const [page, setPage] = useState(0);
@@ -20,11 +20,7 @@ const UserInformation = () => {
   const users = (isSearching ? userSearch.data?.content : slice?.content) ?? [];
   let listStatus: ReactNode = null;
   if (activeQuery.isPending || (!isSearching && userList.isPlaceholderData)) {
-    listStatus = (
-      <Loading role="status">
-        {isSearching ? '회원을 검색하는 중입니다.' : '회원 목록을 불러오는 중입니다.'}
-      </Loading>
-    );
+    listStatus = <LoadingView />;
   } else if (activeQuery.isError) {
     listStatus = (
       <LoadErrorView
@@ -111,8 +107,4 @@ const PageButton = styled.button`
     opacity: 0.6;
     cursor: default;
   }
-`;
-
-const Loading = styled.p`
-  text-align: center;
 `;
