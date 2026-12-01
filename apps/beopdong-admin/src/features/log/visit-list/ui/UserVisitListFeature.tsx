@@ -1,5 +1,6 @@
 import { Modal } from '@center/ui/modal';
 import { ConfirmModal } from '@shared/ui/ConfirmModal';
+import { LoadErrorView } from '@center/ui/feedback';
 import { adminTokens } from '@center/tokens';
 import { formatDateKoreanPadded } from '@center/ui/form';
 import { UserVisitCard, getVisitDisplayName, type UserVisitSummary } from '@entities/log';
@@ -11,7 +12,7 @@ import { useLoadFailureModal } from '@shared/lib/useLoadFailureModal';
 import { useConfirmModal } from '@shared/lib/useConfirmModal';
 import { useNow } from '@shared/lib/useNow';
 import { isNotFoundError } from '@shared/lib/isNotFoundError';
-import { PageTitle } from '@shared/ui';
+import { LoadingView, PageTitle } from '@shared/ui';
 
 interface UserVisitListFeatureProps {
   visits?: readonly UserVisitSummary[];
@@ -71,7 +72,7 @@ export const UserVisitListFeature = ({
   const now = useNow(CHECK_OUT_REFRESH_INTERVAL_MS);
   const failureModal = useLoadFailureModal({
     title: '방명록을 불러오지 못했어요',
-    isError,
+    isError: isError && visits.length > 0,
     error,
     failedAt,
     onRetry: () => onRetry?.(),
@@ -137,8 +138,11 @@ export const UserVisitListFeature = ({
       ) : (
         !isLoading && !isError && <EmptyState role="status">{EMPTY_MESSAGE}</EmptyState>
       )}
-      {isLoading && <EmptyState role="status">불러오는 중입니다.</EmptyState>}
-      {!isLoading && isError && (
+      {isLoading && <LoadingView />}
+      {!isLoading && isError && visits.length === 0 && onRetry && (
+        <LoadErrorView title="목록을 불러올 수 없습니다" retryLabel="다시 조회하기" onRetry={onRetry} />
+      )}
+      {!isLoading && isError && visits.length > 0 && (
         <>
           <EmptyState role="alert">{ERROR_MESSAGE}</EmptyState>
           {onRetry && <MoreButton type="button" onClick={onRetry}>다시 시도</MoreButton>}
@@ -158,6 +162,9 @@ export const UserVisitListFeature = ({
 };
 
 const Container = styled.section`
+  flex: 1;
+  display: flex;
+  flex-direction: column;
   width: 100%;
   min-width: 0;
 `;

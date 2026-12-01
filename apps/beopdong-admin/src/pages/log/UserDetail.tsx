@@ -1,13 +1,16 @@
 import { LoadErrorView } from '@center/ui/feedback';
 import { usePurposeOptions } from '@entities/purpose';
 import { VisitForm, VisitPageLayout } from '@widgets/log';
+import { LoadingView } from '@shared/ui';
 
 const UserDetail = () => {
-  const { options, isError, refetch } = usePurposeOptions();
+  const { options, isLoading, isError, refetch } = usePurposeOptions();
 
   return (
     <VisitPageLayout title="방명록 추가">
-      {isError ? (
+      {isLoading ? (
+        <LoadingView />
+      ) : isError ? (
         <LoadErrorView
           title="이용대장 목록을 불러올 수 없습니다"
           hint="이용대장을 선택해야 방명록을 추가할 수 있습니다"
