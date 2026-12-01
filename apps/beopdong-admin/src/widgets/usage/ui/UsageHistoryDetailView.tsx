@@ -20,6 +20,7 @@ interface UsageHistoryDetailViewProps {
 }
 
 export const UsageHistoryDetailView = ({ historyId, detail }: UsageHistoryDetailViewProps) => {
+  const [syncedDetail, setSyncedDetail] = useState(detail);
   const [saved, setSaved] = useState(detail);
   const [draft, setDraft] = useState(detail);
   const [isEditing, setIsEditing] = useState(false);
@@ -27,6 +28,12 @@ export const UsageHistoryDetailView = ({ historyId, detail }: UsageHistoryDetail
   const modal = useModal();
   const { mutate, isPending } = useUpdateUsageHistory();
   const { isDirty, guard } = useUnsavedChanges({ value: draft, initial: saved, enabled: isEditing });
+
+  if (detail !== syncedDetail && !isEditing && !isPending) {
+    setSyncedDetail(detail);
+    setSaved(detail);
+    setDraft(detail);
+  }
 
   const handleEdit = () => setIsEditing(true);
 
@@ -48,6 +55,7 @@ export const UsageHistoryDetailView = ({ historyId, detail }: UsageHistoryDetail
       { id: historyId, payload: toUpdateUsageHistoryRequest(draft) },
       {
         onSuccess: () => {
+          setSyncedDetail(detail);
           setSaved(draft);
           setOpenField(null);
           setIsEditing(false);
