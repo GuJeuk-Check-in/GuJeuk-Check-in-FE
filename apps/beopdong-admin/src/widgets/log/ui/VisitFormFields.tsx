@@ -105,6 +105,7 @@ export const VisitFormFields = ({
       onChange={(purposes) => onChange({ ...value, purposes })}
     />
     <VisitDatePicker
+      maxDate={new Date()}
       label="방문날짜"
       invalid={empty.has('visitDate')}
       icon={<CalendarIcon />}
