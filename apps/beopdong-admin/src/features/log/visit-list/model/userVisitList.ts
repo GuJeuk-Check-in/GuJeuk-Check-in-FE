@@ -15,8 +15,14 @@ interface VisitListPage {
 }
 
 export const useInfiniteUserVisitList = () => {
-  const { options, isLoading: isPurposeLoading, isError: isPurposeError, errorUpdatedAt: purposeErrorUpdatedAt, refetch: refetchPurposes } =
-    usePurposeOptions();
+  const {
+    options,
+    isLoading: isPurposeLoading,
+    isError: isPurposeError,
+    error: purposeError,
+    errorUpdatedAt: purposeErrorUpdatedAt,
+    refetch: refetchPurposes,
+  } = usePurposeOptions();
   const select = useCallback(
     (data: InfiniteData<Awaited<ReturnType<typeof getVisits>>, number>): InfiniteData<VisitListPage, number> => ({
       pageParams: data.pageParams,
@@ -48,6 +54,7 @@ export const useInfiniteUserVisitList = () => {
     ...query,
     refetch,
     isError: query.isError || isPurposeError,
+    error: isPurposeError ? purposeError : query.error,
     errorUpdatedAt: Math.max(query.errorUpdatedAt, purposeErrorUpdatedAt),
     isLoading: query.isLoading || isPurposeLoading,
   };
