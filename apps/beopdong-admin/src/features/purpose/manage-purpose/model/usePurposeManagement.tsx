@@ -3,7 +3,7 @@ import { useModal } from '@center/ui/modal';
 import { openInputCheckNotice } from '@shared/lib/openInputCheckNotice';
 import { useConfirmModal } from '@shared/lib/useConfirmModal';
 import { useQueuedModal } from '@shared/lib/useQueuedModal';
-import { getApiErrorMessage } from '@entities/auth';
+import { getApiErrorMessage } from '@shared/lib/getApiErrorMessage';
 import type { Purpose } from '@entities/purpose';
 import { useCreatePurpose } from '@features/purpose/create-purpose';
 import { useUpdatePurpose } from '@features/purpose/update-purpose';
