@@ -123,7 +123,7 @@ export const UsageHistoryBoard = ({
         </LoadMoreNotice>
       ) : (
         hasMore && !hasRefreshError && (
-          <MoreButton type="button" onClick={onLoadMore} disabled={isLoadingMore}>
+          <MoreButton type="button" onClick={onLoadMore} disabled={isLoadingMore || isRefreshing}>
             {isLoadingMore ? '불러오는 중...' : '더보기'}
           </MoreButton>
         )
