@@ -56,7 +56,10 @@ export const DatePickerField = ({ label, value, onChange, panelTitle = '날짜',
   };
 
   const updateDraft = (getNext: (date: DateParts) => Partial<DateParts>) =>
-    setPicked((date) => ({ ...date, ...getNext(toValidDate(date, limit)) }));
+    setPicked((date) => {
+      const shown = toValidDate(date, limit);
+      return { ...shown, ...getNext(shown) };
+    });
 
   const stepYear = (delta: number) => updateDraft((date) => ({ year: date.year + delta }));
 
