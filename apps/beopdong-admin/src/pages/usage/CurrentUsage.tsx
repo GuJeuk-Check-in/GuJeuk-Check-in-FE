@@ -6,7 +6,7 @@ import { toUsageGroups, useUsageStatus } from '@entities/usage';
 
 const CurrentUsage = () => {
   const { modal, confirmModal, handleEndEarly } = useEndEarlyUsage();
-  const { data: usageStatus, isPending, isError, refetch } = useUsageStatus();
+  const { data: usageStatus, isPending, isError, isFetching, refetch } = useUsageStatus();
 
   return (
     <>
@@ -14,6 +14,8 @@ const CurrentUsage = () => {
         groups={usageStatus ? toUsageGroups(usageStatus) : []}
         isLoading={isPending}
         hasLoadError={isError && !usageStatus}
+        hasRefreshError={isError && !!usageStatus}
+        isRefreshing={isFetching}
         onRetry={() => refetch()}
         onEndEarly={handleEndEarly}
       />

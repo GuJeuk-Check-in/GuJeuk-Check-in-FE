@@ -6,6 +6,7 @@ import { LoadErrorView } from '@center/ui/feedback';
 import styled from '@emotion/styled';
 import { FaCheck } from 'react-icons/fa6';
 import { EmptyState } from './EmptyState';
+import { RetryNotice } from './RetryNotice';
 
 interface PurposeFilter {
   id: number;
@@ -20,6 +21,9 @@ interface UsageHistoryBoardProps {
   isLoadingMore: boolean;
   isLoading: boolean;
   hasLoadError: boolean;
+  hasRefreshError: boolean;
+  hasLoadMoreError: boolean;
+  isRefreshing: boolean;
   onRetry: () => void;
   onSelectPurpose: (purposeId: number | null) => void;
   onLoadMore: () => void;
@@ -36,6 +40,9 @@ export const UsageHistoryBoard = ({
   isLoadingMore,
   isLoading,
   hasLoadError,
+  hasRefreshError,
+  hasLoadMoreError,
+  isRefreshing,
   onRetry,
   onSelectPurpose,
   onLoadMore,
@@ -60,6 +67,15 @@ export const UsageHistoryBoard = ({
           </FilterChip>
         ))}
       </FilterList>
+      {hasRefreshError && (
+        <RefreshNotice>
+          <RetryNotice
+            message="최신 목록을 불러오지 못했습니다. 이전에 조회한 목록이 표시되고 있습니다."
+            isRetrying={isRefreshing}
+            onRetry={onRetry}
+          />
+        </RefreshNotice>
+      )}
       {isLoading ? (
         <LoadingView />
       ) : hasLoadError ? (
@@ -75,10 +91,20 @@ export const UsageHistoryBoard = ({
       ) : (
         <EmptyState role="status">종료된 이용대장 기록이 없습니다.</EmptyState>
       )}
-      {hasMore && (
-        <MoreButton type="button" onClick={onLoadMore} disabled={isLoadingMore}>
-          {isLoadingMore ? '불러오는 중...' : '더보기'}
-        </MoreButton>
+      {hasLoadMoreError ? (
+        <LoadMoreNotice>
+          <RetryNotice
+            message="다음 목록을 불러오지 못했습니다."
+            isRetrying={isLoadingMore}
+            onRetry={onLoadMore}
+          />
+        </LoadMoreNotice>
+      ) : (
+        hasMore && !hasRefreshError && (
+          <MoreButton type="button" onClick={onLoadMore} disabled={isLoadingMore}>
+            {isLoadingMore ? '불러오는 중...' : '더보기'}
+          </MoreButton>
+        )
       )}
     </Container>
   );
@@ -133,6 +159,14 @@ const FilterChip = styled.button<{ $active: boolean }>`
     min-width: 0;
     flex: 1 1 auto;
   }
+`;
+
+const RefreshNotice = styled.div`
+  margin-bottom: 20px;
+`;
+
+const LoadMoreNotice = styled.div`
+  margin-top: 32px;
 `;
 
 const List = styled.ul`
