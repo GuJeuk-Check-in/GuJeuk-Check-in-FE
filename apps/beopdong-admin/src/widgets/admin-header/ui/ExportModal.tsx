@@ -3,6 +3,7 @@ import styled from '@emotion/styled';
 import { adminTokens } from '@center/tokens';
 import { DatePickerField, formatDateToISOString } from '@center/ui/form';
 import { FormModal } from '@shared/ui/FormModal';
+import { ExportDateSection } from './ExportDateSection';
 
 const PERIOD_OPTIONS = ['일계', '월계', '상반기', '하반기'] as const;
 
@@ -55,7 +56,7 @@ export const ExportModal = ({ title, onConfirm, onClose }: ExportModalProps) => 
           </PeriodButton>
         ))}
       </Periods>
-      <DateSection>
+      <ExportDateSection>
         <DatePickerField
           key={precision}
           label="내려받을 날짜"
@@ -64,16 +65,10 @@ export const ExportModal = ({ title, onConfirm, onClose }: ExportModalProps) => 
           value={date}
           onChange={setDate}
         />
-      </DateSection>
+      </ExportDateSection>
     </FormModal>
   );
 };
-
-const DateSection = styled.div`
-  margin-bottom: 2rem;
-  padding-top: 1.25rem;
-  border-top: 0.0625rem solid #a3a3a3;
-`;
 
 const Periods = styled.div`
   display: flex;

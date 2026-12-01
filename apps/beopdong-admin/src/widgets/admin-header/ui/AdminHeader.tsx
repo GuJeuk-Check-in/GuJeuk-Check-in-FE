@@ -4,7 +4,6 @@ import { Sidebar, SidebarBrandImage } from '@center/ui/layout';
 import { ExportButton, MenuLink as HeaderLink } from '@center/ui/button';
 import { useState } from 'react';
 import { Modal, useModal } from '@center/ui/modal';
-import { formatDateToISOString } from '@center/ui/form';
 import { Link, matchPath, useLocation } from 'react-router-dom';
 import { BeopdongLogo, ExportIcon } from '@shared/assets';
 import { ADMIN_NAVIGATION } from '@shared/config/adminNavigation';
@@ -14,8 +13,6 @@ import { useExportUserExcel } from '@features/user/export-excel';
 import { ExcelLoadingModal } from './ExcelLoadingModal';
 import { ExportModal, type ExportPeriod } from './ExportModal';
 import { MemberExportModal } from './MemberExportModal';
-
-const toYearMonthString = (date: Date) => formatDateToISOString(date).slice(0, 7);
 
 const toVisitExcelRequest = (period: ExportPeriod, selectedDate: string): VisitExcelRequest => {
   switch (period) {
@@ -97,9 +94,9 @@ export const AdminHeader = () => {
       {exportTitle === MEMBER_EXPORT_LABEL && (
         <MemberExportModal
           onClose={() => setExportTitle(null)}
-          onConfirm={() => {
+          onConfirm={(yearMonth) => {
             setExportTitle(null);
-            exportUserExcel(toYearMonthString(new Date()), { onError: showExportError });
+            exportUserExcel(yearMonth, { onError: showExportError });
           }}
         />
       )}
