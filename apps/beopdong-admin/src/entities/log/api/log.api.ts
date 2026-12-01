@@ -17,6 +17,10 @@ export const deleteVisit = async (logId: number) => {
   await axiosInstance.delete(`/log/${logId}`);
 };
 
+export const checkOutVisit = async (logId: number) => {
+  await axiosInstance.patch(`/log/${logId}/check-out`);
+};
+
 export const updateVisit = async (logId: number, payload: VisitRequest) => {
   await axiosInstance.patch(`/log/${logId}`, payload);
 };

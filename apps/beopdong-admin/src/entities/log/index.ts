@@ -4,6 +4,7 @@ export { isAdultAge } from './lib/isAdultAge';
 export { getVisitDisplayName } from './lib/getVisitDisplayName';
 export { getVisits, getVisit, deleteVisit, updateVisit, createVisit, getVisitExcel, VISIT_PAGE_SIZE } from './api/log.api';
 export type { VisitExcelRequest } from './api/log.api';
+export { getVisits, getVisit, deleteVisit, checkOutVisit, updateVisit, createVisit, VISIT_PAGE_SIZE } from './api/log.api';
 export { toVisitSummary, toVisitDetail, toVisitRequest } from './lib/visitMapper';
 export type { VisitFormValues } from './lib/visitMapper';
 export { useFetchVisitDetail } from './model/useFetchVisitDetail';

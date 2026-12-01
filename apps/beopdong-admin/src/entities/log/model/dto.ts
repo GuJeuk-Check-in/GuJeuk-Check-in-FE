@@ -4,7 +4,9 @@ export interface VisitListItemDto {
   id: number;
   name: string | null;
   visitDate: string;
+  visitTime: string;
   purpose: number[];
+  checkedOut: boolean;
 }
 
 export interface VisitListResponse {
