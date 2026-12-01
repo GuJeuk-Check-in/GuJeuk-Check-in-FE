@@ -12,9 +12,13 @@ export const useUpdateUsageHistory = () => {
 
   return useMutation<void, AxiosError<{ message?: string }>, UpdateUsageHistoryVariables>({
     mutationFn: ({ id, payload }) => updateUsageHistory(id, payload),
-    onSuccess: (_data, { id }) => {
+    onSuccess: async (_data, { id, payload }) => {
+      const detailQueryKey = ['usageHistoryDetail', id];
+
+      await queryClient.cancelQueries({ queryKey: detailQueryKey, exact: true });
+      queryClient.setQueryData(detailQueryKey, payload);
       queryClient.invalidateQueries({ queryKey: ['usageHistory'] });
-      queryClient.invalidateQueries({ queryKey: ['usageHistoryDetail', id] });
+      queryClient.invalidateQueries({ queryKey: detailQueryKey });
     },
   });
 };
