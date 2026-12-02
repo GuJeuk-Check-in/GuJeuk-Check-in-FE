@@ -1,8 +1,8 @@
-import { Modal } from '@center/ui/modal';
 import { ConfirmModal } from '@shared/ui/ConfirmModal';
 import { useEndEarlyUsage } from '@features/usage/end-early';
 import { CurrentUsageBoard } from '@widgets/usage';
 import { toUsageGroups, useUsageStatus } from '@entities/usage';
+import { NoticeModal } from '@shared/ui/NoticeModal';
 
 const CurrentUsage = () => {
   const { modal, confirmModal, handleEndEarly } = useEndEarlyUsage();
@@ -19,7 +19,7 @@ const CurrentUsage = () => {
         onRetry={() => refetch()}
         onEndEarly={handleEndEarly}
       />
-      <Modal isOpen={modal.isOpen} config={modal.config} onClose={modal.closeModal} />
+      <NoticeModal isOpen={modal.isOpen} config={modal.config} onClose={modal.closeModal} />
       <ConfirmModal isOpen={confirmModal.isOpen} config={confirmModal.config} onClose={confirmModal.closeModal} />
     </>
   );

@@ -2,6 +2,7 @@ import { Suspense, lazy } from 'react';
 import { Navigate, Routes, Route } from 'react-router-dom';
 import styled from '@emotion/styled';
 import { AppLayout } from '@app/layout';
+import { LoadingDots } from '@shared/ui';
 import { RequireAuth } from './RequireAuth';
 
 const OrganLogin = lazy(() => import('@pages/auth/OrganLogin'));
@@ -22,7 +23,10 @@ export const Router = () => {
       fallback={
         <RouteFallback aria-live="polite" role="status">
           <RouteFallbackBox>
-            <p>페이지를 불러오는 중</p>
+            <p>
+              페이지를 불러오는 중
+              <LoadingDots />
+            </p>
             <p>잠시만 기다려주세요...</p>
           </RouteFallbackBox>
         </RouteFallback>

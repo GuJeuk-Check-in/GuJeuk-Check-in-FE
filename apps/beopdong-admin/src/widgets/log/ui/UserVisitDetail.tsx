@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import styled from '@emotion/styled';
 import { DetailInput } from '@center/ui/form';
 import { adminTokens } from '@center/tokens';
@@ -9,18 +10,18 @@ import { isAdultAge, type UserVisitDetailRecord } from '@entities/log';
 import { useUpdateVisitList } from '@features/log/update-visit-list';
 import { formatDateKoreanPadded } from '@center/ui/form';
 import { useRef, useState } from 'react';
-import { Modal } from '@center/ui/modal';
 import { ActionButton, CancelButton, EditButton, ActionButtons, BackLink } from '@shared/ui';
 import { createVisitFormData } from '../model/visitForm';
 import { useVisitSubmission } from '../model/useVisitSubmission';
 import { useUnsavedChanges } from '@shared/lib/useUnsavedChanges';
 import { ConfirmModal } from '@shared/ui/ConfirmModal';
 import { VisitFormFields } from './VisitFormFields';
+import { NoticeModal } from '@shared/ui/NoticeModal';
 
 interface UserVisitDetailProps {
   readonly visit?: UserVisitDetailRecord;
   readonly purposeOptions?: readonly string[];
-  readonly statusMessage?: string | null;
+  readonly statusMessage?: ReactNode;
 }
 
 const getDetailName = (visit: UserVisitDetailRecord | undefined) => {
@@ -101,7 +102,7 @@ export const UserVisitDetail = ({
           )}
         </Fields>
       )}
-      <Modal
+      <NoticeModal
         isOpen={modal.isOpen}
         config={modal.config}
         onClose={modal.closeModal}

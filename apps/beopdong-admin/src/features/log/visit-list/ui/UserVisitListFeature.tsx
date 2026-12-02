@@ -1,9 +1,8 @@
-import { Modal } from '@center/ui/modal';
 import { ConfirmModal } from '@shared/ui/ConfirmModal';
 import { LoadErrorView } from '@center/ui/feedback';
 import { adminTokens } from '@center/tokens';
 import { formatDateKoreanPadded } from '@center/ui/form';
-import { UserVisitCard, getVisitDisplayName, type UserVisitSummary } from '@entities/log';
+import { UserVisitCard, UserVisitCardSkeleton, getVisitDisplayName, type UserVisitSummary } from '@entities/log';
 import styled from '@emotion/styled';
 import { isAxiosError } from 'axios';
 import { useRef, useState } from 'react';
@@ -12,7 +11,9 @@ import { useLoadFailureModal } from '@shared/lib/useLoadFailureModal';
 import { useConfirmModal } from '@shared/lib/useConfirmModal';
 import { useNow } from '@shared/lib/useNow';
 import { isNotFoundError } from '@shared/lib/isNotFoundError';
-import { LoadingView, PageTitle } from '@shared/ui';
+import { ListLoadingView, PageTitle, RetryNotice } from '@shared/ui';
+import { openFailureNotice } from '@shared/lib/openFailureNotice';
+import { NoticeModal } from '@shared/ui/NoticeModal';
 
 interface UserVisitListFeatureProps {
   visits?: readonly UserVisitSummary[];
@@ -86,18 +87,12 @@ export const UserVisitListFeature = ({
     try {
       await onCheckOut(visit);
     } catch (error) {
-      modal.openModal({
+      openFailureNotice(modal, {
         title: '퇴실에 실패했습니다.',
         subtitle: (isAxiosError<{ message?: string }>(error) && error.response?.data?.message) || CHECK_OUT_FAILURE_MESSAGE,
-        buttons: [
-          {
-            label: '확인',
-            onClick: () => {
-              modal.closeModal();
-              if (isNotFoundError(error)) onRetry?.();
-            },
-          },
-        ],
+        onConfirm: () => {
+          if (isNotFoundError(error)) onRetry?.();
+        },
       });
     } finally {
       checkOutInFlight.current = false;
@@ -138,15 +133,14 @@ export const UserVisitListFeature = ({
       ) : (
         !isLoading && !isError && <EmptyState role="status">{EMPTY_MESSAGE}</EmptyState>
       )}
-      {isLoading && <LoadingView />}
+      {isLoading && <ListLoadingView skeleton={<UserVisitCardSkeleton />} gap="1.5rem" />}
       {!isLoading && isError && visits.length === 0 && onRetry && (
         <LoadErrorView title="목록을 불러올 수 없습니다" retryLabel="다시 조회하기" onRetry={onRetry} />
       )}
-      {!isLoading && isError && visits.length > 0 && (
-        <>
-          <EmptyState role="alert">{ERROR_MESSAGE}</EmptyState>
-          {onRetry && <MoreButton type="button" onClick={onRetry}>다시 시도</MoreButton>}
-        </>
+      {!isLoading && isError && visits.length > 0 && onRetry && (
+        <ErrorNotice>
+          <RetryNotice message={ERROR_MESSAGE} isRetrying={isFetching} onRetry={onRetry} />
+        </ErrorNotice>
       )}
       {!isLoading && !isError && !isLast && onLoadMore && (
         <MoreButton type="button" disabled={isFetching} onClick={onLoadMore}>
@@ -154,7 +148,7 @@ export const UserVisitListFeature = ({
         </MoreButton>
       )}
       <ConfirmModal isOpen={failureModal.isOpen} config={failureModal.config} onClose={failureModal.closeModal} />
-      <Modal isOpen={modal.isOpen} config={modal.config} onClose={modal.closeModal} />
+      <NoticeModal isOpen={modal.isOpen} config={modal.config} onClose={modal.closeModal} />
       <ConfirmModal isOpen={confirmModal.isOpen} config={confirmModal.config} onClose={confirmModal.closeModal} />
       <ConfirmModal isOpen={checkOutModal.isOpen} config={checkOutModal.config} onClose={checkOutModal.closeModal} />
     </Container>
@@ -192,6 +186,10 @@ const EmptyState = styled.p`
   font-size: 1.25rem;
   line-height: 1.6;
   overflow-wrap: anywhere;
+`;
+
+const ErrorNotice = styled.div`
+  margin-top: 1.5rem;
 `;
 
 const MoreButton = styled.button`

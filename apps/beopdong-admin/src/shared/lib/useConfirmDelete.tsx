@@ -5,6 +5,7 @@ import { LuCircleAlert } from 'react-icons/lu';
 import { isNotFoundError } from './isNotFoundError';
 import { openApiPendingNotice } from './openApiPendingNotice';
 import { useConfirmModal } from './useConfirmModal';
+import { openFailureNotice } from './openFailureNotice';
 
 interface DeleteTarget {
   readonly name: string | null;
@@ -45,10 +46,9 @@ export const useConfirmDelete = <T extends DeleteTarget = DeleteTarget>(
         openConfirm({ icon: <LuCircleAlert />, showCancel: false, ...alreadyDeleted });
         return;
       }
-      modal.openModal({
+      openFailureNotice(modal, {
         title: '삭제에 실패했습니다.',
         subtitle: (isAxiosError<{ message?: string }>(error) && error.response?.data?.message) || failureMessage,
-        buttons: [{ label: '확인', onClick: modal.closeModal }],
       });
     } finally {
       inFlight.current = false;
