@@ -1,5 +1,6 @@
 import { adminTokens } from '@center/tokens';
 import styled from '@emotion/styled';
+import { LoadingDots } from '../LoadingDots';
 
 interface RetryNoticeProps {
   readonly message: string;
@@ -11,7 +12,14 @@ export const RetryNotice = ({ message, isRetrying, onRetry }: RetryNoticeProps) 
   <Notice>
     <Message role="alert">{message}</Message>
     <RetryButton type="button" onClick={onRetry} disabled={isRetrying}>
-      {isRetrying ? '불러오는 중...' : '다시 시도'}
+      {isRetrying ? (
+        <>
+          불러오는 중
+          <LoadingDots />
+        </>
+      ) : (
+        '다시 시도'
+      )}
     </RetryButton>
   </Notice>
 );

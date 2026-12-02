@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import styled from '@emotion/styled';
-import { Modal, useModal } from '@center/ui/modal';
+import { useModal } from '@center/ui/modal';
 import { ActionButton, CancelButton, EditButton } from '@shared/ui';
 import { getApiErrorMessage } from '@shared/lib/getApiErrorMessage';
 import { MAX_GRADE_BY_SCHOOL_TYPE, UserDetailFields, type UpdateUserRequest, type UserDetail } from '@entities/user';
@@ -8,6 +8,8 @@ import { useUpdateUser } from '@features/user/update-user';
 import { SchoolSearchModal } from '@features/school/search-school';
 import { useUnsavedChanges } from '@shared/lib/useUnsavedChanges';
 import { ConfirmModal } from '@shared/ui/ConfirmModal';
+import { openFailureNotice } from '@shared/lib/openFailureNotice';
+import { NoticeModal } from '@shared/ui/NoticeModal';
 
 interface UserDetailViewProps {
   readonly userId: string;
@@ -33,10 +35,9 @@ export const UserDetailView = ({ userId, user }: UserDetailViewProps) => {
     saveUser(draft, {
       onSuccess: () => setDraft(null),
       onError: (error) => {
-        modal.openModal({
+        openFailureNotice(modal, {
           title: '수정 실패',
           subtitle: getApiErrorMessage(error, '회원 정보를 수정하지 못했습니다.'),
-          buttons: [{ label: '확인', onClick: modal.closeModal }],
         });
       },
     });
@@ -84,7 +85,7 @@ export const UserDetailView = ({ userId, user }: UserDetailViewProps) => {
           onClose={() => setSchoolSearchOpen(false)}
         />
       )}
-      <Modal isOpen={modal.isOpen} config={modal.config} onClose={modal.closeModal} />
+      <NoticeModal isOpen={modal.isOpen} config={modal.config} onClose={modal.closeModal} />
       <ConfirmModal isOpen={guard.isOpen} config={guard.config} onClose={guard.onClose} />
     </>
   );

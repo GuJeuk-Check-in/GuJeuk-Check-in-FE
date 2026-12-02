@@ -1,9 +1,9 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import type { AxiosError } from 'axios';
-import { MdErrorOutline } from 'react-icons/md';
 import { useModal } from '@center/ui/modal';
 import { useConfirmModal } from '@shared/lib/useConfirmModal';
 import { endUsageEarly, type UsageRecord } from '@entities/usage';
+import { openFailureNotice } from '@shared/lib/openFailureNotice';
 
 export const useEndEarlyUsage = () => {
   const modal = useModal();
@@ -16,11 +16,9 @@ export const useEndEarlyUsage = () => {
       queryClient.invalidateQueries({ queryKey: ['usageStatus'] });
     },
     onError: () => {
-      modal.openModal({
-        icon: <MdErrorOutline />,
+      openFailureNotice(modal, {
         title: '조기 종료에 실패했습니다',
         subtitle: '이용대장을 종료하지 못했습니다. 잠시 후 다시 시도해주세요.',
-        buttons: [{ label: '확인', onClick: modal.closeModal }],
       });
     },
   });

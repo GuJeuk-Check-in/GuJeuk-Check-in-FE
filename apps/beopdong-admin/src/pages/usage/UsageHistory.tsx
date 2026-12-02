@@ -1,10 +1,10 @@
 import { useState } from 'react';
-import { Modal } from '@center/ui/modal';
 import { ConfirmModal } from '@shared/ui/ConfirmModal';
 import { useDeleteUsageHistory } from '@features/usage/delete-history';
 import { UsageHistoryBoard } from '@widgets/usage';
 import { findPurposeName, usePurposeOptions } from '@entities/purpose';
 import { toUsageHistoryRecords, useUsageHistory } from '@entities/usage';
+import { NoticeModal } from '@shared/ui/NoticeModal';
 
 const getMissingPurposeName = (isLoading: boolean, isError: boolean) => {
   if (isLoading) return '목적 불러오는 중...';
@@ -63,7 +63,7 @@ const UsageHistory = () => {
         onLoadMore={fetchNextPage}
         onDelete={handleDelete}
       />
-      <Modal isOpen={modal.isOpen} config={modal.config} onClose={modal.closeModal} />
+      <NoticeModal isOpen={modal.isOpen} config={modal.config} onClose={modal.closeModal} />
       <ConfirmModal isOpen={confirmModal.isOpen} config={confirmModal.config} onClose={confirmModal.closeModal} />
     </>
   );

@@ -1,12 +1,11 @@
-import { UsageHistoryCard } from '@entities/usage';
+import { UsageHistoryCard, UsageHistoryCardSkeleton } from '@entities/usage';
 import type { UsageHistoryRecord } from '@entities/usage';
 import { adminTokens } from '@center/tokens';
-import { LoadingView, PageTitle } from '@shared/ui';
+import { ListLoadingView, LoadingDots, PageTitle, RetryNotice } from '@shared/ui';
 import { LoadErrorView } from '@center/ui/feedback';
 import styled from '@emotion/styled';
 import { FaCheck } from 'react-icons/fa6';
 import { EmptyState } from './EmptyState';
-import { RetryNotice } from './RetryNotice';
 
 interface PurposeFilter {
   id: number;
@@ -74,7 +73,12 @@ export const UsageHistoryBoard = ({
             {name}
           </FilterChip>
         ))}
-        {isPurposeLoading && <FilterStatus role="status">이용 목적을 불러오는 중...</FilterStatus>}
+        {isPurposeLoading && (
+          <FilterStatus role="status">
+            이용 목적을 불러오는 중
+            <LoadingDots />
+          </FilterStatus>
+        )}
       </FilterList>
       {hasPurposeError && (
         <TopNotice>
@@ -99,7 +103,7 @@ export const UsageHistoryBoard = ({
         </TopNotice>
       )}
       {isLoading ? (
-        <LoadingView />
+        <ListLoadingView skeleton={<UsageHistoryCardSkeleton />} gap="20px" />
       ) : hasLoadError ? (
         <LoadErrorView title="목록을 불러올 수 없습니다" retryLabel="다시 조회하기" onRetry={onRetry} />
       ) : records.length > 0 ? (
@@ -124,7 +128,14 @@ export const UsageHistoryBoard = ({
       ) : (
         hasMore && !hasRefreshError && (
           <MoreButton type="button" onClick={onLoadMore} disabled={isLoadingMore || isRefreshing}>
-            {isLoadingMore ? '불러오는 중...' : '더보기'}
+            {isLoadingMore ? (
+              <>
+                불러오는 중
+                <LoadingDots />
+              </>
+            ) : (
+              '더보기'
+            )}
           </MoreButton>
         )
       )}

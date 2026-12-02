@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import styled from '@emotion/styled';
-import { Modal, useModal } from '@center/ui/modal';
+import { useModal } from '@center/ui/modal';
 import { ActionButton, CancelButton, EditButton, BackLink, DetailPanel } from '@shared/ui';
 import {
   applyUsageHistoryPatch,
@@ -13,6 +13,8 @@ import { useUnsavedChanges } from '@shared/lib/useUnsavedChanges';
 import { ConfirmModal } from '@shared/ui/ConfirmModal';
 import { openInputCheckNotice } from '@shared/lib/openInputCheckNotice';
 import type { UsageHistoryDetail, UsageTimeField } from '@entities/usage';
+import { openFailureNotice } from '@shared/lib/openFailureNotice';
+import { NoticeModal } from '@shared/ui/NoticeModal';
 
 interface UsageHistoryDetailViewProps {
   readonly historyId: number;
@@ -67,10 +69,9 @@ export const UsageHistoryDetailView = ({ historyId, detail }: UsageHistoryDetail
           });
         },
         onError: () => {
-          modal.openModal({
+          openFailureNotice(modal, {
             title: '수정에 실패했습니다',
             subtitle: '이용 기록을 수정하지 못했습니다. 입력한 내용을 확인한 뒤 다시 시도해주세요.',
-            buttons: [{ label: '확인', onClick: modal.closeModal }],
           });
         },
       },
@@ -101,7 +102,7 @@ export const UsageHistoryDetailView = ({ historyId, detail }: UsageHistoryDetail
             )}
           </Actions>
       </Content>
-      <Modal isOpen={modal.isOpen} config={modal.config} onClose={modal.closeModal} />
+      <NoticeModal isOpen={modal.isOpen} config={modal.config} onClose={modal.closeModal} />
       <ConfirmModal isOpen={guard.isOpen} config={guard.config} onClose={guard.onClose} />
     </Card>
   );

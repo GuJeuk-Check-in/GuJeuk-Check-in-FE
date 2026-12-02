@@ -1,4 +1,5 @@
 export { UserVisitCard } from './ui/UserVisitCard';
+export { UserVisitCardSkeleton } from './ui/UserVisitCardSkeleton';
 export type { UserVisitSummary, UserVisitDetailRecord, VisitVariant } from './model/types';
 export { isAdultAge } from './lib/isAdultAge';
 export { getVisitDisplayName } from './lib/getVisitDisplayName';

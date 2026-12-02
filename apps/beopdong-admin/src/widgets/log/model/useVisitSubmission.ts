@@ -6,6 +6,7 @@ import { openApiPendingNotice } from '@shared/lib/openApiPendingNotice';
 import { openInputCheckNotice } from '@shared/lib/openInputCheckNotice';
 import type { VisitFormData, VisitFormVariant } from './visitForm';
 import { validateVisitForm } from './validateVisitForm';
+import { openFailureNotice } from '@shared/lib/openFailureNotice';
 
 const FAILURE_MESSAGE = '요청을 처리하지 못했습니다. 잠시 후 다시 시도해주세요.';
 
@@ -39,13 +40,12 @@ export const useVisitSubmission = (
       await onSubmit(value);
       onDone?.();
     } catch (submitError) {
-      modal.openModal({
+      openFailureNotice(modal, {
         title: `${action}에 실패했습니다.`,
         subtitle:
           !isAxiosError(submitError) && submitError instanceof Error
             ? submitError.message
             : getApiErrorMessage(submitError, FAILURE_MESSAGE),
-        buttons: [{ label: '확인', onClick: modal.closeModal }],
       });
     } finally {
       submittingRef.current = false;

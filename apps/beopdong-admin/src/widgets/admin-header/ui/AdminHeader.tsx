@@ -3,7 +3,7 @@ import { adminTokens } from '@center/tokens';
 import { Sidebar, SidebarBrandImage } from '@center/ui/layout';
 import { ExportButton, MenuLink as HeaderLink } from '@center/ui/button';
 import { useState } from 'react';
-import { Modal, useModal } from '@center/ui/modal';
+import { useModal } from '@center/ui/modal';
 import { Link, matchPath, useLocation } from 'react-router-dom';
 import { BeopdongLogo, ExportIcon } from '@shared/assets';
 import { ADMIN_NAVIGATION } from '@shared/config/adminNavigation';
@@ -13,6 +13,8 @@ import { useExportUserExcel } from '@features/user/export-excel';
 import { ExcelLoadingModal } from './ExcelLoadingModal';
 import { ExportModal, type ExportPeriod } from './ExportModal';
 import { MemberExportModal } from './MemberExportModal';
+import { openFailureNotice } from '@shared/lib/openFailureNotice';
+import { NoticeModal } from '@shared/ui/NoticeModal';
 
 const toVisitExcelRequest = (period: ExportPeriod, selectedDate: string): VisitExcelRequest => {
   switch (period) {
@@ -38,10 +40,9 @@ export const AdminHeader = () => {
   const { mutate: exportUserExcel, isPending: isUserExporting } = useExportUserExcel();
   const isMenuPath = ADMIN_NAVIGATION.some(({ path }) => Boolean(matchPath(path, pathname)));
   const showExportError = (error: Error) =>
-    notice.openModal({
+    openFailureNotice(notice, {
       title: '엑셀 다운로드에 실패했습니다.',
       subtitle: error.message,
-      buttons: [{ label: '확인', onClick: notice.closeModal }],
     });
 
   return (
@@ -101,7 +102,7 @@ export const AdminHeader = () => {
         />
       )}
       {(isVisitExporting || isUserExporting) && <ExcelLoadingModal />}
-      <Modal isOpen={notice.isOpen} config={notice.config} onClose={notice.closeModal} />
+      <NoticeModal isOpen={notice.isOpen} config={notice.config} onClose={notice.closeModal} />
     </>
   );
 };

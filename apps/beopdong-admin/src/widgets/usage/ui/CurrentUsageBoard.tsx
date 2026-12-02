@@ -1,10 +1,9 @@
-import { UsageRecordCard } from '@entities/usage';
+import { UsageRecordCard, UsageRecordCardSkeleton } from '@entities/usage';
 import type { UsageGroup, UsageRecord } from '@entities/usage';
 import { LoadErrorView } from '@center/ui/feedback';
 import styled from '@emotion/styled';
-import { LoadingView, PageTitle } from '@shared/ui';
+import { ListLoadingView, PageTitle, RetryNotice } from '@shared/ui';
 import { EmptyState } from './EmptyState';
-import { RetryNotice } from './RetryNotice';
 
 interface CurrentUsageBoardProps {
   groups: readonly UsageGroup[];
@@ -31,7 +30,7 @@ export const CurrentUsageBoard = ({
   return (
     <Container>
       <Title>현재 이용대장 사용 현황</Title>
-      {isLoading && <LoadingView />}
+      {isLoading && <ListLoadingView skeleton={<UsageRecordCardSkeleton />} gap="20px" label="현황 불러오는 중" />}
       {hasLoadError && (
         <LoadErrorView title="사용 현황을 불러올 수 없습니다" retryLabel="다시 조회하기" onRetry={onRetry} />
       )}

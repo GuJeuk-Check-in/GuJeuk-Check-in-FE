@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Modal } from '@center/ui/modal';
 import { ActionButton, ActionButtons, CancelButton } from '@shared/ui';
 import { useCreateVisitList } from '@features/log/create-visit-list';
 import { getVisitPurposeOptions } from '@entities/purpose';
@@ -10,6 +9,7 @@ import { useVisitSubmission } from '../model/useVisitSubmission';
 import { useUnsavedChanges } from '@shared/lib/useUnsavedChanges';
 import { ConfirmModal } from '@shared/ui/ConfirmModal';
 import { VisitFormFields } from './VisitFormFields';
+import { NoticeModal } from '@shared/ui/NoticeModal';
 
 interface VisitFormProps {
   readonly purposeNames: readonly string[];
@@ -58,7 +58,7 @@ export const VisitForm = ({ purposeNames }: VisitFormProps) => {
           <ActionButton content="추가" onClick={modal.handleSubmit} disable={modal.isSubmitting || isCreated} />
         </ActionButtons>
       </VisitFormFields>
-      <Modal
+      <NoticeModal
         isOpen={modal.isOpen}
         config={modal.config}
         onClose={modal.closeModal}

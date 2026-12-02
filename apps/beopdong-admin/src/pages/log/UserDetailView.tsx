@@ -3,6 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { UserVisitDetail, VisitPageLayout } from '@widgets/log';
 import { isAdultAge, useFetchVisitDetail } from '@entities/log';
 import { getVisitPurposeOptions, usePurposeOptions } from '@entities/purpose';
+import { LoadingDots } from '@shared/ui';
 import { ConfirmModal } from '@shared/ui/ConfirmModal';
 import { useLoadFailureModal } from '@shared/lib/useLoadFailureModal';
 
@@ -40,7 +41,14 @@ const UserDetailView = () => {
         key={visit?.id}
         visit={visit}
         purposeOptions={purposeOptions}
-        statusMessage={isLoading ? '불러오는 중입니다.' : null}
+        statusMessage={
+          isLoading ? (
+            <>
+              불러오는 중입니다
+              <LoadingDots />
+            </>
+          ) : null
+        }
       />
       <ConfirmModal isOpen={failureModal.isOpen} config={failureModal.config} onClose={failureModal.closeModal} />
     </VisitPageLayout>
