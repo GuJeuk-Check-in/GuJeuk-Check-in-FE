@@ -3,11 +3,11 @@ import styled from '@emotion/styled';
 import { Modal } from '@center/ui/modal';
 import { ConfirmModal } from '@shared/ui/ConfirmModal';
 import { FailureModal } from '@shared/ui/FailureModal';
-import { LoadingView } from '@shared/ui';
 import { SortableBoardShell, SortableTile } from '@center/ui/sortable-board';
 import { usePurposeManagement } from '@features/purpose/manage-purpose';
 import { PurposeCard, usePurposeList } from '@entities/purpose';
 import { PurposeAddBox, PurposeAddModal } from '@features/purpose/create-purpose';
+import { PurposeBoardLoading } from './PurposeBoardLoading';
 
 export const PurposeBoard = () => {
   const { data: purposes, isLoading, isLoadingError, isRefetchError, refetch, error } = usePurposeList();
@@ -25,7 +25,7 @@ export const PurposeBoard = () => {
         </StaleNotice>
       )}
       {isLoading ? (
-        <LoadingView />
+        <PurposeBoardLoading />
       ) : (
         <Board
           isLoading={false}
