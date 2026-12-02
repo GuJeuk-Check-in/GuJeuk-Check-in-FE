@@ -94,7 +94,6 @@ export const UserInformationCard = ({
 const CardContainer = styled(Container)<{ $hasDelete: boolean }>`
   position: relative;
   ${({ $hasDelete }) => $hasDelete && `
-    min-height: 8.4375rem;
     padding-right: 5.5rem;
   `}
 

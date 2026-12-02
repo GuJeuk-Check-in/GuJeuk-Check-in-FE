@@ -2,10 +2,10 @@ import { useState, type ReactNode } from 'react';
 import styled from '@emotion/styled';
 import { adminTokens, ColorData } from '@center/tokens';
 import { LoadErrorView } from '@center/ui/feedback';
-import { useUserList } from '@entities/user';
+import { useUserList, UserInformationCardSkeleton } from '@entities/user';
 import { useSearchUser } from '@features/user/user-search';
 import { UserListWithSearch } from '@widgets/user';
-import { LoadingView, PageTitle } from '@shared/ui';
+import { ListLoadingView, PageTitle } from '@shared/ui';
 
 const UserInformation = () => {
   const [page, setPage] = useState(0);
@@ -18,9 +18,10 @@ const UserInformation = () => {
 
   const activeQuery = isSearching ? userSearch : userList;
   const users = (isSearching ? userSearch.data?.content : slice?.content) ?? [];
+  const isLoading = activeQuery.isPending || (!isSearching && userList.isPlaceholderData);
   let listStatus: ReactNode = null;
-  if (activeQuery.isPending || (!isSearching && userList.isPlaceholderData)) {
-    listStatus = <LoadingView />;
+  if (isLoading) {
+    listStatus = <ListLoadingView skeleton={<UserInformationCardSkeleton />} gap="16px" />;
   } else if (activeQuery.isError) {
     listStatus = (
       <LoadErrorView
@@ -31,7 +32,7 @@ const UserInformation = () => {
   }
 
   return (
-    <Container>
+    <Container $fillStatus={listStatus !== null}>
       <Header>
         <PageTitle>회원 목록 조회</PageTitle>
         {!isSearching && (page > 0 || hasNextPage) && (
@@ -53,6 +54,7 @@ const UserInformation = () => {
         totalCount={userList.data?.totalCount}
         resultCount={isSearching ? userSearch.data?.totalCount ?? 0 : users.length}
         listStatus={listStatus}
+        isLoading={isLoading}
       />
     </Container>
   );
@@ -60,10 +62,20 @@ const UserInformation = () => {
 
 export default UserInformation;
 
-const Container = styled.section`
+const Container = styled.section<{ $fillStatus: boolean }>`
   --user-list-count-color: ${({ theme }) => adminTokens(theme).colors.black};
+  flex: 1;
+  display: flex;
+  flex-direction: column;
   width: 100%;
   min-width: 0;
+
+  ${({ $fillStatus }) => $fillStatus && `
+    > div:last-of-type,
+    > div:last-of-type > [aria-label='회원 목록'] {
+      flex: 1;
+    }
+  `}
 `;
 
 const Header = styled.header`
@@ -73,7 +85,7 @@ const Header = styled.header`
   justify-content: space-between;
   gap: ${ColorData.spacing[16]};
   width: min(100%, 80rem);
-  margin: 0 auto ${ColorData.spacing[32]};
+  margin: 0 auto ${ColorData.spacing[12]};
 `;
 
 const Pagination = styled.nav`

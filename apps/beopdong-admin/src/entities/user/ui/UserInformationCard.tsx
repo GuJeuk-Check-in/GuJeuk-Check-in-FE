@@ -5,9 +5,10 @@ import type { User } from '../model/types';
 
 interface UserInformationCardProps {
   user: User;
+  onDelete?: (user: User) => void;
 }
 
-export const UserInformationCard = ({ user }: UserInformationCardProps) => {
+export const UserInformationCard = ({ user, onDelete }: UserInformationCardProps) => {
   const navigate = useNavigate();
   const detailPath = `/organ/user/${user.id}`;
 
@@ -20,6 +21,7 @@ export const UserInformationCard = ({ user }: UserInformationCardProps) => {
       count={user.visitCount}
       href={detailPath}
       onEdit={() => navigate(detailPath)}
+      onDelete={onDelete && (() => onDelete(user))}
     />
   );
 };

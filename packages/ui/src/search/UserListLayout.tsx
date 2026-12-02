@@ -7,6 +7,7 @@ interface UserListLayoutProps {
   totalCountText?: string;
   searchName: string;
   searchPlaceholder?: string;
+  variant?: 'default' | 'compact';
   resultCount: number;
   onSearchChange: (value: string) => void;
   onClearSearch: () => void;
@@ -19,11 +20,13 @@ interface UserListLayoutProps {
 }
 
 export const UserListLayout = ({
-  totalCount, totalCountText = '총', searchName, searchPlaceholder = '회원 검색', resultCount,
+  totalCount, totalCountText = '총', searchName, searchPlaceholder = '회원 검색', variant = 'default', resultCount,
   onSearchChange, onClearSearch, filter, emptyText, listStatus, children, afterList, showResultFooter = false,
 }: UserListLayoutProps) => {
+  const compact = variant === 'compact';
+
   return (
-    <ContentWrapper>
+    <ContentWrapper $compact={compact}>
       <FilterWrapper>
         {totalCount !== undefined && (
           <InfoSection>
@@ -33,12 +36,13 @@ export const UserListLayout = ({
             </TotalCountText>
           </InfoSection>
         )}
-        <ControlSection $hasFilter={Boolean(filter)}>
+        <ControlSection $hasFilter={Boolean(filter)} $compact={compact}>
           <SearchBar
             value={searchName}
             onChange={onSearchChange}
             onClear={onClearSearch}
             placeholder={searchPlaceholder}
+            variant={compact ? 'pill' : 'default'}
           />
           {filter}
         </ControlSection>
@@ -56,12 +60,12 @@ export const UserListLayout = ({
   );
 };
 
-const ContentWrapper = styled.div`
+const ContentWrapper = styled.div<{ $compact: boolean }>`
   display: flex;
   flex-direction: column;
   width: 100%;
   box-sizing: border-box;
-  gap: 36px;
+  gap: ${({ $compact }) => ($compact ? '16px' : '36px')};
 `;
 
 const UserListContainer = styled.div`
@@ -90,17 +94,17 @@ const InfoSection = styled.div`
   min-width: 0;
 `;
 
-const ControlSection = styled.div<{ $hasFilter: boolean }>`
+const ControlSection = styled.div<{ $hasFilter: boolean; $compact: boolean }>`
   display: flex;
   justify-content: flex-end;
   align-items: center;
   gap: 16px;
-  width: min(100%, ${({ $hasFilter }) => $hasFilter ? '26rem' : '15rem'});
+  width: min(100%, ${({ $hasFilter, $compact }) => $hasFilter ? '26rem' : $compact ? '19.5rem' : '15rem'});
   min-width: 0;
   margin-left: auto;
 
   > *:first-of-type {
-    flex: 0 1 15rem;
+    flex: 0 1 ${({ $compact }) => ($compact ? '19.5rem' : '15rem')};
   }
 
   ${({ $hasFilter }) => $hasFilter && `
