@@ -6,6 +6,7 @@ export * from './BackLink';
 export * from './DetailPanel';
 export * from './LoadingDots';
 export * from './ListLoadingView';
+export * from './LoadingOverlay';
 export * from './SkeletonCard';
 export * from './SpinnerMessage';
 export * from './LoadingView';
