@@ -8,6 +8,7 @@ import { usePurposeManagement } from '@features/purpose/manage-purpose';
 import { PurposeCard, usePurposeList } from '@entities/purpose';
 import { PurposeAddBox, PurposeAddModal } from '@features/purpose/create-purpose';
 import { PurposeBoardLoading } from './PurposeBoardLoading';
+import { purposeGridColumns } from './purposeGridColumns';
 
 export const PurposeBoard = () => {
   const { data: purposes, isLoading, isLoadingError, isRefetchError, refetch, error } = usePurposeList();
@@ -72,15 +73,7 @@ export const PurposeBoard = () => {
 };
 
 const Board = styled(SortableBoardShell)`
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-
-  @media (max-width: 62rem) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  @media (max-width: 40rem) {
-    grid-template-columns: minmax(0, 1fr);
-  }
+  ${purposeGridColumns};
 `;
 
 const StaleNotice = styled.div`

@@ -3,6 +3,7 @@ import { adminTokens } from '@center/tokens';
 import { TileContainer } from '@center/ui/card';
 import { MdAdd } from 'react-icons/md';
 import { LoadingOverlay } from '@shared/ui';
+import { purposeGridColumns } from './purposeGridColumns';
 
 const TILE_COUNT = 9;
 
@@ -27,17 +28,9 @@ const Container = styled.div`
 
 const Grid = styled.div`
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
   grid-auto-rows: 9rem;
   gap: 1.5rem;
-
-  @media (max-width: 62rem) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  @media (max-width: 40rem) {
-    grid-template-columns: minmax(0, 1fr);
-  }
+  ${purposeGridColumns};
 `;
 
 const Tile = styled(TileContainer)`
