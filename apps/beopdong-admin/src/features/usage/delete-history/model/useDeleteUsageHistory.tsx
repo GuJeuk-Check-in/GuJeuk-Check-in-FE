@@ -12,7 +12,8 @@ export const useDeleteUsageHistory = () => {
 
   const { mutate, isPending } = useMutation<void, AxiosError<{ message?: string }>, number>({
     mutationFn: deleteUsageHistory,
-    onSuccess: () => {
+    onSuccess: (_, usageId) => {
+      queryClient.removeQueries({ queryKey: ['usageHistoryDetail', usageId] });
       queryClient.invalidateQueries({ queryKey: ['usageHistory'] });
     },
     onError: () => {
