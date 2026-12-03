@@ -1,39 +1,23 @@
-import { useLayoutEffect, useRef, useState } from 'react';
 import styled from '@emotion/styled';
 import { adminTokens } from '@center/tokens';
 import { TileContainer } from '@center/ui/card';
 import { MdAdd } from 'react-icons/md';
-import { SpinnerMessage } from '@shared/ui';
+import { LoadingOverlay } from '@shared/ui';
 
 const TILE_COUNT = 9;
 
-export const PurposeBoardLoading = () => {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const [top, setTop] = useState(0);
-
-  useLayoutEffect(() => {
-    const measure = () => setTop(containerRef.current?.getBoundingClientRect().top ?? 0);
-
-    measure();
-    window.addEventListener('resize', measure);
-    return () => window.removeEventListener('resize', measure);
-  }, []);
-
-  return (
-    <Container ref={containerRef}>
-      <Grid aria-hidden="true">
-        {Array.from({ length: TILE_COUNT }, (_, index) => (
-          <Tile key={index} isDisabled={false}>
-            {index === 0 && <AddIcon size="3rem" />}
-          </Tile>
-        ))}
-      </Grid>
-      <Overlay style={{ top: -top }}>
-        <SpinnerMessage label="목록 불러오는 중" />
-      </Overlay>
-    </Container>
-  );
-};
+export const PurposeBoardLoading = () => (
+  <Container>
+    <Grid aria-hidden="true">
+      {Array.from({ length: TILE_COUNT }, (_, index) => (
+        <Tile key={index} isDisabled={false}>
+          {index === 0 && <AddIcon size="3rem" />}
+        </Tile>
+      ))}
+    </Grid>
+    <LoadingOverlay label="목록 불러오는 중" />
+  </Container>
+);
 
 const Container = styled.div`
   position: relative;
@@ -62,15 +46,4 @@ const Tile = styled(TileContainer)`
 
 const AddIcon = styled(MdAdd)`
   color: ${({ theme }) => adminTokens(theme).colors.primary};
-`;
-
-const Overlay = styled.div`
-  position: absolute;
-  left: 0;
-  right: 0;
-  height: 100vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  pointer-events: none;
 `;

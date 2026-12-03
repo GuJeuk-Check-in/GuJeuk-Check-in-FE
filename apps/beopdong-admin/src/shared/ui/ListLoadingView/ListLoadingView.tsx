@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import styled from '@emotion/styled';
-import { SpinnerMessage } from '../SpinnerMessage';
+import { LoadingOverlay } from '../LoadingOverlay';
 
 const FALLBACK_COUNT = 5;
 
@@ -51,9 +51,7 @@ export const ListLoadingView = ({ skeleton, gap = '1.25rem', label = '목록 불
           <div key={index}>{skeleton}</div>
         ))}
       </Skeletons>
-      <Overlay style={{ top: fill.height ? fill.height - window.innerHeight : undefined }}>
-        <SpinnerMessage label={label} />
-      </Overlay>
+      <LoadingOverlay label={label} />
     </Container>
   );
 };
@@ -67,12 +65,4 @@ const Container = styled.div`
 const Skeletons = styled.div`
   display: flex;
   flex-direction: column;
-`;
-
-const Overlay = styled.div`
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
 `;
