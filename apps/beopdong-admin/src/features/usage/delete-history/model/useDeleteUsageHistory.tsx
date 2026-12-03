@@ -14,7 +14,7 @@ export const useDeleteUsageHistory = () => {
     mutationFn: deleteUsageHistory,
     onSuccess: (_, usageId) => {
       queryClient.removeQueries({ queryKey: ['usageHistoryDetail', usageId] });
-      queryClient.invalidateQueries({ queryKey: ['usageHistory'] });
+      return queryClient.invalidateQueries({ queryKey: ['usageHistory'] });
     },
     onError: () => {
       modal.openModal({

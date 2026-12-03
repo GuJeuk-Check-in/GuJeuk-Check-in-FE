@@ -12,9 +12,7 @@ export const useEndEarlyUsage = () => {
 
   const { mutate, isPending } = useMutation<void, AxiosError<{ message?: string }>, number>({
     mutationFn: endUsageEarly,
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['usageStatus'] });
-    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['usageStatus'] }),
     onError: () => {
       openFailureNotice(modal, {
         title: '조기 종료에 실패했습니다',
