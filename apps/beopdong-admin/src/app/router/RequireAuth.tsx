@@ -1,9 +1,16 @@
-import { Navigate, Outlet } from 'react-router-dom';
+import { Navigate, Outlet, useLocation } from 'react-router-dom';
+
 import { tokenStorage } from '@entities/auth';
 
+const LOGIN_PATH = '/organ/login';
+
 export const RequireAuth = () => {
+  const { pathname, search } = useLocation();
+
   if (!tokenStorage.getAccessToken()) {
-    return <Navigate to="/organ/login" replace />;
+    const returnPath = pathname + search;
+
+    return <Navigate to={LOGIN_PATH} replace state={{ returnPath }} />;
   }
 
   return <Outlet />;
