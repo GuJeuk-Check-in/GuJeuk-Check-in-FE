@@ -1,4 +1,4 @@
-import { useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { FaCalendarDays } from 'react-icons/fa6';
 import { IoIosArrowDown, IoIosArrowUp } from 'react-icons/io';
 import { DropdownContainer } from './DropdownParts';
@@ -29,6 +29,8 @@ interface DatePickerFieldProps {
 export const DatePickerField = ({ label, value, onChange, panelTitle = '날짜', precision = 'day', maxDate }: DatePickerFieldProps) => {
   const id = useId();
   const trigger = useRef<HTMLButtonElement>(null);
+  const container = useRef<HTMLDivElement>(null);
+  const isPointerActive = useRef(false);
   const [open, setOpen] = useState(false);
   const limit = maxDate ? toDateParts(maxDate) : { year: MAX_YEAR, month: 12, day: 31 };
   const [picked, setPicked] = useState(() => parseDateParts(value, limit));
@@ -44,6 +46,31 @@ export const DatePickerField = ({ label, value, onChange, panelTitle = '날짜',
     month: `${selected.year}년 ${selected.month}월`,
     year: `${selected.year}년`,
   }[precision];
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const startPointer = () => {
+      isPointerActive.current = true;
+    };
+    const endPointer = () => {
+      isPointerActive.current = false;
+    };
+    const closeOnOutsideClick = (event: MouseEvent) => {
+      endPointer();
+      if (container.current && !event.composedPath().includes(container.current)) setOpen(false);
+    };
+    document.addEventListener('pointerdown', startPointer, true);
+    document.addEventListener('pointercancel', endPointer, true);
+    document.addEventListener('keydown', endPointer, true);
+    document.addEventListener('click', closeOnOutsideClick, true);
+    return () => {
+      endPointer();
+      document.removeEventListener('pointerdown', startPointer, true);
+      document.removeEventListener('pointercancel', endPointer, true);
+      document.removeEventListener('keydown', endPointer, true);
+      document.removeEventListener('click', closeOnOutsideClick, true);
+    };
+  }, [open]);
 
   const toggle = () => {
     if (!open) setPicked(parseDateParts(value, limit));
@@ -85,8 +112,9 @@ export const DatePickerField = ({ label, value, onChange, panelTitle = '날짜',
 
   return (
     <DropdownContainer
+      ref={container}
       onBlur={(event) => {
-        if (open && !event.currentTarget.contains(event.relatedTarget)) setOpen(false);
+        if (open && !isPointerActive.current && !event.currentTarget.contains(event.relatedTarget)) setOpen(false);
       }}
       onKeyDown={(event) => {
         if (event.key === 'Escape' && open) {
