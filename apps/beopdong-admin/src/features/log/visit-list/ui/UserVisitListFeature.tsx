@@ -1,6 +1,5 @@
 import { ConfirmModal } from '@shared/ui/ConfirmModal';
 import { EmptyView } from '@center/ui/feedback';
-import { adminTokens } from '@center/tokens';
 import { formatDateKoreanPadded } from '@center/ui/form';
 import { UserVisitCard, UserVisitCardSkeleton, getVisitDisplayName, type UserVisitSummary } from '@entities/log';
 import styled from '@emotion/styled';
@@ -12,19 +11,19 @@ import { useConfirmModal } from '@shared/lib/useConfirmModal';
 import { useNow } from '@shared/lib/useNow';
 import { isNotFoundError } from '@shared/lib/isNotFoundError';
 import { isBadRequestError, openBadRequestNotice } from '@shared/lib/openBadRequestNotice';
-import { ListLoadingView, PageTitle } from '@shared/ui';
+import { ListLoadingView, PageTitle, Pagination } from '@shared/ui';
 import { openFailureNotice } from '@shared/lib/openFailureNotice';
 import { NoticeModal } from '@shared/ui/NoticeModal';
 
 interface UserVisitListFeatureProps {
   visits?: readonly UserVisitSummary[];
   isLoading?: boolean;
-  isFetching?: boolean;
-  isLast?: boolean;
+  page?: number;
+  totalPages?: number;
   isError?: boolean;
   error?: unknown;
   failedAt?: number;
-  onLoadMore?: () => void;
+  onPageChange?: (page: number) => void;
   onRetry?: () => void;
   onDelete?: (visit: UserVisitSummary) => Promise<void>;
   onCheckOut?: (visit: UserVisitSummary) => Promise<void>;
@@ -46,12 +45,12 @@ const formatVisitSubtitle = (visit: UserVisitSummary) =>
 export const UserVisitListFeature = ({
   visits = [],
   isLoading = false,
-  isFetching = false,
-  isLast = true,
+  page = 0,
+  totalPages = 0,
   isError = false,
   error,
   failedAt = 0,
-  onLoadMore,
+  onPageChange,
   onRetry,
   onDelete,
   onCheckOut,
@@ -107,7 +106,7 @@ export const UserVisitListFeature = ({
   return (
     <Container>
       <Title>방명록 조회</Title>
-      {visits.length > 0 ? (
+      {!isLoading && visits.length > 0 ? (
         <List aria-label="방명록 목록">
           {visits.map((visit) => (
             <li key={visit.id}>
@@ -129,10 +128,8 @@ export const UserVisitListFeature = ({
         !isLoading && !isError && <Empty title="현재 추가된 방명록이 없습니다" hint="방명록을 추가해주세요" />
       )}
       {isLoading && <ListLoadingView skeleton={<UserVisitCardSkeleton />} gap="1.5rem" />}
-      {!isLoading && visits.length > 0 && !isLast && onLoadMore && (
-        <MoreButton type="button" disabled={isFetching} onClick={onLoadMore}>
-          더 보기
-        </MoreButton>
+      {totalPages > 0 && onPageChange && (
+        <ListPagination label="방명록 페이지" page={page} totalPages={totalPages} onChange={onPageChange} />
       )}
       <LoadFailureModal
         title="방명록을 불러오지 못했어요"
@@ -175,19 +172,7 @@ const Empty = styled(EmptyView)`
   padding-bottom: 5rem;
 `;
 
-const MoreButton = styled.button`
-  display: block;
-  margin: 1.5rem auto 0;
-  padding: 0.75rem 2rem;
-  border: 0;
-  border-radius: 1.5rem;
-  background: ${({ theme }) => adminTokens(theme).colors.primaryDark};
-  color: ${({ theme }) => adminTokens(theme).colors.white};
-  font-size: 1.125rem;
-  cursor: pointer;
-
-  &:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-  }
+const ListPagination = styled(Pagination)`
+  margin-top: auto;
+  padding-top: 2rem;
 `;
