@@ -18,7 +18,6 @@ interface UserListWithSearchProps {
 export const UserListWithSearch = ({
   users, searchName, onSearchChange, totalCount, resultCount, listStatus, isLoading,
 }: UserListWithSearchProps) => {
-  const name = searchName.trim();
   const { modal, confirmModal, handleDelete } = useDeleteUser();
 
   return (
@@ -33,9 +32,7 @@ export const UserListWithSearch = ({
         onSearchChange={onSearchChange}
         onClearSearch={() => onSearchChange('')}
         listStatus={listStatus}
-        emptyText={name
-          ? `"${name}"에 해당하는 회원이 없습니다.`
-          : '이 페이지에 표시할 회원이 없습니다.'}
+        emptyText="이 페이지에 표시할 회원이 없습니다."
       >
         {users.map((user) => <UserInformationCard key={user.id} user={user} onDelete={handleDelete} />)}
       </UserListLayout>

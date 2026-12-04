@@ -198,6 +198,29 @@ export const UserDetailFields = ({ user, visitCount, isEditing, onChange, onScho
   );
 };
 
+export const UserDetailFieldsSkeleton = () => (
+  <Fields>
+    <Row>
+      <DetailInput label="이름" value="" icon={<IoMdPerson />} />
+      <DetailInput label="성별" value="" icon={<IoMdPerson />} />
+    </Row>
+    <Row>
+      <DetailInput label="생년월일" value="" icon={DATE_ICON} />
+      <DetailInput label="가입한 날짜" value="" icon={DATE_ICON} />
+    </Row>
+    <Row>
+      <DetailInput label="학교" value="" icon={<FaSchool />} />
+      <DetailInput label="학년" value="" icon={<FaSchool />} />
+    </Row>
+    <DetailInput label="연락처" value="" icon={<PhoneIcon />} />
+    <DetailInput label="주소" value="" icon={<IoLocationSharp />} />
+    <Row>
+      <SelectOption label="알게된 경로" value="" placeholder={'\u00a0'} options={ROUTE_OPTIONS} icon={<IoLocationSharp />} onChange={() => undefined} />
+      <DetailInput label="방문 횟수" value="" icon={<IoLocationSharp />} />
+    </Row>
+  </Fields>
+);
+
 const Fields = styled.div`
   display: flex;
   flex-direction: column;

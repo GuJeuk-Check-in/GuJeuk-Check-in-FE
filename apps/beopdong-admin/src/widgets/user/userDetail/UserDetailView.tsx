@@ -3,7 +3,7 @@ import styled from '@emotion/styled';
 import { useModal } from '@center/ui/modal';
 import { ActionButton, CancelButton, EditButton } from '@shared/ui';
 import { getApiErrorMessage } from '@shared/lib/getApiErrorMessage';
-import { MAX_GRADE_BY_SCHOOL_TYPE, UserDetailFields, type UpdateUserRequest, type UserDetail } from '@entities/user';
+import { MAX_GRADE_BY_SCHOOL_TYPE, UserDetailFields, UserDetailFieldsSkeleton, type UpdateUserRequest, type UserDetail } from '@entities/user';
 import { useUpdateUser } from '@features/user/update-user';
 import { SchoolSearchModal } from '@features/school/search-school';
 import { useUnsavedChanges } from '@shared/lib/useUnsavedChanges';
@@ -90,6 +90,16 @@ export const UserDetailView = ({ userId, user }: UserDetailViewProps) => {
     </>
   );
 };
+
+export const UserDetailViewLoading = () => (
+  <Content inert>
+    <UserDetailFieldsSkeleton />
+    <Actions>
+      <CancelButton content="취소" onClick={() => undefined} />
+      <ActionButton content="저장" onClick={() => undefined} />
+    </Actions>
+  </Content>
+);
 
 const Content = styled.div`
   display: flex;
