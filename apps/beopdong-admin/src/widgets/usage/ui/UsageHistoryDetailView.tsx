@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import styled from '@emotion/styled';
 import { useModal } from '@center/ui/modal';
-import { ActionButton, CancelButton, EditButton, BackLink, DetailPanel } from '@shared/ui';
+import { ActionButton, CancelButton, EditButton, BackLink, DetailPanel, LoadingOverlay } from '@shared/ui';
 import {
   applyUsageHistoryPatch,
   toUpdateUsageHistoryRequest,
   UsageHistoryDetailFields,
+  UsageHistoryDetailFieldsSkeleton,
   validateUsageHistoryDetail,
 } from '@entities/usage';
 import { useUpdateUsageHistory } from '@features/usage/update-history';
@@ -14,6 +15,7 @@ import { ConfirmModal } from '@shared/ui/ConfirmModal';
 import { openInputCheckNotice } from '@shared/lib/openInputCheckNotice';
 import type { UsageHistoryDetail, UsageTimeField } from '@entities/usage';
 import { openFailureNotice } from '@shared/lib/openFailureNotice';
+import { isBadRequestError, openBadRequestNotice } from '@shared/lib/openBadRequestNotice';
 import { NoticeModal } from '@shared/ui/NoticeModal';
 
 interface UsageHistoryDetailViewProps {
@@ -68,7 +70,11 @@ export const UsageHistoryDetailView = ({ historyId, detail }: UsageHistoryDetail
             buttons: [{ label: '확인', onClick: modal.closeModal }],
           });
         },
-        onError: () => {
+        onError: (error) => {
+          if (isBadRequestError(error)) {
+            openBadRequestNotice(modal, error);
+            return;
+          }
           openFailureNotice(modal, {
             title: '수정에 실패했습니다',
             subtitle: '이용 기록을 수정하지 못했습니다. 입력한 내용을 확인한 뒤 다시 시도해주세요.',
@@ -107,6 +113,20 @@ export const UsageHistoryDetailView = ({ historyId, detail }: UsageHistoryDetail
     </Card>
   );
 };
+
+export const UsageHistoryDetailLoading = ({ isLoading }: { readonly isLoading: boolean }) => (
+  <Card>
+    <BackLink to="/usage/history" label="종료된 이용대장 목록으로" />
+    <Content inert>
+      <UsageHistoryDetailFieldsSkeleton />
+      <Actions>
+        <CancelButton content="취소" onClick={() => undefined} />
+        <ActionButton content="저장" onClick={() => undefined} />
+      </Actions>
+    </Content>
+    {isLoading && <LoadingOverlay label="상세 불러오는 중" />}
+  </Card>
+);
 
 const Card = styled(DetailPanel)`
   gap: 32px;

@@ -10,5 +10,4 @@ export * from './ListLoadingView';
 export * from './LoadingOverlay';
 export * from './SkeletonCard';
 export * from './SpinnerMessage';
-export * from './LoadingView';
 export * from './RetryNotice';

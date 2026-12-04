@@ -51,7 +51,7 @@ export const usePurposeManagement = (initialPurposes?: readonly Purpose[]) => {
       {
         onError: (error) => {
           openFailureNotice(failureModal, {
-            title: '이용대장 수정에 실패했습니다',
+            title: '수정에 실패했습니다',
             subtitle: getApiErrorMessage(error, '이용대장으로 돌아가 다시 수정해주세요'),
             confirmLabel: '이용대장으로',
           });

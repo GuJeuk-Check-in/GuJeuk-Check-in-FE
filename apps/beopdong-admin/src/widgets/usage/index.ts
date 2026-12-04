@@ -1,3 +1,3 @@
 export { CurrentUsageBoard } from './ui/CurrentUsageBoard';
 export { UsageHistoryBoard } from './ui/UsageHistoryBoard';
-export { UsageHistoryDetailView } from './ui/UsageHistoryDetailView';
+export { UsageHistoryDetailView, UsageHistoryDetailLoading } from './ui/UsageHistoryDetailView';

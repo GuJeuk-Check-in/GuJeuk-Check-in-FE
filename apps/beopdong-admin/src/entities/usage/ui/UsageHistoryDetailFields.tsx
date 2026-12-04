@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import styled from '@emotion/styled';
-import { DetailInput, formatDateKoreanPadded, formatDateToISOString, TimePickerField, VisitDatePicker } from '@center/ui/form';
+import { DetailInput, formatDateKoreanPadded, formatDateToISOString, SelectOption, TimePickerField, VisitDatePicker } from '@center/ui/form';
 import { IoMdPerson } from 'react-icons/io';
+import { MdOutlineAccessTime } from 'react-icons/md';
 import { TbTargetArrow } from 'react-icons/tb';
 import { CalendarIcon, SeatIcon } from '@shared/ui/icons';
 import { toHourMinute, toHourMinuteSecond } from '@shared/lib/formatTime';
@@ -34,7 +35,6 @@ export const UsageHistoryDetailFields = ({
   const [countText, setCountText] = useState(savedCountText);
   const [wasEditing, setWasEditing] = useState(isEditing);
 
-  // 편집 세션이 바뀌면(시작/취소/저장) 입력 중이던 텍스트를 부모의 값으로 초기화한다.
   if (wasEditing !== isEditing) {
     setWasEditing(isEditing);
     setCountText(savedCountText);
@@ -63,23 +63,6 @@ export const UsageHistoryDetailFields = ({
         isEditable={isEditing}
         onChange={(event) => onChange({ name: event.target.value })}
       />
-      {isEditing ? (
-        <VisitDatePicker
-          maxDate={new Date()}
-          label="방문날짜"
-          value={detail.visitDate}
-          icon={<CalendarIcon />}
-          variant="wide"
-          formatValue={formatPickedDate}
-          onChange={(visitDate) => onChange({ visitDate })}
-        />
-      ) : (
-        <DetailInput
-          label="방문날짜"
-          value={formatDateKoreanPadded(detail.visitDate)}
-          icon={<CalendarIcon />}
-        />
-      )}
       {detail.kind === 'group' && (
         <DetailInput
           label="인원"
@@ -116,9 +99,37 @@ export const UsageHistoryDetailFields = ({
       ) : (
         <DetailInput label="좌석" value={`${detail.seat}번`} icon={<SeatIcon />} />
       ))}
+      {isEditing ? (
+        <VisitDatePicker
+          maxDate={new Date()}
+          label="방문날짜"
+          value={detail.visitDate}
+          icon={<CalendarIcon />}
+          variant="wide"
+          formatValue={formatPickedDate}
+          onChange={(visitDate) => onChange({ visitDate })}
+        />
+      ) : (
+        <DetailInput
+          label="방문날짜"
+          value={formatDateKoreanPadded(detail.visitDate)}
+          icon={<CalendarIcon />}
+        />
+      )}
     </Fields>
   );
 };
+
+export const UsageHistoryDetailFieldsSkeleton = () => (
+  <Fields>
+    <DetailInput label="이름" value="" icon={<IoMdPerson />} />
+    <DetailInput label="인원" value="" icon={<IoMdPerson />} />
+    {['시작 시간', '종료 시간'].map((label) => (
+      <SelectOption key={label} label={label} value="" placeholder={'\u00a0'} options={[]} icon={<MdOutlineAccessTime />} onChange={() => undefined} />
+    ))}
+    <SelectOption label="방문날짜" value="" placeholder={'\u00a0'} options={[]} icon={<CalendarIcon />} onChange={() => undefined} />
+  </Fields>
+);
 
 const Fields = styled.div`
   display: flex;
