@@ -25,7 +25,7 @@ interface UserVisitListFeatureProps {
   failedAt?: number;
   onPageChange?: (page: number) => void;
   onRetry?: () => void;
-  onDelete?: (visit: UserVisitSummary) => Promise<void>;
+  onDelete: (visit: UserVisitSummary) => Promise<void>;
   onCheckOut?: (visit: UserVisitSummary) => Promise<void>;
 }
 
@@ -33,7 +33,6 @@ const DELETE_MESSAGES = {
   title: '이 방명록을 삭제하시겠습니까?',
   subtitle: (visit: UserVisitSummary) =>
     [getVisitDisplayName(visit), formatDateKoreanPadded(visit.visitDate), visit.purposes.join(', ')].join(' · '),
-  pendingSubtitle: '현재 기록은 삭제되지 않았습니다.',
 };
 
 const CHECK_OUT_REFRESH_INTERVAL_MS = 60 * 1000;
