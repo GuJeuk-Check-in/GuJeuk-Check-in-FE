@@ -4,6 +4,7 @@ import { AdminHeader } from '@widgets/admin-header';
 import styled from '@emotion/styled';
 import { adminTokens } from '@center/tokens';
 import { css, Global, type Theme } from '@emotion/react';
+import { OfflineModal } from './OfflineModal';
 
 export const AppLayout = () => (
   <>
@@ -12,6 +13,7 @@ export const AppLayout = () => (
     <Layout sidebar={<AdminHeader />}>
       <Outlet />
     </Layout>
+    <OfflineModal />
   </>
 );
 

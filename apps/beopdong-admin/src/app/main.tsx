@@ -22,7 +22,12 @@ if (!root) {
   throw new Error('Root element not found');
 }
 
-const queryClient = new QueryClient();
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: { networkMode: 'always', refetchOnReconnect: true },
+    mutations: { networkMode: 'always' },
+  },
+});
 
 const router = createBrowserRouter([{ path: '*', element: <App /> }]);
 
