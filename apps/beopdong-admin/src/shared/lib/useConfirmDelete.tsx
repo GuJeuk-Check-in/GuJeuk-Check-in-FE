@@ -3,7 +3,6 @@ import { useModal } from '@center/ui/modal';
 import { LuCircleAlert } from 'react-icons/lu';
 import { getApiErrorMessage } from './getApiErrorMessage';
 import { isNotFoundError } from './isNotFoundError';
-import { openApiPendingNotice } from './openApiPendingNotice';
 import { useConfirmModal } from './useConfirmModal';
 import { openFailureNotice } from './openFailureNotice';
 import { isBadRequestError, openBadRequestNotice } from './openBadRequestNotice';
@@ -15,18 +14,17 @@ interface DeleteTarget {
 interface ConfirmDeleteMessages<T extends DeleteTarget> {
   readonly title: string | ((name: string) => string);
   readonly subtitle: string | ((target: T) => string);
-  readonly pendingSubtitle: string;
 }
 
 interface ConfirmDeleteOptions<T extends DeleteTarget> {
-  readonly onDelete?: (target: T) => Promise<void>;
+  readonly onDelete: (target: T) => Promise<void>;
   readonly alreadyDeleted?: { readonly title: string; readonly subtitle: string; readonly confirmLabel: string; readonly onConfirm: () => void };
   readonly handlesBadRequest?: boolean;
 }
 
 export const useConfirmDelete = <T extends DeleteTarget = DeleteTarget>(
-  { title, subtitle, pendingSubtitle }: ConfirmDeleteMessages<T>,
-  { onDelete, alreadyDeleted, handlesBadRequest = false }: ConfirmDeleteOptions<T> = {},
+  { title, subtitle }: ConfirmDeleteMessages<T>,
+  { onDelete, alreadyDeleted, handlesBadRequest = false }: ConfirmDeleteOptions<T>,
 ) => {
   const modal = useModal();
   const { confirmModal, openConfirm } = useConfirmModal();
@@ -34,10 +32,6 @@ export const useConfirmDelete = <T extends DeleteTarget = DeleteTarget>(
   const inFlight = useRef(false);
 
   const runDelete = async (target: T) => {
-    if (!onDelete) {
-      openApiPendingNotice(modal, '삭제', pendingSubtitle);
-      return;
-    }
     inFlight.current = true;
     setIsDeleting(true);
     try {
