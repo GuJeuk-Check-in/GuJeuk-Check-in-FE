@@ -13,9 +13,10 @@ import { NoticeModal } from '@shared/ui/NoticeModal';
 
 interface VisitFormProps {
   readonly purposeNames: readonly string[];
+  readonly isLoading?: boolean;
 }
 
-export const VisitForm = ({ purposeNames }: VisitFormProps) => {
+export const VisitForm = ({ purposeNames, isLoading = false }: VisitFormProps) => {
   const navigate = useNavigate();
   const [formData, setFormData] = useState(() => createVisitFormData());
   const variant = getVisitFormVariant(formData.age);
@@ -50,12 +51,13 @@ export const VisitForm = ({ purposeNames }: VisitFormProps) => {
         onChange={handleChange}
         purposeOptions={purposeOptions}
         variant={variant}
-        disabled={modal.isSubmitting}
+        disabled={modal.isSubmitting || isLoading}
         showInvalid={modal.showInvalid}
+        hidePlaceholders={isLoading}
       >
         <ActionButtons>
           <CancelButton content="취소" onClick={() => navigate('/log')} />
-          <ActionButton content="추가" onClick={modal.handleSubmit} disable={modal.isSubmitting || isCreated} />
+          <ActionButton content="추가" onClick={() => !isLoading && modal.handleSubmit()} disable={modal.isSubmitting || isCreated} />
         </ActionButtons>
       </VisitFormFields>
       <NoticeModal

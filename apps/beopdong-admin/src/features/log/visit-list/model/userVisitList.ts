@@ -47,11 +47,12 @@ export const useInfiniteUserVisitList = () => {
 
   const refetch = async () => {
     if (isPurposeError) await refetchPurposes();
-    return query.refetch();
+    return query.isFetchNextPageError ? query.fetchNextPage() : query.refetch();
   };
 
   return {
     ...query,
+    data: isPurposeError && options.length === 0 ? undefined : query.data,
     refetch,
     isError: query.isError || isPurposeError,
     error: isPurposeError ? purposeError : query.error,
