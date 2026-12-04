@@ -5,17 +5,22 @@ import styled from '@emotion/styled';
 import { adminTokens } from '@center/tokens';
 import { css, Global, type Theme } from '@emotion/react';
 import { OfflineModal } from './OfflineModal';
+import { useMenuRefresh } from '../model/useMenuRefresh';
 
-export const AppLayout = () => (
-  <>
-    <Global styles={documentBackground} />
-    <SkipLink href="#admin-page-title">본문으로 바로가기</SkipLink>
-    <Layout sidebar={<AdminHeader />}>
-      <Outlet />
-    </Layout>
-    <OfflineModal />
-  </>
-);
+export const AppLayout = () => {
+  const { refreshKey, isRefreshing } = useMenuRefresh();
+
+  return (
+    <>
+      <Global styles={documentBackground} />
+      <SkipLink href="#admin-page-title">본문으로 바로가기</SkipLink>
+      <Layout sidebar={<AdminHeader />}>
+        {!isRefreshing && <Outlet key={refreshKey} />}
+      </Layout>
+      <OfflineModal />
+    </>
+  );
+};
 
 const documentBackground = (theme: Theme) => css`
   body {
