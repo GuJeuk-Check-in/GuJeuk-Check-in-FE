@@ -8,3 +8,4 @@ export { UserInformationCard } from './ui/UserInformationCard';
 export { UserInformationCardSkeleton } from './ui/UserInformationCardSkeleton';
 export { UserDetailFields, UserDetailFieldsSkeleton } from './ui/UserDetailFields';
 export { prepareUserUpdate } from './lib/prepareUserUpdate';
+export { inferSchoolType } from './lib/inferSchoolType';

@@ -138,6 +138,7 @@ export const UserDetailFields = ({ user, visitCount, isEditing, onChange, onScho
           <SelectOption
             label="학년"
             value={GRADE_OPTIONS[user.grade - 1] ?? ''}
+            invalid={user.grade === 0}
             options={gradeOptions}
             icon={<FaSchool />}
             onChange={(label) => onChange({ grade: gradeOptions.indexOf(label) + 1 })}
