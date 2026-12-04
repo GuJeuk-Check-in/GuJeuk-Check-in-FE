@@ -1,27 +1,45 @@
 import { useState } from 'react';
+import { useParams } from 'react-router-dom';
 import styled from '@emotion/styled';
 import { adminTokens } from '@center/tokens';
 import { Modal, useModal } from '@center/ui/modal';
-import { ActionButton, CancelButton, EditButton, BackLink, DetailPanel } from '@shared/ui';
+
 import { applyUsageHistoryPatch, UsageHistoryDetailFields, validateUsageHistoryDetail } from '@entities/usage';
-import { useUnsavedChanges } from '@shared/lib/useUnsavedChanges';
-import { ConfirmModal } from '@shared/ui/ConfirmModal';
+import type { UsageHistoryDetail, UsageHistoryDetailPatch, UsageTimeField } from '@entities/usage';
 import { openApiPendingNotice } from '@shared/lib/openApiPendingNotice';
 import { openInputCheckNotice } from '@shared/lib/openInputCheckNotice';
-import type { UsageHistoryDetail, UsageTimeField } from '@entities/usage';
+import { readReloginDraft, useKeepDraftForRelogin } from '@shared/lib/reloginDraft';
+import { useUnsavedChanges } from '@shared/lib/useUnsavedChanges';
+
+import { ActionButton, BackLink, CancelButton, DetailPanel, EditButton } from '@shared/ui';
+import { ConfirmModal } from '@shared/ui/ConfirmModal';
+
+const LIST_PATH = '/usage/history';
+
+const getDraftKey = (historyId?: string) => `usage:${historyId}`;
 
 interface UsageHistoryDetailViewProps {
   readonly detail?: UsageHistoryDetail;
 }
 
 export const UsageHistoryDetailView = ({ detail }: UsageHistoryDetailViewProps) => {
-  const [draft, setDraft] = useState(detail);
-  const [isEditing, setIsEditing] = useState(false);
-  const [openField, setOpenField] = useState<UsageTimeField | null>(null);
+  const { historyId } = useParams();
   const modal = useModal();
+
+  const draftKey = getDraftKey(historyId);
+
+  const [restoredDraft] = useState(() => readReloginDraft<UsageHistoryDetail>(draftKey));
+  const [draft, setDraft] = useState(restoredDraft ?? detail);
+  const [isEditing, setIsEditing] = useState(restoredDraft !== null);
+  const [openField, setOpenField] = useState<UsageTimeField | null>(null);
+
   const { isDirty, guard } = useUnsavedChanges({ value: draft, initial: detail, enabled: isEditing });
 
-  const handleEdit = () => setIsEditing(true);
+  useKeepDraftForRelogin(draftKey, isEditing ? draft : null);
+
+  const handleEdit = () => {
+    setIsEditing(true);
+  };
 
   const handleCancel = () => {
     setDraft(detail);
@@ -29,42 +47,63 @@ export const UsageHistoryDetailView = ({ detail }: UsageHistoryDetailViewProps) 
     setIsEditing(false);
   };
 
+  const handleChange = (patch: UsageHistoryDetailPatch) => {
+    setDraft((previous) => previous && applyUsageHistoryPatch(previous, patch));
+  };
+
   const handleSave = () => {
     const error = draft && validateUsageHistoryDetail(draft);
+
     if (error) {
       openInputCheckNotice(modal, error);
       return;
     }
+
     openApiPendingNotice(modal, '수정');
+  };
+
+  const renderActions = () => {
+    if (!isEditing) {
+      return <EditButton content="수정" onClick={handleEdit} />;
+    }
+
+    return (
+      <>
+        <CancelButton content="취소" onClick={handleCancel} />
+
+        <ActionButton content="저장" onClick={handleSave} disable={!isDirty} />
+      </>
+    );
+  };
+
+  const renderContent = () => {
+    if (!draft) {
+      return <StatusText role="status">종료된 이용대장 기록을 찾을 수 없습니다.</StatusText>;
+    }
+
+    return (
+      <Content>
+        <UsageHistoryDetailFields
+          detail={draft}
+          isEditing={isEditing}
+          onChange={handleChange}
+          openField={openField}
+          onOpenFieldChange={setOpenField}
+        />
+
+        <Actions>{renderActions()}</Actions>
+      </Content>
+    );
   };
 
   return (
     <Card>
-      <BackLink to="/usage/history" label="종료된 이용대장 목록으로" />
-      {draft ? (
-        <Content>
-          <UsageHistoryDetailFields
-            detail={draft}
-            isEditing={isEditing}
-            onChange={(patch) => setDraft((previous) => previous && applyUsageHistoryPatch(previous, patch))}
-            openField={openField}
-            onOpenFieldChange={setOpenField}
-          />
-          <Actions>
-            {isEditing ? (
-              <>
-                <CancelButton content="취소" onClick={handleCancel} />
-                <ActionButton content="저장" onClick={handleSave} disable={!isDirty} />
-              </>
-            ) : (
-              <EditButton content="수정" onClick={handleEdit} />
-            )}
-          </Actions>
-        </Content>
-      ) : (
-        <StatusText role="status">종료된 이용대장 기록을 찾을 수 없습니다.</StatusText>
-      )}
+      <BackLink to={LIST_PATH} label="종료된 이용대장 목록으로" />
+
+      {renderContent()}
+
       <Modal isOpen={modal.isOpen} config={modal.config} onClose={modal.closeModal} />
+
       <ConfirmModal isOpen={guard.isOpen} config={guard.config} onClose={guard.onClose} />
     </Card>
   );
