@@ -9,8 +9,6 @@ const MESSAGES = {
   pendingSubtitle: '이용 기록 삭제 API 연결 전입니다.',
 };
 
-const FAILURE_MESSAGE = '이용 기록을 삭제하지 못했습니다. 잠시 후 다시 시도해주세요.';
-
 export const useDeleteUsageHistory = () => {
   const queryClient = useQueryClient();
 
@@ -24,6 +22,6 @@ export const useDeleteUsageHistory = () => {
 
   return useConfirmDelete<UsageHistoryRecord>(MESSAGES, {
     onDelete: (record) => mutateAsync(record.id),
-    failureMessage: FAILURE_MESSAGE,
+    handlesBadRequest: true,
   });
 };
