@@ -2,7 +2,7 @@ import { isAxiosError } from 'axios';
 import { axiosInstance } from './axiosInstance';
 
 const EXCEL_TIMEOUT_MS = 20000;
-const EXCEL_ERROR_MESSAGE = '엑셀 파일을 내려받지 못했습니다. 연결을 확인한 뒤 다시 시도해주세요.';
+const EXCEL_ERROR_MESSAGE = '연결을 확인한 뒤 다시 시도해주세요.';
 
 const parseFileName = (disposition: string | undefined, fallback: string) => {
   const encoded = disposition?.match(/filename\*=UTF-8''([^;]+)/i)?.[1];

@@ -39,10 +39,11 @@ export const AdminHeader = () => {
   const { mutate: exportVisitExcel, isPending: isVisitExporting } = useExportVisitExcel();
   const { mutate: exportUserExcel, isPending: isUserExporting } = useExportUserExcel();
   const isMenuPath = ADMIN_NAVIGATION.some(({ path }) => Boolean(matchPath(path, pathname)));
-  const showExportError = (error: Error) =>
+  const showExportError = (title: string) => (error: Error) =>
     openFailureNotice(notice, {
-      title: '엑셀 다운로드에 실패했습니다.',
+      title,
       subtitle: error.message,
+      confirmLabel: '예',
     });
 
   return (
@@ -88,7 +89,7 @@ export const AdminHeader = () => {
           onClose={() => setExportTitle(null)}
           onConfirm={(period, date) => {
             setExportTitle(null);
-            exportVisitExcel(toVisitExcelRequest(period, date), { onError: showExportError });
+            exportVisitExcel(toVisitExcelRequest(period, date), { onError: showExportError('방명록을 추출하지 못했어요') });
           }}
         />
       )}
@@ -97,7 +98,7 @@ export const AdminHeader = () => {
           onClose={() => setExportTitle(null)}
           onConfirm={(yearMonth) => {
             setExportTitle(null);
-            exportUserExcel(yearMonth, { onError: showExportError });
+            exportUserExcel(yearMonth, { onError: showExportError('회원 정보를 추출하지 못했어요') });
           }}
         />
       )}
