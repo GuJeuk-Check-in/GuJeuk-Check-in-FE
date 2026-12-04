@@ -8,9 +8,10 @@ interface ListLoadingViewProps {
   readonly skeleton: ReactNode;
   readonly gap?: string;
   readonly label?: string;
+  readonly count?: number;
 }
 
-export const ListLoadingView = ({ skeleton, gap = '1.25rem', label = '목록 불러오는 중' }: ListLoadingViewProps) => {
+export const ListLoadingView = ({ skeleton, gap = '1.25rem', label = '목록 불러오는 중', count }: ListLoadingViewProps) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const [fill, setFill] = useState({ count: FALLBACK_COUNT, height: 0, bleed: 0 });
@@ -47,7 +48,7 @@ export const ListLoadingView = ({ skeleton, gap = '1.25rem', label = '목록 불
   return (
     <Container ref={containerRef} style={{ height: fill.height || undefined, marginBottom: -fill.bleed }}>
       <Skeletons ref={listRef} style={{ gap }}>
-        {Array.from({ length: fill.count }, (_, index) => (
+        {Array.from({ length: count ?? fill.count }, (_, index) => (
           <div key={index}>{skeleton}</div>
         ))}
       </Skeletons>

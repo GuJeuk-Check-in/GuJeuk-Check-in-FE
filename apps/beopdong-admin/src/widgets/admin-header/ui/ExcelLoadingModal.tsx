@@ -2,7 +2,7 @@ import { adminTokens } from '@center/tokens';
 import { Dialog } from '@center/ui/modal';
 import styled from '@emotion/styled';
 import { useId } from 'react';
-import { LuLoader } from 'react-icons/lu';
+import { LoadingSpinner } from '@shared/ui';
 
 export const ExcelLoadingModal = () => {
   const titleId = useId();
@@ -12,7 +12,7 @@ export const ExcelLoadingModal = () => {
     <Content aria-busy="true" aria-labelledby={titleId} aria-describedby={descriptionId}>
       <Title id={titleId}>엑셀 파일 준비 중</Title>
       <Description id={descriptionId}>잠시만 기다려 주세요</Description>
-      <Spinner size="2.5rem" aria-hidden="true" />
+      <Spinner />
     </Content>
   );
 };
@@ -47,13 +47,7 @@ const Description = styled.p`
   font-size: 0.875rem;
 `;
 
-const Spinner = styled(LuLoader)`
-  color: #000000;
-  animation: spin 1s steps(8) infinite;
-
-  @keyframes spin {
-    to {
-      transform: rotate(360deg);
-    }
-  }
+const Spinner = styled(LoadingSpinner)`
+  width: 2.5rem;
+  height: 2.5rem;
 `;
