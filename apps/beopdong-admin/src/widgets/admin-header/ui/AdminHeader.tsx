@@ -6,7 +6,7 @@ import { useState } from 'react';
 import { useModal } from '@center/ui/modal';
 import { Link, matchPath, useLocation } from 'react-router-dom';
 import { BeopdongLogo, ExportIcon } from '@shared/assets';
-import { ADMIN_NAVIGATION } from '@shared/config/adminNavigation';
+import { ADMIN_NAVIGATION, MENU_REFRESH_STATE } from '@shared/config/adminNavigation';
 import type { VisitExcelRequest } from '@entities/log';
 import { useExportVisitExcel } from '@features/log/export-excel';
 import { useExportUserExcel } from '@features/user/export-excel';
@@ -50,7 +50,7 @@ export const AdminHeader = () => {
     <>
     <SidebarLayout
       brand={
-        <BrandLink to="/log" aria-label="법동청소년문화센터 방명록 조회">
+        <BrandLink to="/log" state={MENU_REFRESH_STATE} aria-label="법동청소년문화센터 방명록 조회">
           <BrandImage src={BeopdongLogo} width={465} height={73} alt="법동청소년문화센터" />
         </BrandLink>
       }
@@ -63,7 +63,7 @@ export const AdminHeader = () => {
 
               return (
                 <li key={item.path}>
-                  <MenuLink to={item.path} aria-current={isCurrent ? 'page' : undefined}>
+                  <MenuLink to={item.path} state={MENU_REFRESH_STATE} aria-current={isCurrent ? 'page' : undefined}>
                     {item.label}
                   </MenuLink>
                 </li>

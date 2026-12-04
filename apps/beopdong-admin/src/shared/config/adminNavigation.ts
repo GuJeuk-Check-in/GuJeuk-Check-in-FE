@@ -6,3 +6,5 @@ export const ADMIN_NAVIGATION = [
   { path: '/organ/user/all', label: '회원 목록 조회', detailPath: '/organ/user/:userId' },
   { path: '/purpose/all', label: '이용대장 관리' },
 ] as const;
+
+export const MENU_REFRESH_STATE = { refreshFromMenu: true } as const;
