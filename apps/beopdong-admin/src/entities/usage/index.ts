@@ -6,7 +6,7 @@ export { UsageRecordCard } from './ui/UsageRecordCard';
 export { UsageRecordCardSkeleton } from './ui/UsageRecordCardSkeleton';
 export { UsageHistoryCard } from './ui/UsageHistoryCard';
 export { UsageHistoryCardSkeleton } from './ui/UsageHistoryCardSkeleton';
-export { UsageHistoryDetailFields } from './ui/UsageHistoryDetailFields';
+export { UsageHistoryDetailFields, UsageHistoryDetailFieldsSkeleton } from './ui/UsageHistoryDetailFields';
 export type { UsageTimeField } from './ui/UsageHistoryDetailFields';
 export { toUsageGroups } from './lib/toUsageGroups';
 export { toUsageHistoryRecords } from './lib/toUsageHistoryRecords';

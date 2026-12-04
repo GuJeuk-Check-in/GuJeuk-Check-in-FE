@@ -5,12 +5,7 @@ import { UsageHistoryBoard } from '@widgets/usage';
 import { findPurposeName, usePurposeOptions } from '@entities/purpose';
 import { toUsageHistoryRecords, useUsageHistory } from '@entities/usage';
 import { NoticeModal } from '@shared/ui/NoticeModal';
-
-const getMissingPurposeName = (isLoading: boolean, isError: boolean) => {
-  if (isLoading) return '목적 불러오는 중...';
-  if (isError) return '목적 확인 불가';
-  return '';
-};
+import { LoadFailureModal } from '@shared/ui/LoadFailureModal';
 
 const UsageHistory = () => {
   const { modal, confirmModal, handleDelete } = useDeleteUsageHistory();
@@ -18,15 +13,17 @@ const UsageHistory = () => {
   const {
     options,
     isLoading: isPurposeLoading,
-    isFetching: isPurposeFetching,
     isError: isPurposeError,
+    error: purposeError,
+    errorUpdatedAt: purposeErrorUpdatedAt,
     refetch: refetchPurposes,
   } = usePurposeOptions();
   const {
     data,
     isPending,
     isError,
-    isRefetchError,
+    error,
+    errorUpdatedAt,
     isFetchNextPageError,
     isFetching,
     refetch,
@@ -35,11 +32,17 @@ const UsageHistory = () => {
     fetchNextPage,
   } = useUsageHistory(selectedPurposeId ?? undefined);
 
-  const missingPurposeName = getMissingPurposeName(isPurposeLoading, isPurposeError);
+  const isPurposeMissing = isPurposeError && options.length === 0;
   const records = toUsageHistoryRecords(
-    data ?? [],
-    (purposeId) => findPurposeName(options, purposeId) ?? missingPurposeName,
+    isPurposeMissing ? [] : data ?? [],
+    (purposeId) => findPurposeName(options, purposeId) ?? '',
   );
+
+  const retry = () => {
+    if (isPurposeError) void refetchPurposes();
+    if (!isError) return;
+    void (isFetchNextPageError ? fetchNextPage() : refetch());
+  };
 
   return (
     <>
@@ -48,20 +51,22 @@ const UsageHistory = () => {
         purposeFilters={options}
         selectedPurposeId={selectedPurposeId}
         isPurposeLoading={isPurposeLoading}
-        hasPurposeError={isPurposeError}
-        isRetryingPurposes={isPurposeFetching}
-        onRetryPurposes={() => refetchPurposes()}
         hasMore={hasNextPage}
         isLoadingMore={isFetchingNextPage}
-        isLoading={isPending}
-        hasLoadError={isError && !data}
-        hasRefreshError={isRefetchError}
-        hasLoadMoreError={isFetchNextPageError}
+        isLoading={isPending || isPurposeLoading}
+        hasLoadError={(isError && !data) || isPurposeMissing}
         isRefreshing={isFetching}
-        onRetry={() => refetch()}
         onSelectPurpose={setSelectedPurposeId}
         onLoadMore={fetchNextPage}
         onDelete={handleDelete}
+      />
+      <LoadFailureModal
+        title="종료된 이용대장을 불러오지 못했어요"
+        isError={isError || isPurposeError}
+        error={isPurposeError ? purposeError : error}
+        failedAt={Math.max(errorUpdatedAt, purposeErrorUpdatedAt)}
+        onRetry={retry}
+        blockers={[confirmModal.isOpen, modal.isOpen]}
       />
       <NoticeModal isOpen={modal.isOpen} config={modal.config} onClose={modal.closeModal} />
       <ConfirmModal isOpen={confirmModal.isOpen} config={confirmModal.config} onClose={confirmModal.closeModal} />

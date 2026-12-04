@@ -1,27 +1,40 @@
 import styled from '@emotion/styled';
-import { useParams } from 'react-router-dom';
-import { UsageHistoryDetailView } from '@widgets/usage';
-import { LoadErrorView } from '@center/ui/feedback';
+import { Navigate, useNavigate, useParams } from 'react-router-dom';
+import { UsageHistoryDetailLoading, UsageHistoryDetailView } from '@widgets/usage';
 import { useUsageHistoryDetail } from '@entities/usage';
-import { LoadingView, PageTitle } from '@shared/ui';
+import { PageTitle } from '@shared/ui';
+import { useGoBack } from '@shared/lib/useGoBack';
+import { LoadFailureModal } from '@shared/ui/LoadFailureModal';
 
 const UsageHistoryDetail = () => {
   const { historyId } = useParams();
-  const { data: detail, isLoading, refetch } = useUsageHistoryDetail(Number(historyId));
+  const navigate = useNavigate();
+  const goBack = useGoBack('/usage/history');
+  const { data: detail, isLoading, isError, error, errorUpdatedAt } = useUsageHistoryDetail(Number(historyId));
+
+  if (!Number.isInteger(Number(historyId))) return <Navigate to="/usage/history" replace />;
 
   return (
     <Container>
-      <PageTitle>종료 기록 상세</PageTitle>
-      {detail && <UsageHistoryDetailView key={historyId} historyId={Number(historyId)} detail={detail} />}
-      {isLoading && <LoadingView />}
-      {!isLoading && !detail && (
-        <LoadErrorView
-          title="종료된 이용대장 기록을 찾을 수 없습니다"
-          hint="다시 시도해주세요"
-          retryLabel="다시 조회하기"
-          onRetry={() => refetch()}
-        />
+      <PageTitle>종료된 이용대장 상세</PageTitle>
+      {detail ? (
+        <UsageHistoryDetailView key={historyId} historyId={Number(historyId)} detail={detail} />
+      ) : (
+        <UsageHistoryDetailLoading isLoading={isLoading} />
       )}
+      <LoadFailureModal
+        title="종료된 이용대장 상세를 불러올 수 없어요"
+        isError={isError && !detail}
+        error={error}
+        failedAt={errorUpdatedAt}
+        onBack={goBack}
+        notFound={{
+          title: '이미 삭제된 이용대장 기록입니다',
+          subtitle: '목록으로 돌아가 최신 기록을 확인해주세요',
+          confirmLabel: '목록으로',
+          onConfirm: () => navigate('/usage/history'),
+        }}
+      />
     </Container>
   );
 };
