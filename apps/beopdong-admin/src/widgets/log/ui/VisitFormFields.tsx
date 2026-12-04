@@ -18,6 +18,7 @@ interface VisitFormFieldsProps {
   readonly variant?: VisitFormVariant;
   readonly disabled?: boolean;
   readonly showInvalid?: boolean;
+  readonly hidePlaceholders?: boolean;
   readonly children?: ReactNode;
 }
 
@@ -28,12 +29,13 @@ export const VisitFormFields = ({
   variant = 'minor',
   disabled = false,
   showInvalid = false,
+  hidePlaceholders = false,
   children,
 }: VisitFormFieldsProps) => {
   const empty = showInvalid ? getEmptyFields(value, variant) : new Set<string>();
   return (
   <Fields>
-    <Controls inert={disabled}>
+    <Controls inert={disabled} $hidePlaceholders={hidePlaceholders}>
     <InputRow>
       <DetailInput
         label="이름"
@@ -147,12 +149,22 @@ const Fields = styled.div`
   min-width: 0;
 `;
 
-const Controls = styled.div`
+const Controls = styled.div<{ $hidePlaceholders: boolean }>`
   display: flex;
   flex-direction: column;
   gap: 1.25rem;
   min-width: 0;
-  opacity: ${({ inert }) => (inert ? 0.6 : 1)};
+  opacity: ${({ inert, $hidePlaceholders }) => (inert && !$hidePlaceholders ? 0.6 : 1)};
+
+  ${({ $hidePlaceholders }) => $hidePlaceholders && `
+    && input::placeholder {
+      opacity: 0;
+    }
+
+    && [id$='-value'] {
+      visibility: hidden;
+    }
+  `}
 `;
 
 const InputRow = styled.div`
@@ -165,7 +177,6 @@ const InputRow = styled.div`
   }
 `;
 
-// 안내 메시지가 레이아웃 간격을 밀어내지 않도록 행 아래 여백에 겹쳐서 표시한다.
 const AgeField = styled.div`
   position: relative;
   min-width: 0;

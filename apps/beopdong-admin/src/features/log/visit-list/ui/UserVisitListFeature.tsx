@@ -1,5 +1,5 @@
 import { ConfirmModal } from '@shared/ui/ConfirmModal';
-import { LoadErrorView } from '@center/ui/feedback';
+import { EmptyView } from '@center/ui/feedback';
 import { adminTokens } from '@center/tokens';
 import { formatDateKoreanPadded } from '@center/ui/form';
 import { UserVisitCard, UserVisitCardSkeleton, getVisitDisplayName, type UserVisitSummary } from '@entities/log';
@@ -7,11 +7,12 @@ import styled from '@emotion/styled';
 import { isAxiosError } from 'axios';
 import { useRef, useState } from 'react';
 import { useConfirmDelete } from '@shared/lib/useConfirmDelete';
-import { useLoadFailureModal } from '@shared/lib/useLoadFailureModal';
+import { LoadFailureModal } from '@shared/ui/LoadFailureModal';
 import { useConfirmModal } from '@shared/lib/useConfirmModal';
 import { useNow } from '@shared/lib/useNow';
 import { isNotFoundError } from '@shared/lib/isNotFoundError';
-import { ListLoadingView, PageTitle, RetryNotice } from '@shared/ui';
+import { isBadRequestError, openBadRequestNotice } from '@shared/lib/openBadRequestNotice';
+import { ListLoadingView, PageTitle } from '@shared/ui';
 import { openFailureNotice } from '@shared/lib/openFailureNotice';
 import { NoticeModal } from '@shared/ui/NoticeModal';
 
@@ -39,9 +40,6 @@ const DELETE_MESSAGES = {
 const CHECK_OUT_REFRESH_INTERVAL_MS = 60 * 1000;
 const CHECK_OUT_FAILURE_MESSAGE = '퇴실 처리하지 못했습니다. 잠시 후 다시 시도해주세요.';
 
-const EMPTY_MESSAGE = '방문 기록이 없습니다.';
-const ERROR_MESSAGE = '방명록을 불러오지 못했어요.';
-
 const formatVisitSubtitle = (visit: UserVisitSummary) =>
   [getVisitDisplayName(visit), formatDateKoreanPadded(visit.visitDate), visit.purposes.join(', ')].join(' · ');
 
@@ -63,22 +61,15 @@ export const UserVisitListFeature = ({
     alreadyDeleted: {
       title: '이미 삭제된 방명록입니다',
       subtitle: '목록으로 돌아가 최신 기록을 확인해주세요',
-      confirmLabel: '확인',
+      confirmLabel: '목록으로',
       onConfirm: () => onRetry?.(),
     },
+    handlesBadRequest: true,
   });
   const { confirmModal: checkOutModal, openConfirm: openCheckOutConfirm } = useConfirmModal();
   const [isCheckingOut, setIsCheckingOut] = useState(false);
   const checkOutInFlight = useRef(false);
   const now = useNow(CHECK_OUT_REFRESH_INTERVAL_MS);
-  const failureModal = useLoadFailureModal({
-    title: '방명록을 불러오지 못했어요',
-    isError: isError && visits.length > 0,
-    error,
-    failedAt,
-    onRetry: () => onRetry?.(),
-    blockers: [confirmModal.isOpen, checkOutModal.isOpen, modal.isOpen],
-  });
 
   const runCheckOut = async (visit: UserVisitSummary) => {
     if (!onCheckOut) return;
@@ -87,6 +78,10 @@ export const UserVisitListFeature = ({
     try {
       await onCheckOut(visit);
     } catch (error) {
+      if (isBadRequestError(error)) {
+        openBadRequestNotice(modal, error);
+        return;
+      }
       openFailureNotice(modal, {
         title: '퇴실에 실패했습니다.',
         subtitle: (isAxiosError<{ message?: string }>(error) && error.response?.data?.message) || CHECK_OUT_FAILURE_MESSAGE,
@@ -131,23 +126,22 @@ export const UserVisitListFeature = ({
           ))}
         </List>
       ) : (
-        !isLoading && !isError && <EmptyState role="status">{EMPTY_MESSAGE}</EmptyState>
+        !isLoading && !isError && <Empty title="현재 추가된 방명록이 없습니다" hint="방명록을 추가해주세요" />
       )}
       {isLoading && <ListLoadingView skeleton={<UserVisitCardSkeleton />} gap="1.5rem" />}
-      {!isLoading && isError && visits.length === 0 && onRetry && (
-        <LoadErrorView title="목록을 불러올 수 없습니다" retryLabel="다시 조회하기" onRetry={onRetry} />
-      )}
-      {!isLoading && isError && visits.length > 0 && onRetry && (
-        <ErrorNotice>
-          <RetryNotice message={ERROR_MESSAGE} isRetrying={isFetching} onRetry={onRetry} />
-        </ErrorNotice>
-      )}
-      {!isLoading && !isError && !isLast && onLoadMore && (
+      {!isLoading && visits.length > 0 && !isLast && onLoadMore && (
         <MoreButton type="button" disabled={isFetching} onClick={onLoadMore}>
           더 보기
         </MoreButton>
       )}
-      <ConfirmModal isOpen={failureModal.isOpen} config={failureModal.config} onClose={failureModal.closeModal} />
+      <LoadFailureModal
+        title="방명록을 불러오지 못했어요"
+        isError={isError}
+        error={error}
+        failedAt={failedAt}
+        onRetry={() => onRetry?.()}
+        blockers={[confirmModal.isOpen, checkOutModal.isOpen, modal.isOpen]}
+      />
       <NoticeModal isOpen={modal.isOpen} config={modal.config} onClose={modal.closeModal} />
       <ConfirmModal isOpen={confirmModal.isOpen} config={confirmModal.config} onClose={confirmModal.closeModal} />
       <ConfirmModal isOpen={checkOutModal.isOpen} config={checkOutModal.config} onClose={checkOutModal.closeModal} />
@@ -177,19 +171,8 @@ const List = styled.ul`
   list-style: none;
 `;
 
-const EmptyState = styled.p`
-  margin: 0;
-  padding: 2rem;
-  background: ${({ theme }) => adminTokens(theme).colors.white};
-  border-radius: ${({ theme }) => adminTokens(theme).components.fieldRadius};
-  color: ${({ theme }) => adminTokens(theme).colors.text};
-  font-size: 1.25rem;
-  line-height: 1.6;
-  overflow-wrap: anywhere;
-`;
-
-const ErrorNotice = styled.div`
-  margin-top: 1.5rem;
+const Empty = styled(EmptyView)`
+  padding-bottom: 5rem;
 `;
 
 const MoreButton = styled.button`

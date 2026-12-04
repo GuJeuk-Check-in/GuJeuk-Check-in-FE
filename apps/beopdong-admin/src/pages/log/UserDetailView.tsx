@@ -3,31 +3,16 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { UserVisitDetail, VisitPageLayout } from '@widgets/log';
 import { isAdultAge, useFetchVisitDetail } from '@entities/log';
 import { getVisitPurposeOptions, usePurposeOptions } from '@entities/purpose';
-import { LoadingDots } from '@shared/ui';
-import { ConfirmModal } from '@shared/ui/ConfirmModal';
-import { useLoadFailureModal } from '@shared/lib/useLoadFailureModal';
+import { LoadingOverlay } from '@shared/ui';
+import { useGoBack } from '@shared/lib/useGoBack';
+import { LoadFailureModal } from '@shared/ui/LoadFailureModal';
 
 const UserDetailView = () => {
   const { logId } = useParams();
   const navigate = useNavigate();
+  const goBack = useGoBack('/log');
   const queryClient = useQueryClient();
-  const { data: visit, isLoading, isError, error, errorUpdatedAt, refetch } = useFetchVisitDetail(logId);
-  const failureModal = useLoadFailureModal({
-    title: '방명록을 불러오지 못했어요',
-    isError,
-    error,
-    failedAt: errorUpdatedAt,
-    onRetry: () => void refetch(),
-    notFound: {
-      title: '이미 삭제된 방명록입니다',
-      subtitle: '목록으로 돌아가 최신 기록을 확인해주세요',
-      confirmLabel: '목록으로',
-      onConfirm: () => {
-        void queryClient.invalidateQueries({ queryKey: ['visitList'] });
-        navigate('/log');
-      },
-    },
-  });
+  const { data: visit, isLoading, isError, error, errorUpdatedAt } = useFetchVisitDetail(logId);
   const { options } = usePurposeOptions();
   const variant = visit && isAdultAge(visit.age) ? 'adult' : 'minor';
   const purposeOptions = getVisitPurposeOptions(
@@ -37,20 +22,24 @@ const UserDetailView = () => {
 
   return (
     <VisitPageLayout title="방명록 상세">
-      <UserVisitDetail
-        key={visit?.id}
-        visit={visit}
-        purposeOptions={purposeOptions}
-        statusMessage={
-          isLoading ? (
-            <>
-              불러오는 중입니다
-              <LoadingDots />
-            </>
-          ) : null
-        }
+      <UserVisitDetail key={visit?.id} visit={visit} purposeOptions={purposeOptions} />
+      {isLoading && <LoadingOverlay label="상세 불러오는 중" />}
+      <LoadFailureModal
+        title="방명록 상세를 불러올 수 없어요"
+        isError={isError}
+        error={error}
+        failedAt={errorUpdatedAt}
+        onBack={goBack}
+        notFound={{
+          title: '이미 삭제된 방명록입니다',
+          subtitle: '목록으로 돌아가 최신 기록을 확인해주세요',
+          confirmLabel: '목록으로',
+          onConfirm: () => {
+            void queryClient.invalidateQueries({ queryKey: ['visitList'] });
+            navigate('/log');
+          },
+        }}
       />
-      <ConfirmModal isOpen={failureModal.isOpen} config={failureModal.config} onClose={failureModal.closeModal} />
     </VisitPageLayout>
   );
 };
