@@ -1,33 +1,44 @@
 import { useState } from 'react';
 import styled from '@emotion/styled';
-import { Modal, useModal } from '@center/ui/modal';
 
-import { getApiErrorMessage } from '@entities/auth';
+import { useModal } from '@center/ui/modal';
+
 import type { School } from '@entities/school';
 import {
+  inferSchoolType,
   MAX_GRADE_BY_SCHOOL_TYPE,
   UserDetailFields,
+  UserDetailFieldsSkeleton,
   type UpdateUserRequest,
   type UserDetail,
 } from '@entities/user';
 import { SchoolSearchModal } from '@features/school/search-school';
 import { useUpdateUser } from '@features/user/update-user';
+import { getApiErrorMessage } from '@shared/lib/getApiErrorMessage';
+import { openFailureNotice } from '@shared/lib/openFailureNotice';
 import { readReloginDraft, useKeepDraftForRelogin } from '@shared/lib/reloginDraft';
 import { useUnsavedChanges } from '@shared/lib/useUnsavedChanges';
 
 import { ActionButton, CancelButton, EditButton } from '@shared/ui';
 import { ConfirmModal } from '@shared/ui/ConfirmModal';
+import { NoticeModal } from '@shared/ui/NoticeModal';
 
 const SAVE_FAILURE_TITLE = '수정 실패';
 const SAVE_FAILURE_MESSAGE = '회원 정보를 수정하지 못했습니다.';
 
 const getDraftKey = (userId: string) => `user:${userId}`;
 
-const isGradeOverLimit = (draft: UpdateUserRequest | null) => {
-  if (!draft?.schoolType) return false;
+const isGradeChangeNeeded = (draft: UpdateUserRequest | null) => {
+  if (!draft) return false;
+
+  if (draft.grade === 0) return true;
+
+  if (!draft.schoolType) return false;
 
   return draft.grade > MAX_GRADE_BY_SCHOOL_TYPE[draft.schoolType];
 };
+
+const ignoreClick = () => undefined;
 
 interface UserDetailViewProps {
   readonly userId: string;
@@ -44,9 +55,9 @@ export const UserDetailView = ({ userId, user }: UserDetailViewProps) => {
   const [draft, setDraft] = useState(() => readReloginDraft<UpdateUserRequest>(draftKey));
   const [isSchoolSearchOpen, setSchoolSearchOpen] = useState(false);
 
-  const initialDraft: UpdateUserRequest = { ...user, schoolType: null };
+  const initialDraft: UpdateUserRequest = { ...user, schoolType: inferSchoolType(user.school) };
   const isEditing = draft !== null;
-  const needsGradeChange = isGradeOverLimit(draft);
+  const needsGradeChange = isGradeChangeNeeded(draft);
 
   const { isDirty, guard } = useUnsavedChanges({
     value: draft ?? initialDraft,
@@ -77,19 +88,20 @@ export const UserDetailView = ({ userId, user }: UserDetailViewProps) => {
   };
 
   const handleSchoolSelect = ({ schoolName, schoolType }: School) => {
-    handleChange({
+    setDraft((previous) => previous && {
+      ...previous,
       school: schoolName,
       schoolType: schoolType === 'OTHER' ? null : schoolType,
+      grade: schoolName === previous.school ? previous.grade : 0,
     });
 
     handleSchoolSearchClose();
   };
 
   const handleSaveError = (error: unknown) => {
-    modal.openModal({
+    openFailureNotice(modal, {
       title: SAVE_FAILURE_TITLE,
       subtitle: getApiErrorMessage(error, SAVE_FAILURE_MESSAGE),
-      buttons: [{ label: '확인', onClick: modal.closeModal }],
     });
   };
 
@@ -145,21 +157,29 @@ export const UserDetailView = ({ userId, user }: UserDetailViewProps) => {
           />
         </FormFields>
 
-        {needsGradeChange && (
-          <GradeNotice role="status">학교 유형에 맞는 학년을 다시 선택해주세요.</GradeNotice>
-        )}
-
         <Actions>{renderActions()}</Actions>
       </Content>
 
       {renderSchoolSearch()}
 
-      <Modal isOpen={modal.isOpen} config={modal.config} onClose={modal.closeModal} />
+      <NoticeModal isOpen={modal.isOpen} config={modal.config} onClose={modal.closeModal} />
 
       <ConfirmModal isOpen={guard.isOpen} config={guard.config} onClose={guard.onClose} />
     </>
   );
 };
+
+export const UserDetailViewLoading = () => (
+  <Content inert>
+    <UserDetailFieldsSkeleton />
+
+    <Actions>
+      <CancelButton content="취소" onClick={ignoreClick} />
+
+      <ActionButton content="저장" onClick={ignoreClick} />
+    </Actions>
+  </Content>
+);
 
 const Content = styled.div`
   display: flex;
@@ -172,11 +192,6 @@ const FormFields = styled.fieldset`
   margin: 0;
   padding: 0;
   border: 0;
-`;
-
-const GradeNotice = styled.p`
-  margin: 0;
-  text-align: center;
 `;
 
 const Actions = styled.div`

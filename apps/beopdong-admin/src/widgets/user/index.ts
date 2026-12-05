@@ -1,2 +1,2 @@
 export { UserListWithSearch } from './userSearch/UserListSearch';
-export { UserDetailView } from './userDetail/UserDetailView';
+export { UserDetailView, UserDetailViewLoading } from './userDetail/UserDetailView';

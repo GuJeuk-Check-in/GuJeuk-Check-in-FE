@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react';
-import { getApiErrorMessage, organLogin, tokenStorage, type OrganLoginRequest } from '@entities/auth';
+import { organLogin, tokenStorage, type OrganLoginRequest } from '@entities/auth';
 import type { MutationCallbacks } from '@center/ui/auth';
+import { getApiErrorMessage } from '@shared/lib/getApiErrorMessage';
 
 const FALLBACK_MESSAGE = '로그인에 실패했습니다. 잠시 후 다시 시도해주세요.';
 const STORAGE_FAILURE_MESSAGE = '로그인 정보를 저장하지 못했습니다.';

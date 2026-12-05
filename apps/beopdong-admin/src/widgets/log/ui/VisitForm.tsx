@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Modal } from '@center/ui/modal';
 
 import { useCreateVisitList } from '@features/log/create-visit-list';
 import { getVisitPurposeOptions } from '@entities/purpose';
@@ -9,6 +8,7 @@ import { useUnsavedChanges } from '@shared/lib/useUnsavedChanges';
 
 import { ActionButton, ActionButtons, CancelButton } from '@shared/ui';
 import { ConfirmModal } from '@shared/ui/ConfirmModal';
+import { NoticeModal } from '@shared/ui/NoticeModal';
 
 import { getVisitFormVariant } from '../model/getVisitFormVariant';
 import { useVisitSubmission } from '../model/useVisitSubmission';
@@ -23,9 +23,10 @@ const getInitialFormData = () =>
 
 interface VisitFormProps {
   readonly purposeNames: readonly string[];
+  readonly isLoading?: boolean;
 }
 
-export const VisitForm = ({ purposeNames }: VisitFormProps) => {
+export const VisitForm = ({ purposeNames, isLoading = false }: VisitFormProps) => {
   const navigate = useNavigate();
 
   const { mutateAsync: createVisit } = useCreateVisitList();
@@ -64,6 +65,12 @@ export const VisitForm = ({ purposeNames }: VisitFormProps) => {
 
   useKeepDraftForRelogin(DRAFT_KEY, isDirty ? formData : null);
 
+  const handleAdd = () => {
+    if (isLoading) return;
+
+    modal.handleSubmit();
+  };
+
   useEffect(() => {
     if (!isCreated) return;
 
@@ -77,21 +84,22 @@ export const VisitForm = ({ purposeNames }: VisitFormProps) => {
         onChange={handleChange}
         purposeOptions={purposeOptions}
         variant={variant}
-        disabled={modal.isSubmitting}
+        disabled={modal.isSubmitting || isLoading}
         showInvalid={modal.showInvalid}
+        hidePlaceholders={isLoading}
       >
         <ActionButtons>
           <CancelButton content="취소" onClick={handleCancel} />
 
           <ActionButton
             content="추가"
-            onClick={modal.handleSubmit}
+            onClick={handleAdd}
             disable={modal.isSubmitting || isCreated}
           />
         </ActionButtons>
       </VisitFormFields>
 
-      <Modal isOpen={modal.isOpen} config={modal.config} onClose={modal.closeModal} />
+      <NoticeModal isOpen={modal.isOpen} config={modal.config} onClose={modal.closeModal} />
 
       <ConfirmModal isOpen={guard.isOpen} config={guard.config} onClose={guard.onClose} />
     </>

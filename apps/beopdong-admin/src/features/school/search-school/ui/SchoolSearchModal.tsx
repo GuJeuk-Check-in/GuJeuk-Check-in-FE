@@ -4,6 +4,7 @@ import { adminTokens } from '@center/tokens';
 import { Dialog } from '@center/ui/modal';
 import { useDebouncedValue } from '@center/ui/search';
 import { useSchoolSearch, type School } from '@entities/school';
+import { LoadingDots } from '@shared/ui';
 
 const SEARCH_DEBOUNCE_MS = 300;
 
@@ -41,7 +42,12 @@ export const SchoolSearchModal = ({ selectedName, onSelect, onClose }: SchoolSea
           </>
         );
       }
-      return <Message role="status">검색 중입니다.</Message>;
+      return (
+        <Message role="status">
+          검색 중입니다
+          <LoadingDots />
+        </Message>
+      );
     }
 
     return (
@@ -69,7 +75,14 @@ export const SchoolSearchModal = ({ selectedName, onSelect, onClose }: SchoolSea
               if (!isFetchingNextPage) void fetchNextPage();
             }}
           >
-            {isFetchingNextPage ? '불러오는 중' : '더 보기'}
+            {isFetchingNextPage ? (
+              <>
+                불러오는 중
+                <LoadingDots />
+              </>
+            ) : (
+              '더 보기'
+            )}
           </MoreButton>
         )}
       </>

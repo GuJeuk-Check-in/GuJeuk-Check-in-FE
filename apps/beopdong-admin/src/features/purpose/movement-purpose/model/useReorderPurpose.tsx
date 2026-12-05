@@ -1,9 +1,10 @@
 import { useRef, useState } from 'react';
-import { MdErrorOutline } from 'react-icons/md';
 import type { useModal } from '@center/ui/modal';
 import { useSortableItems } from '@center/ui/sortable-board';
+import { getApiErrorMessage } from '@shared/lib/getApiErrorMessage';
 import type { Purpose } from '@entities/purpose';
 import { useUpdatePurposeMovement } from './useUpdatePurposeMovement';
+import { openFailureNotice } from '@shared/lib/openFailureNotice';
 
 export const useReorderPurpose = (initialPurposes: readonly Purpose[] | undefined, failureModal: ReturnType<typeof useModal>) => {
   const [announcement, setAnnouncement] = useState('');
@@ -22,13 +23,12 @@ export const useReorderPurpose = (initialPurposes: readonly Purpose[] | undefine
           onSuccess: () => {
             setAnnouncement(`${movedItem.purpose} 순서를 변경했습니다.`);
           },
-          onError: () => {
+          onError: (error) => {
             rollback();
-            failureModal.openModal({
-              icon: <MdErrorOutline />,
+            openFailureNotice(failureModal, {
               title: '순서 변경에 실패했습니다',
-              subtitle: '이용대장으로 돌아가 다시 변경해주세요',
-              buttons: [{ label: '이용대장으로', variant: 'primary', onClick: failureModal.closeModal }],
+              subtitle: getApiErrorMessage(error, '이용대장으로 돌아가 다시 변경해주세요'),
+              confirmLabel: '이용대장으로',
             });
           },
         },

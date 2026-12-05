@@ -1,5 +1,11 @@
 import { isAxiosError } from 'axios';
-import type { ApiErrorResponse } from '../model/types';
+
+interface ApiErrorResponse {
+  message?: string;
+  status?: number;
+  timestamp?: string;
+  description?: string;
+}
 
 export const getApiErrorMessage = (error: unknown, fallback: string) => {
   if (isAxiosError<ApiErrorResponse>(error)) {

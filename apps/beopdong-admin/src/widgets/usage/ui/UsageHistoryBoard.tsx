@@ -1,62 +1,112 @@
-import { UsageHistoryCard } from '@entities/usage';
+import { UsageHistoryCard, UsageHistoryCardSkeleton } from '@entities/usage';
 import type { UsageHistoryRecord } from '@entities/usage';
 import { adminTokens } from '@center/tokens';
-import { PageTitle } from '@shared/ui';
+import { ListLoadingView, LoadingDots, PageTitle, SkeletonCard } from '@shared/ui';
+import { EmptyView } from '@center/ui/feedback';
 import styled from '@emotion/styled';
-import { useMemo, useState } from 'react';
 import { FaCheck } from 'react-icons/fa6';
+
+interface PurposeFilter {
+  id: number;
+  name: string;
+}
 
 interface UsageHistoryBoardProps {
   records: readonly UsageHistoryRecord[];
+  purposeFilters: readonly PurposeFilter[];
+  selectedPurposeId: number | null;
+  isPurposeLoading: boolean;
+  hasMore: boolean;
+  isLoadingMore: boolean;
+  isLoading: boolean;
+  hasLoadError: boolean;
+  isRefreshing: boolean;
+  onSelectPurpose: (purposeId: number | null) => void;
+  onLoadMore: () => void;
   onDelete: (record: UsageHistoryRecord) => void;
 }
 
 const ALL = '전체';
+const FILTER_PLACEHOLDER_COUNT = 4;
 
-export const UsageHistoryBoard = ({ records, onDelete }: UsageHistoryBoardProps) => {
-  const [selected, setSelected] = useState(ALL);
-
-  const filters = useMemo(
-    () => [ALL, ...new Set(records.map((record) => record.purposeName))],
-    [records],
-  );
-  const visibleRecords = selected === ALL
-    ? records
-    : records.filter((record) => record.purposeName === selected);
+export const UsageHistoryBoard = ({
+  records,
+  purposeFilters,
+  selectedPurposeId,
+  isPurposeLoading,
+  hasMore,
+  isLoadingMore,
+  isLoading,
+  hasLoadError,
+  isRefreshing,
+  onSelectPurpose,
+  onLoadMore,
+  onDelete,
+}: UsageHistoryBoardProps) => {
+  const filters = [{ id: null, name: ALL }, ...purposeFilters];
 
   return (
     <Container>
-      <Title>종료된 이용대장 신청서</Title>
-      <FilterList role="group" aria-label="이용 목적 필터">
-        {filters.map((filter) => (
-          <FilterChip
-            key={filter}
-            type="button"
-            aria-pressed={selected === filter}
-            $active={selected === filter}
-            onClick={() => setSelected(filter)}
-          >
-            {selected === filter && <FaCheck size="12px" aria-hidden="true" />}
-            {filter}
-          </FilterChip>
-        ))}
-      </FilterList>
-      {visibleRecords.length > 0 ? (
+      <Title>종료된 이용대장 기록</Title>
+      {isPurposeLoading ? (
+        <FilterSkeletonList role="status" aria-label="이용 목적을 불러오는 중">
+          {Array.from({ length: FILTER_PLACEHOLDER_COUNT }, (_, index) => (
+            <SkeletonCard key={index}>
+              <FilterChip type="button" $active={false}>
+                <span>{ALL}</span>
+              </FilterChip>
+            </SkeletonCard>
+          ))}
+        </FilterSkeletonList>
+      ) : (
+        <FilterList role="group" aria-label="이용 목적 필터">
+          {filters.map(({ id, name }) => (
+            <FilterChip
+              key={id ?? ALL}
+              type="button"
+              aria-pressed={selectedPurposeId === id}
+              $active={selectedPurposeId === id}
+              onClick={() => onSelectPurpose(id)}
+            >
+              {selectedPurposeId === id && <FaCheck size="12px" aria-hidden="true" />}
+              {name}
+            </FilterChip>
+          ))}
+        </FilterList>
+      )}
+      {isLoading ? (
+        <ListLoadingView skeleton={<UsageHistoryCardSkeleton />} gap="20px" />
+      ) : hasLoadError ? null : records.length > 0 ? (
         <List aria-label="종료된 이용대장 목록">
-          {visibleRecords.map((record) => (
+          {records.map((record) => (
             <li key={record.id}>
               <UsageHistoryCard record={record} onDelete={() => onDelete(record)} />
             </li>
           ))}
         </List>
       ) : (
-        <EmptyState role="status">종료된 이용대장 기록이 없습니다.</EmptyState>
+        <Empty title="종료된 이용대장이 없습니다" hint="이용 대장을 이용해주세요" />
+      )}
+      {hasMore && !isLoading && !hasLoadError && (
+        <MoreButton type="button" onClick={onLoadMore} disabled={isLoadingMore || isRefreshing}>
+          {isLoadingMore ? (
+            <>
+              불러오는 중
+              <LoadingDots />
+            </>
+          ) : (
+            '더보기'
+          )}
+        </MoreButton>
       )}
     </Container>
   );
 };
 
 const Container = styled.section`
+  flex: 1;
+  display: flex;
+  flex-direction: column;
   width: 100%;
   min-width: 0;
 `;
@@ -104,6 +154,22 @@ const FilterChip = styled.button<{ $active: boolean }>`
   }
 `;
 
+const FilterSkeletonList = styled(FilterList)`
+  @media (max-width: 640px) {
+    > * {
+      flex: 1 1 40%;
+    }
+
+    button {
+      width: 100%;
+    }
+  }
+`;
+
+const Empty = styled(EmptyView)`
+  padding-bottom: 5rem;
+`;
+
 const List = styled.ul`
   display: flex;
   flex-direction: column;
@@ -113,12 +179,21 @@ const List = styled.ul`
   list-style: none;
 `;
 
-const EmptyState = styled.p`
-  margin: 0;
-  padding: 32px;
+const MoreButton = styled.button`
+  display: block;
+  min-width: 180px;
+  height: 48px;
+  margin: 32px auto 0;
+  border: 1px solid ${({ theme }) => adminTokens(theme).colors.cardBorder};
+  border-radius: 32px;
   background: ${({ theme }) => adminTokens(theme).colors.white};
-  border-radius: ${({ theme }) => adminTokens(theme).components.fieldRadius};
-  color: ${({ theme }) => adminTokens(theme).colors.text};
-  font-size: 20px;
-  line-height: 1.6;
+  color: ${({ theme }) => adminTokens(theme).colors.primaryDark};
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+
+  &:disabled {
+    cursor: default;
+    opacity: 0.6;
+  }
 `;
