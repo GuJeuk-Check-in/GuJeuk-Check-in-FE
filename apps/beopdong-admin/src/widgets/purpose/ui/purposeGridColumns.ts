@@ -1,0 +1,13 @@
+import { css } from '@emotion/react';
+
+export const purposeGridColumns = css`
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+
+  @media (max-width: 62rem) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @media (max-width: 40rem) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+`;
