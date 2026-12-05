@@ -1,15 +1,49 @@
 import { useState } from 'react';
 import styled from '@emotion/styled';
+
 import { useModal } from '@center/ui/modal';
-import { ActionButton, CancelButton, EditButton } from '@shared/ui';
-import { getApiErrorMessage } from '@shared/lib/getApiErrorMessage';
-import { inferSchoolType, MAX_GRADE_BY_SCHOOL_TYPE, UserDetailFields, UserDetailFieldsSkeleton, type UpdateUserRequest, type UserDetail } from '@entities/user';
-import { useUpdateUser } from '@features/user/update-user';
+
+import type { School } from '@entities/school';
+import {
+  inferSchoolType,
+  MAX_GRADE_BY_SCHOOL_TYPE,
+  UserDetailFields,
+  UserDetailFieldsSkeleton,
+  type UpdateUserRequest,
+  type UserDetail,
+} from '@entities/user';
 import { SchoolSearchModal } from '@features/school/search-school';
-import { useUnsavedChanges } from '@shared/lib/useUnsavedChanges';
-import { ConfirmModal } from '@shared/ui/ConfirmModal';
+import { useUpdateUser } from '@features/user/update-user';
+import { getApiErrorMessage } from '@shared/lib/getApiErrorMessage';
 import { openFailureNotice } from '@shared/lib/openFailureNotice';
+import { readReloginDraft, useKeepDraftForRelogin } from '@shared/lib/reloginDraft';
+import { useUnsavedChanges } from '@shared/lib/useUnsavedChanges';
+
+import { ActionButton, CancelButton, EditButton } from '@shared/ui';
+import { ConfirmModal } from '@shared/ui/ConfirmModal';
 import { NoticeModal } from '@shared/ui/NoticeModal';
+
+const SAVE_FAILURE_TITLE = '수정 실패';
+const SAVE_FAILURE_MESSAGE = '회원 정보를 수정하지 못했습니다.';
+
+const getDraftKey = (userId: string) => `user:${userId}`;
+
+const isGradeChangeNeeded = (draft: UpdateUserRequest | null) => {
+  if (!draft) return false;
+
+  if (draft.grade === 0) return true;
+
+  if (!draft.schoolType) return false;
+
+  return draft.grade > MAX_GRADE_BY_SCHOOL_TYPE[draft.schoolType];
+};
+
+const ignoreClick = () => undefined;
+
+interface UserReloginDraft {
+  readonly user: UpdateUserRequest;
+  readonly schoolKeyword: string;
+}
 
 interface UserDetailViewProps {
   readonly userId: string;
@@ -17,31 +51,108 @@ interface UserDetailViewProps {
 }
 
 export const UserDetailView = ({ userId, user }: UserDetailViewProps) => {
-  const [draft, setDraft] = useState<UpdateUserRequest | null>(null);
-  const initialDraft: UpdateUserRequest = { ...user, schoolType: inferSchoolType(user.school) };
-  const { mutate: saveUser, isPending: isSaving } = useUpdateUser(userId);
   const modal = useModal();
+
+  const { mutate: saveUser, isPending: isSaving } = useUpdateUser(userId);
+
+  const draftKey = getDraftKey(userId);
+
+  const [restoredDraft] = useState(() => readReloginDraft<UserReloginDraft>(draftKey));
+  const [draft, setDraft] = useState(restoredDraft?.user ?? null);
+  const [schoolKeyword, setSchoolKeyword] = useState(restoredDraft?.schoolKeyword ?? '');
   const [isSchoolSearchOpen, setSchoolSearchOpen] = useState(false);
+
+  const initialDraft: UpdateUserRequest = { ...user, schoolType: inferSchoolType(user.school) };
+  const isEditing = draft !== null;
+  const needsGradeChange = isGradeChangeNeeded(draft);
+
   const { isDirty, guard } = useUnsavedChanges({
     value: draft ?? initialDraft,
     initial: initialDraft,
-    enabled: draft !== null,
+    enabled: isEditing,
   });
 
-  const needsGradeChange = !!draft && (draft.grade === 0 ||
-    (!!draft.schoolType && draft.grade > MAX_GRADE_BY_SCHOOL_TYPE[draft.schoolType]));
+  useKeepDraftForRelogin(draftKey, draft && { user: draft, schoolKeyword });
+
+  const handleEdit = () => {
+    setDraft(initialDraft);
+  };
+
+  const handleCancel = () => {
+    setSchoolKeyword('');
+    setDraft(null);
+  };
+
+  const handleChange = (patch: Partial<UpdateUserRequest>) => {
+    setDraft((previous) => previous && { ...previous, ...patch });
+  };
+
+  const handleSchoolSearchOpen = () => {
+    setSchoolSearchOpen(true);
+  };
+
+  const handleSchoolSearchClose = () => {
+    setSchoolKeyword('');
+    setSchoolSearchOpen(false);
+  };
+
+  const handleSchoolSelect = ({ schoolName, schoolType }: School) => {
+    setDraft((previous) => previous && {
+      ...previous,
+      school: schoolName,
+      schoolType: schoolType === 'OTHER' ? null : schoolType,
+      grade: schoolName === previous.school ? previous.grade : 0,
+    });
+
+    handleSchoolSearchClose();
+  };
+
+  const handleSaveError = (error: unknown) => {
+    openFailureNotice(modal, {
+      title: SAVE_FAILURE_TITLE,
+      subtitle: getApiErrorMessage(error, SAVE_FAILURE_MESSAGE),
+    });
+  };
 
   const handleSave = () => {
     if (!draft || isSaving || needsGradeChange) return;
+
     saveUser(draft, {
-      onSuccess: () => setDraft(null),
-      onError: (error) => {
-        openFailureNotice(modal, {
-          title: '수정 실패',
-          subtitle: getApiErrorMessage(error, '회원 정보를 수정하지 못했습니다.'),
-        });
-      },
+      onSuccess: handleCancel,
+      onError: handleSaveError,
     });
+  };
+
+  const renderActions = () => {
+    if (!isEditing) {
+      return <EditButton content="수정" onClick={handleEdit} />;
+    }
+
+    return (
+      <>
+        <CancelButton content="취소" onClick={handleCancel} disable={isSaving} />
+
+        <ActionButton
+          content={isSaving ? '저장 중' : '저장'}
+          onClick={handleSave}
+          disable={!isDirty || isSaving || needsGradeChange}
+        />
+      </>
+    );
+  };
+
+  const renderSchoolSearch = () => {
+    if (!draft || !isSchoolSearchOpen) return null;
+
+    return (
+      <SchoolSearchModal
+        selectedName={draft.school}
+        keyword={schoolKeyword}
+        onKeywordChange={setSchoolKeyword}
+        onSelect={handleSchoolSelect}
+        onClose={handleSchoolSearchClose}
+      />
+    );
   };
 
   return (
@@ -51,42 +162,19 @@ export const UserDetailView = ({ userId, user }: UserDetailViewProps) => {
           <UserDetailFields
             user={draft ?? initialDraft}
             visitCount={user.visitCount}
-            isEditing={draft !== null}
-            onChange={(patch) => setDraft((previous) => previous && { ...previous, ...patch })}
-            onSchoolClick={() => setSchoolSearchOpen(true)}
+            isEditing={isEditing}
+            onChange={handleChange}
+            onSchoolClick={handleSchoolSearchOpen}
           />
         </FormFields>
-        <Actions>
-          {draft ? (
-            <>
-              <CancelButton content="취소" onClick={() => setDraft(null)} disable={isSaving} />
-              <ActionButton
-                content={isSaving ? '저장 중' : '저장'}
-                onClick={handleSave}
-                disable={!isDirty || isSaving || needsGradeChange}
-              />
-            </>
-          ) : (
-            <EditButton content="수정" onClick={() => setDraft(initialDraft)} />
-          )}
-        </Actions>
+
+        <Actions>{renderActions()}</Actions>
       </Content>
-      {draft && isSchoolSearchOpen && (
-        <SchoolSearchModal
-          selectedName={draft.school}
-          onSelect={({ schoolName, schoolType }) => {
-            setDraft((previous) => previous && {
-              ...previous,
-              school: schoolName,
-              schoolType: schoolType === 'OTHER' ? null : schoolType,
-              grade: schoolName === previous.school ? previous.grade : 0,
-            });
-            setSchoolSearchOpen(false);
-          }}
-          onClose={() => setSchoolSearchOpen(false)}
-        />
-      )}
+
+      {renderSchoolSearch()}
+
       <NoticeModal isOpen={modal.isOpen} config={modal.config} onClose={modal.closeModal} />
+
       <ConfirmModal isOpen={guard.isOpen} config={guard.config} onClose={guard.onClose} />
     </>
   );
@@ -95,9 +183,11 @@ export const UserDetailView = ({ userId, user }: UserDetailViewProps) => {
 export const UserDetailViewLoading = () => (
   <Content inert>
     <UserDetailFieldsSkeleton />
+
     <Actions>
-      <CancelButton content="취소" onClick={() => undefined} />
-      <ActionButton content="저장" onClick={() => undefined} />
+      <CancelButton content="취소" onClick={ignoreClick} />
+
+      <ActionButton content="저장" onClick={ignoreClick} />
     </Actions>
   </Content>
 );

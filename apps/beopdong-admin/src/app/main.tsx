@@ -2,19 +2,30 @@ import { StrictMode } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createRoot } from 'react-dom/client';
 import { createBrowserRouter, RouterProvider } from 'react-router-dom';
+
 import { tokenStorage } from '@entities/auth';
 import { setAccessTokenProvider, setUnauthorizedHandler } from '@shared/api';
+import { saveForRelogin } from '@shared/lib/reloginDraft';
+
 import App from './App';
 import './styles/global.css';
 
-setAccessTokenProvider(tokenStorage.getAccessToken);
+const LOGIN_PATH = '/organ/login';
 
-setUnauthorizedHandler(() => {
+const handleUnauthorized = () => {
   tokenStorage.clear();
-  if (window.location.pathname !== '/organ/login') {
-    window.location.replace('/organ/login');
-  }
-});
+
+  const { pathname, search } = window.location;
+
+  if (pathname === LOGIN_PATH) return;
+
+  saveForRelogin(pathname + search);
+
+  window.location.replace(LOGIN_PATH);
+};
+
+setAccessTokenProvider(tokenStorage.getAccessToken);
+setUnauthorizedHandler(handleUnauthorized);
 
 const root = document.getElementById('root');
 
