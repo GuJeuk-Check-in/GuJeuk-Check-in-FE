@@ -40,6 +40,11 @@ const isGradeChangeNeeded = (draft: UpdateUserRequest | null) => {
 
 const ignoreClick = () => undefined;
 
+interface UserReloginDraft {
+  readonly user: UpdateUserRequest;
+  readonly schoolKeyword: string;
+}
+
 interface UserDetailViewProps {
   readonly userId: string;
   readonly user: UserDetail;
@@ -52,7 +57,9 @@ export const UserDetailView = ({ userId, user }: UserDetailViewProps) => {
 
   const draftKey = getDraftKey(userId);
 
-  const [draft, setDraft] = useState(() => readReloginDraft<UpdateUserRequest>(draftKey));
+  const [restoredDraft] = useState(() => readReloginDraft<UserReloginDraft>(draftKey));
+  const [draft, setDraft] = useState(restoredDraft?.user ?? null);
+  const [schoolKeyword, setSchoolKeyword] = useState(restoredDraft?.schoolKeyword ?? '');
   const [isSchoolSearchOpen, setSchoolSearchOpen] = useState(false);
 
   const initialDraft: UpdateUserRequest = { ...user, schoolType: inferSchoolType(user.school) };
@@ -65,13 +72,14 @@ export const UserDetailView = ({ userId, user }: UserDetailViewProps) => {
     enabled: isEditing,
   });
 
-  useKeepDraftForRelogin(draftKey, draft);
+  useKeepDraftForRelogin(draftKey, draft && { user: draft, schoolKeyword });
 
   const handleEdit = () => {
     setDraft(initialDraft);
   };
 
   const handleCancel = () => {
+    setSchoolKeyword('');
     setDraft(null);
   };
 
@@ -84,6 +92,7 @@ export const UserDetailView = ({ userId, user }: UserDetailViewProps) => {
   };
 
   const handleSchoolSearchClose = () => {
+    setSchoolKeyword('');
     setSchoolSearchOpen(false);
   };
 
@@ -138,6 +147,8 @@ export const UserDetailView = ({ userId, user }: UserDetailViewProps) => {
     return (
       <SchoolSearchModal
         selectedName={draft.school}
+        keyword={schoolKeyword}
+        onKeywordChange={setSchoolKeyword}
         onSelect={handleSchoolSelect}
         onClose={handleSchoolSearchClose}
       />

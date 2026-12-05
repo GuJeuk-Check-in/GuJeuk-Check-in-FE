@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef } from 'react';
 import styled from '@emotion/styled';
 import { adminTokens } from '@center/tokens';
 import { Dialog } from '@center/ui/modal';
@@ -10,15 +10,22 @@ const SEARCH_DEBOUNCE_MS = 300;
 
 interface SchoolSearchModalProps {
   readonly selectedName: string;
+  readonly keyword: string;
+  readonly onKeywordChange: (keyword: string) => void;
   readonly onSelect: (school: School) => void;
   readonly onClose: () => void;
 }
 
-export const SchoolSearchModal = ({ selectedName, onSelect, onClose }: SchoolSearchModalProps) => {
+export const SchoolSearchModal = ({
+  selectedName,
+  keyword,
+  onKeywordChange,
+  onSelect,
+  onClose,
+}: SchoolSearchModalProps) => {
   const titleId = useId();
   const inputId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
-  const [keyword, setKeyword] = useState('');
   const name = keyword.trim();
   const debouncedName = useDebouncedValue(name, SEARCH_DEBOUNCE_MS);
   const isTyping = name !== debouncedName;
@@ -102,7 +109,7 @@ export const SchoolSearchModal = ({ selectedName, onSelect, onClose }: SchoolSea
           value={keyword}
           autoComplete="off"
           ref={inputRef}
-          onChange={(event) => setKeyword(event.target.value)}
+          onChange={(event) => onKeywordChange(event.target.value)}
         />
         <Results>{renderResult()}</Results>
       </Panel>
