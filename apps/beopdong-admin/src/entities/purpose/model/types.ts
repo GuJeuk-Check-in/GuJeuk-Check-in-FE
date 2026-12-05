@@ -1,6 +1,7 @@
 export interface PurposeListItem {
   id: number;
   purposeName: string;
+  locked: boolean;
 }
 
 export interface PurposeListResponse {
