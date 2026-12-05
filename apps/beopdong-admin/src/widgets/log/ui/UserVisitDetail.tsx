@@ -1,6 +1,5 @@
 import styled from '@emotion/styled';
 import { DetailInput } from '@center/ui/form';
-import { adminTokens } from '@center/tokens';
 import { IoMdPerson } from 'react-icons/io';
 import { IoLocationSharp } from 'react-icons/io5';
 import { CalendarIcon, PhoneIcon } from '@shared/ui/icons';
@@ -9,18 +8,17 @@ import { isAdultAge, type UserVisitDetailRecord } from '@entities/log';
 import { useUpdateVisitList } from '@features/log/update-visit-list';
 import { formatDateKoreanPadded } from '@center/ui/form';
 import { useRef, useState } from 'react';
-import { Modal } from '@center/ui/modal';
 import { ActionButton, CancelButton, EditButton, ActionButtons, BackLink } from '@shared/ui';
 import { createVisitFormData } from '../model/visitForm';
 import { useVisitSubmission } from '../model/useVisitSubmission';
 import { useUnsavedChanges } from '@shared/lib/useUnsavedChanges';
 import { ConfirmModal } from '@shared/ui/ConfirmModal';
 import { VisitFormFields } from './VisitFormFields';
+import { NoticeModal } from '@shared/ui/NoticeModal';
 
 interface UserVisitDetailProps {
   readonly visit?: UserVisitDetailRecord;
   readonly purposeOptions?: readonly string[];
-  readonly statusMessage?: string | null;
 }
 
 const getDetailName = (visit: UserVisitDetailRecord | undefined) => {
@@ -31,7 +29,6 @@ const getDetailName = (visit: UserVisitDetailRecord | undefined) => {
 export const UserVisitDetail = ({
   visit,
   purposeOptions = [],
-  statusMessage,
 }: UserVisitDetailProps) => {
   const [isEditing, setIsEditing] = useState(false);
   const [formData, setFormData] = useState(() => createVisitFormData(visit));
@@ -58,7 +55,6 @@ export const UserVisitDetail = ({
   return (
     <DetailWrapper>
       <BackLink to="/log" label="방명록 목록으로" />
-      {statusMessage && <StatusText role="status">{statusMessage}</StatusText>}
       {isEditing ? (
         <VisitFormFields
           value={formData}
@@ -101,7 +97,7 @@ export const UserVisitDetail = ({
           )}
         </Fields>
       )}
-      <Modal
+      <NoticeModal
         isOpen={modal.isOpen}
         config={modal.config}
         onClose={modal.closeModal}
@@ -116,13 +112,6 @@ const DetailWrapper = styled.div`
   flex-direction: column;
   gap: 2rem;
   min-width: 0;
-`;
-
-const StatusText = styled.p`
-  margin: 0;
-  color: ${({ theme }) => adminTokens(theme).colors.secondaryText};
-  font-size: 1rem;
-  line-height: 1.6;
 `;
 
 const Fields = styled.div`

@@ -1,4 +1,4 @@
-import { axiosInstance } from '@shared/api';
+import { axiosInstance, fetchExcelFile } from '@shared/api';
 import type { CreateVisitResponse, VisitDetailResponse, VisitListResponse, VisitRequest } from '../model/dto';
 
 export const VISIT_PAGE_SIZE = 30;
@@ -28,4 +28,23 @@ export const updateVisit = async (logId: number, payload: VisitRequest) => {
 export const createVisit = async (payload: VisitRequest) => {
   const response = await axiosInstance.post<CreateVisitResponse>('/log', payload);
   return response.data;
+};
+
+export type VisitExcelRequest =
+  | { period: 'day'; date: string }
+  | { period: 'month'; yearMonth: string }
+  | { period: 'half'; year: string; half: 1 | 2 };
+
+export const getVisitExcel = (request: VisitExcelRequest) => {
+  switch (request.period) {
+    case 'day':
+      return fetchExcelFile(`/organ/excel/log/${request.date}`, `${request.date} 방명록.xlsx`);
+    case 'month':
+      return fetchExcelFile(`/organ/excel/log/month/${request.yearMonth}`, `${request.yearMonth} 방명록.xlsx`);
+    case 'half':
+      return fetchExcelFile(
+        `/organ/excel/log/half/${request.year}?half=${request.half}`,
+        `${request.year}년 ${request.half === 1 ? '상반기' : '하반기'} 방명록.xlsx`,
+      );
+  }
 };

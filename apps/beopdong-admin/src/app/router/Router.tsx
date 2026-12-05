@@ -1,28 +1,58 @@
-import { Suspense, lazy } from 'react';
+import { Suspense, lazy, useEffect } from 'react';
 import { Navigate, Routes, Route } from 'react-router-dom';
 import styled from '@emotion/styled';
 import { AppLayout } from '@app/layout';
+import { LoadingDots } from '@shared/ui';
 import { RequireAuth } from './RequireAuth';
+
+const loadUserVisitList = () => import('@pages/log/UserVisitList');
+const loadUserDetail = () => import('@pages/log/UserDetail');
+const loadUserDetailView = () => import('@pages/log/UserDetailView');
+const loadPurposeCustom = () => import('@pages/purpose/PurposeCustom');
+const loadUserInformation = () => import('@pages/user/UserInformation');
+const loadUserDetailPage = () => import('@pages/user/UserDetailPage');
+const loadCurrentUsage = () => import('@pages/usage/CurrentUsage');
+const loadUsageHistory = () => import('@pages/usage/UsageHistory');
+const loadUsageHistoryDetail = () => import('@pages/usage/UsageHistoryDetail');
 
 const OrganLogin = lazy(() => import('@pages/auth/OrganLogin'));
 const OrganChange = lazy(() => import('@pages/auth/OrganChange'));
-const UserVisitList = lazy(() => import('@pages/log/UserVisitList'));
-const UserDetail = lazy(() => import('@pages/log/UserDetail'));
-const UserDetailView = lazy(() => import('@pages/log/UserDetailView'));
-const PurposeCustom = lazy(() => import('@pages/purpose/PurposeCustom'));
-const UserInformation = lazy(() => import('@pages/user/UserInformation'));
-const UserDetailPage = lazy(() => import('@pages/user/UserDetailPage'));
-const CurrentUsage = lazy(() => import('@pages/usage/CurrentUsage'));
-const UsageHistory = lazy(() => import('@pages/usage/UsageHistory'));
-const UsageHistoryDetail = lazy(() => import('@pages/usage/UsageHistoryDetail'));
+const UserVisitList = lazy(loadUserVisitList);
+const UserDetail = lazy(loadUserDetail);
+const UserDetailView = lazy(loadUserDetailView);
+const PurposeCustom = lazy(loadPurposeCustom);
+const UserInformation = lazy(loadUserInformation);
+const UserDetailPage = lazy(loadUserDetailPage);
+const CurrentUsage = lazy(loadCurrentUsage);
+const UsageHistory = lazy(loadUsageHistory);
+const UsageHistoryDetail = lazy(loadUsageHistoryDetail);
+
+const PAGE_LOADERS = [
+  loadUserVisitList,
+  loadUserDetail,
+  loadUserDetailView,
+  loadPurposeCustom,
+  loadUserInformation,
+  loadUserDetailPage,
+  loadCurrentUsage,
+  loadUsageHistory,
+  loadUsageHistoryDetail,
+];
 
 export const Router = () => {
+  useEffect(() => {
+    PAGE_LOADERS.forEach((load) => void load().catch(() => undefined));
+  }, []);
+
   return (
     <Suspense
       fallback={
         <RouteFallback aria-live="polite" role="status">
           <RouteFallbackBox>
-            <p>페이지를 불러오는 중</p>
+            <p>
+              페이지를 불러오는 중
+              <LoadingDots />
+            </p>
             <p>잠시만 기다려주세요...</p>
           </RouteFallbackBox>
         </RouteFallback>

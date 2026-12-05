@@ -165,4 +165,11 @@ export const StyledCalendar = styled(Calendar)<{ $legacy: boolean; $wide?: boole
 
   .react-calendar__tile--active.react-calendar__month-view__days__day--weekend,
   .react-calendar__tile--active.react-calendar__month-view__days__day--neighboringMonth { color: ${({ theme }) => adminTokens(theme).colors.white}; }
+
+  && .react-calendar__tile:disabled,
+  && .react-calendar__navigation button:disabled {
+    background: none;
+    opacity: 0.35;
+    cursor: default;
+  }
 `;

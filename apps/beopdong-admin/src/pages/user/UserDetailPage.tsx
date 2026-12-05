@@ -1,21 +1,35 @@
 import styled from '@emotion/styled';
-import { LoadErrorView } from '@center/ui/feedback';
-import { isAxiosError } from 'axios';
-import { useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { useUserDetail } from '@entities/user';
-import { UserDetailView } from '@widgets/user';
-import { BackLink, DetailPanel, PageTitle } from '@shared/ui';
+import { UserDetailView, UserDetailViewLoading } from '@widgets/user';
+import { BackLink, DetailPanel, LoadingOverlay, PageTitle } from '@shared/ui';
+import { useGoBack } from '@shared/lib/useGoBack';
+import { LoadFailureModal } from '@shared/ui/LoadFailureModal';
 
 const UserDetailContent = ({ userId }: { userId: string }) => {
-  const { data, error, isPending, refetch } = useUserDetail(userId);
+  const navigate = useNavigate();
+  const goBack = useGoBack('/organ/user/all');
+  const { data, error, errorUpdatedAt, isError, isPending } = useUserDetail(userId);
 
-  if (isPending) return <Status role="status">회원 정보를 불러오는 중입니다.</Status>;
-  if (isAxiosError(error) && error.response?.status === 404) {
-    return <Status role="alert">회원을 찾을 수 없습니다.</Status>;
-  }
-  if (data) return <UserDetailView userId={userId} user={data} />;
-
-  return <LoadErrorView title="회원 정보를 불러오지 못했습니다." onRetry={() => void refetch()} />;
+  return (
+    <>
+      {data ? <UserDetailView userId={userId} user={data} /> : <UserDetailViewLoading />}
+      {isPending && <LoadingOverlay label="상세 불러오는 중" />}
+      <LoadFailureModal
+        title="회원 정보를 불러오지 못했어요"
+        isError={isError && !data}
+        error={error}
+        failedAt={errorUpdatedAt}
+        onBack={goBack}
+        notFound={{
+          title: '회원을 찾을 수 없습니다',
+          subtitle: '목록으로 돌아가 최신 기록을 확인해주세요',
+          confirmLabel: '목록으로',
+          onConfirm: () => navigate('/organ/user/all'),
+        }}
+      />
+    </>
+  );
 };
 
 const UserDetailPage = () => {

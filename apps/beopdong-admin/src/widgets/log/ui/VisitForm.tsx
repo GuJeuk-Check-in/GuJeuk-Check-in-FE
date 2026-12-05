@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Modal } from '@center/ui/modal';
 import { ActionButton, ActionButtons, CancelButton } from '@shared/ui';
 import { useCreateVisitList } from '@features/log/create-visit-list';
 import { getVisitPurposeOptions } from '@entities/purpose';
@@ -10,12 +9,14 @@ import { useVisitSubmission } from '../model/useVisitSubmission';
 import { useUnsavedChanges } from '@shared/lib/useUnsavedChanges';
 import { ConfirmModal } from '@shared/ui/ConfirmModal';
 import { VisitFormFields } from './VisitFormFields';
+import { NoticeModal } from '@shared/ui/NoticeModal';
 
 interface VisitFormProps {
   readonly purposeNames: readonly string[];
+  readonly isLoading?: boolean;
 }
 
-export const VisitForm = ({ purposeNames }: VisitFormProps) => {
+export const VisitForm = ({ purposeNames, isLoading = false }: VisitFormProps) => {
   const navigate = useNavigate();
   const [formData, setFormData] = useState(() => createVisitFormData());
   const variant = getVisitFormVariant(formData.age);
@@ -50,15 +51,16 @@ export const VisitForm = ({ purposeNames }: VisitFormProps) => {
         onChange={handleChange}
         purposeOptions={purposeOptions}
         variant={variant}
-        disabled={modal.isSubmitting}
+        disabled={modal.isSubmitting || isLoading}
         showInvalid={modal.showInvalid}
+        hidePlaceholders={isLoading}
       >
         <ActionButtons>
           <CancelButton content="취소" onClick={() => navigate('/log')} />
-          <ActionButton content="추가" onClick={modal.handleSubmit} disable={modal.isSubmitting || isCreated} />
+          <ActionButton content="추가" onClick={() => !isLoading && modal.handleSubmit()} disable={modal.isSubmitting || isCreated} />
         </ActionButtons>
       </VisitFormFields>
-      <Modal
+      <NoticeModal
         isOpen={modal.isOpen}
         config={modal.config}
         onClose={modal.closeModal}

@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { LuCircleAlert } from 'react-icons/lu';
+import { getApiErrorMessage } from './getApiErrorMessage';
 import { isNotFoundError } from './isNotFoundError';
 import { useConfirmModal } from './useConfirmModal';
 
@@ -10,22 +11,25 @@ interface NotFoundNotice {
   readonly onConfirm: () => void;
 }
 
-interface LoadFailureModalOptions {
+export interface LoadFailureModalOptions {
   readonly title: string;
   readonly isError: boolean;
   readonly error?: unknown;
   readonly failedAt: number;
-  readonly onRetry: () => void;
+  readonly onRetry?: () => void;
+  readonly onBack?: () => void;
   readonly notFound?: NotFoundNotice;
   readonly blockers?: readonly boolean[];
 }
 
 const SUBTITLE = '연결을 확인한 뒤 다시 시도해주세요.';
+const BACK_SUBTITLE = '이전 페이지로 돌아가 다시 시도해주세요.';
 
-export const useLoadFailureModal = ({ title, isError, error, failedAt, onRetry, notFound, blockers = [] }: LoadFailureModalOptions) => {
+export const useLoadFailureModal = ({ title, isError, error, failedAt, onRetry, onBack, notFound, blockers = [] }: LoadFailureModalOptions) => {
   const { confirmModal, openConfirm } = useConfirmModal();
-  const latest = useRef({ title, error, onRetry, notFound, openConfirm });
-  latest.current = { title, error, onRetry, notFound, openConfirm };
+  const { closeModal } = confirmModal;
+  const latest = useRef({ title, error, onRetry, onBack, notFound, openConfirm, closeModal });
+  latest.current = { title, error, onRetry, onBack, notFound, openConfirm, closeModal };
 
   const isBlocked = blockers.some(Boolean);
   const blockedRef = useRef(isBlocked);
@@ -41,15 +45,17 @@ export const useLoadFailureModal = ({ title, isError, error, failedAt, onRetry, 
     current.openConfirm({
       icon: <LuCircleAlert />,
       title: current.title,
-      subtitle: SUBTITLE,
+      subtitle: getApiErrorMessage(current.error, current.onBack ? BACK_SUBTITLE : SUBTITLE),
       showCancel: false,
-      onConfirm: current.onRetry,
+      confirmLabel: current.onBack ? '이전 페이지로' : '다시하기',
+      onConfirm: () => (current.onBack ?? current.onRetry)?.(),
     });
   };
 
   useEffect(() => {
     if (!isError) {
       pending.current = false;
+      latest.current.closeModal();
       return;
     }
     if (blockedRef.current) {

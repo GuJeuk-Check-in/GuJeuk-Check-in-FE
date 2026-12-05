@@ -1,15 +1,19 @@
 import { useState } from 'react';
 import styled from '@emotion/styled';
+import { EmptyView } from '@center/ui/feedback';
 import { Modal } from '@center/ui/modal';
 import { ConfirmModal } from '@shared/ui/ConfirmModal';
 import { FailureModal } from '@shared/ui/FailureModal';
+import { LoadFailureModal } from '@shared/ui/LoadFailureModal';
 import { SortableBoardShell, SortableTile } from '@center/ui/sortable-board';
 import { usePurposeManagement } from '@features/purpose/manage-purpose';
 import { PurposeCard, usePurposeList } from '@entities/purpose';
 import { PurposeAddBox, PurposeAddModal } from '@features/purpose/create-purpose';
+import { PurposeBoardLoading } from './PurposeBoardLoading';
+import { purposeGridColumns } from './purposeGridColumns';
 
 export const PurposeBoard = () => {
-  const { data: purposes, isLoading, isLoadingError, isRefetchError, refetch, error } = usePurposeList();
+  const { data: purposes, isLoading, isLoadingError, isRefetchError, refetch, error, errorUpdatedAt } = usePurposeList();
   const [isAddOpen, setIsAddOpen] = useState(false);
   const { items, sensors, handleDragEnd, announcement, isReordering, isDeleting, modal, failureModal, confirmModal, handleCreate, handleUpdate, handleDelete } =
     usePurposeManagement(purposes);
@@ -17,39 +21,49 @@ export const PurposeBoard = () => {
   return (
     <>
       <HiddenTitle id="admin-page-title" tabIndex={-1}>이용대장 관리</HiddenTitle>
-      {isRefetchError && (
-        <StaleNotice role="alert">
-          목록을 새로 불러오지 못해 최신 상태가 아닐 수 있습니다.
-          <RetryButton type="button" onClick={() => void refetch()}>다시 조회</RetryButton>
-        </StaleNotice>
+      {isLoading ? (
+        <PurposeBoardLoading />
+      ) : (
+        <Board
+          isLoading={false}
+          isError={false}
+          error={null}
+          items={items.map((item) => item.id)}
+          sensors={sensors}
+          onDragEnd={handleDragEnd}
+          touchAction="pan-y"
+          leadingSlot={<PurposeAddBox onClick={() => setIsAddOpen(true)} />}
+          afterGridSlot={
+            purposes?.length === 0 && (
+              <Empty title="현재 추가된 이용대장이 없습니다" hint="이용대장을 추가해주세요" />
+            )
+          }
+        >
+          {items.map((purpose) => (
+            <SortableTile
+              key={purpose.id}
+              id={purpose.id}
+              label={`${purpose.purpose} 순서 변경`}
+              disabled={isReordering || modal.isOpen || failureModal.isOpen || confirmModal.isOpen}
+            >
+              <PurposeCard
+                purpose={purpose}
+                onUpdate={handleUpdate}
+                onDelete={handleDelete}
+                isDeleting={isDeleting}
+              />
+            </SortableTile>
+          ))}
+        </Board>
       )}
-      <Board
-        isLoading={isLoading}
-        isError={isLoadingError}
+      <LoadFailureModal
+        title="이용대장 목록을 불러오지 못했어요"
+        isError={isLoadingError || isRefetchError}
         error={error}
+        failedAt={errorUpdatedAt}
         onRetry={() => void refetch()}
-        items={items.map((item) => item.id)}
-        sensors={sensors}
-        onDragEnd={handleDragEnd}
-        touchAction="pan-y"
-        leadingSlot={<PurposeAddBox onClick={() => setIsAddOpen(true)} />}
-      >
-        {items.map((purpose) => (
-          <SortableTile
-            key={purpose.id}
-            id={purpose.id}
-            label={`${purpose.purpose} 순서 변경`}
-            disabled={isReordering || modal.isOpen || failureModal.isOpen || confirmModal.isOpen}
-          >
-            <PurposeCard
-              purpose={purpose}
-              onUpdate={handleUpdate}
-              onDelete={handleDelete}
-              isDeleting={isDeleting}
-            />
-          </SortableTile>
-        ))}
-      </Board>
+        blockers={[isAddOpen, modal.isOpen, failureModal.isOpen, confirmModal.isOpen]}
+      />
       {isAddOpen && (
         <PurposeAddModal
           onClose={() => setIsAddOpen(false)}
@@ -67,33 +81,11 @@ export const PurposeBoard = () => {
 };
 
 const Board = styled(SortableBoardShell)`
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-
-  @media (max-width: 62rem) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  @media (max-width: 40rem) {
-    grid-template-columns: minmax(0, 1fr);
-  }
+  ${purposeGridColumns};
 `;
 
-const StaleNotice = styled.div`
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.75rem;
-  margin-bottom: 1rem;
-  color: #d32f2f;
-`;
-
-const RetryButton = styled.button`
-  padding: 0.25rem 0.75rem;
-  border: 1px solid currentColor;
-  border-radius: 0.5rem;
-  background: transparent;
-  color: inherit;
-  cursor: pointer;
+const Empty = styled(EmptyView)`
+  padding-bottom: 10rem;
 `;
 
 const HiddenTitle = styled.h1`
