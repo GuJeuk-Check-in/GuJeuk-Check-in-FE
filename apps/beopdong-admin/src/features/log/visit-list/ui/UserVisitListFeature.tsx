@@ -1,18 +1,20 @@
-import { ConfirmModal } from '@shared/ui/ConfirmModal';
-import { EmptyView } from '@center/ui/feedback';
-import { formatDateKoreanPadded } from '@center/ui/form';
-import { UserVisitCard, UserVisitCardSkeleton, getVisitDisplayName, type UserVisitSummary } from '@entities/log';
 import styled from '@emotion/styled';
 import { isAxiosError } from 'axios';
 import { useRef, useState } from 'react';
+
+import { UserVisitCard, UserVisitCardSkeleton, getVisitDisplayName, isCheckOutOpen, type UserVisitSummary } from '@entities/log';
+import { isBadRequestError, openBadRequestNotice } from '@shared/lib/openBadRequestNotice';
+import { isNotFoundError } from '@shared/lib/isNotFoundError';
+import { openFailureNotice } from '@shared/lib/openFailureNotice';
 import { useConfirmDelete } from '@shared/lib/useConfirmDelete';
-import { LoadFailureModal } from '@shared/ui/LoadFailureModal';
 import { useConfirmModal } from '@shared/lib/useConfirmModal';
 import { useNow } from '@shared/lib/useNow';
-import { isNotFoundError } from '@shared/lib/isNotFoundError';
-import { isBadRequestError, openBadRequestNotice } from '@shared/lib/openBadRequestNotice';
+
+import { EmptyView } from '@center/ui/feedback';
+import { formatDateKoreanPadded } from '@center/ui/form';
 import { ListLoadingView, PageTitle, Pagination } from '@shared/ui';
-import { openFailureNotice } from '@shared/lib/openFailureNotice';
+import { ConfirmModal } from '@shared/ui/ConfirmModal';
+import { LoadFailureModal } from '@shared/ui/LoadFailureModal';
 import { NoticeModal } from '@shared/ui/NoticeModal';
 
 interface UserVisitListFeatureProps {
@@ -65,14 +67,18 @@ export const UserVisitListFeature = ({
     handlesBadRequest: true,
   });
   const { confirmModal: checkOutModal, openConfirm: openCheckOutConfirm } = useConfirmModal();
-  const [isCheckingOut, setIsCheckingOut] = useState(false);
-  const checkOutInFlight = useRef(false);
   const now = useNow(CHECK_OUT_REFRESH_INTERVAL_MS);
+
+  const [isCheckingOut, setIsCheckingOut] = useState(false);
+
+  const checkOutInFlight = useRef(false);
 
   const runCheckOut = async (visit: UserVisitSummary) => {
     if (!onCheckOut) return;
+
     checkOutInFlight.current = true;
     setIsCheckingOut(true);
+
     try {
       await onCheckOut(visit);
     } catch (error) {
@@ -80,6 +86,7 @@ export const UserVisitListFeature = ({
         openBadRequestNotice(modal, error);
         return;
       }
+
       openFailureNotice(modal, {
         title: '퇴실에 실패했습니다.',
         subtitle: (isAxiosError<{ message?: string }>(error) && error.response?.data?.message) || CHECK_OUT_FAILURE_MESSAGE,
@@ -95,6 +102,7 @@ export const UserVisitListFeature = ({
 
   const handleCheckOut = (visit: UserVisitSummary) => {
     if (checkOutInFlight.current) return;
+
     openCheckOutConfirm({
       title: '이 사용자를 퇴실하시겠습니까?',
       subtitle: formatVisitSubtitle(visit),
@@ -115,7 +123,7 @@ export const UserVisitListFeature = ({
                 onDelete={() => handleDelete(visit)}
                 isCheckingOut={isCheckingOut}
                 onCheckOut={
-                  onCheckOut && visit.checkOutDeadline && now < visit.checkOutDeadline
+                  onCheckOut && isCheckOutOpen(visit.checkOutWindow, now)
                     ? () => handleCheckOut(visit)
                     : undefined
                 }
