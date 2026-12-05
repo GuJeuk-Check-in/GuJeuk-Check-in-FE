@@ -1,12 +1,17 @@
 export type VisitVariant = 'adult' | 'minor';
 
+export interface CheckOutWindow {
+  opensAt: number;
+  closesAt: number;
+}
+
 export interface UserVisitSummary {
   id: number;
   name: string | null;
   purposes: readonly string[];
   visitDate: string;
   age?: number;
-  checkOutDeadline?: number | null;
+  checkOutWindow?: CheckOutWindow | null;
 }
 
 export interface UserVisitDetailRecord {
