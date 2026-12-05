@@ -9,13 +9,6 @@ export interface OrganLoginResponse {
   organName: string;
 }
 
-export interface ApiErrorResponse {
-  message?: string;
-  status?: number;
-  timestamp?: string;
-  description?: string;
-}
-
 export interface UpdatePasswordRequest {
   oldPassword: string;
   newPassword: string;

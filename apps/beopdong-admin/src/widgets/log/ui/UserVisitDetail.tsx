@@ -4,9 +4,7 @@ import { IoMdPerson } from 'react-icons/io';
 import { IoLocationSharp } from 'react-icons/io5';
 import { MdDescription, MdOutlineAccessTime } from 'react-icons/md';
 
-import { adminTokens } from '@center/tokens';
 import { DetailInput, formatDateKoreanPadded } from '@center/ui/form';
-import { Modal } from '@center/ui/modal';
 
 import { isAdultAge, type UserVisitDetailRecord } from '@entities/log';
 import { useUpdateVisitList } from '@features/log/update-visit-list';
@@ -16,6 +14,7 @@ import { useUnsavedChanges } from '@shared/lib/useUnsavedChanges';
 import { ActionButton, ActionButtons, BackLink, CancelButton, EditButton } from '@shared/ui';
 import { ConfirmModal } from '@shared/ui/ConfirmModal';
 import { CalendarIcon, PhoneIcon } from '@shared/ui/icons';
+import { NoticeModal } from '@shared/ui/NoticeModal';
 
 import { useVisitSubmission } from '../model/useVisitSubmission';
 import { createVisitFormData, type VisitFormData } from '../model/visitForm';
@@ -46,14 +45,9 @@ const isSameFormData = (first: VisitFormData, second: VisitFormData) =>
 interface UserVisitDetailProps {
   readonly visit?: UserVisitDetailRecord;
   readonly purposeOptions?: readonly string[];
-  readonly statusMessage?: string | null;
 }
 
-export const UserVisitDetail = ({
-  visit,
-  purposeOptions = [],
-  statusMessage,
-}: UserVisitDetailProps) => {
+export const UserVisitDetail = ({ visit, purposeOptions = [] }: UserVisitDetailProps) => {
   const { mutateAsync: updateVisit } = useUpdateVisitList();
 
   const draftKey = getDraftKey(visit?.id);
@@ -173,11 +167,9 @@ export const UserVisitDetail = ({
     <DetailWrapper>
       <BackLink to={LIST_PATH} label="방명록 목록으로" />
 
-      {statusMessage && <StatusText role="status">{statusMessage}</StatusText>}
-
       {isEditing ? renderEditForm() : renderDetail()}
 
-      <Modal isOpen={modal.isOpen} config={modal.config} onClose={modal.closeModal} />
+      <NoticeModal isOpen={modal.isOpen} config={modal.config} onClose={modal.closeModal} />
 
       <ConfirmModal isOpen={guard.isOpen} config={guard.config} onClose={guard.onClose} />
     </DetailWrapper>
@@ -189,13 +181,6 @@ const DetailWrapper = styled.div`
   flex-direction: column;
   gap: 2rem;
   min-width: 0;
-`;
-
-const StatusText = styled.p`
-  margin: 0;
-  color: ${({ theme }) => adminTokens(theme).colors.secondaryText};
-  font-size: 1rem;
-  line-height: 1.6;
 `;
 
 const Fields = styled.div`

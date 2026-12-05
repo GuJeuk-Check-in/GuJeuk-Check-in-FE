@@ -1,13 +1,14 @@
-import { MdErrorOutline } from 'react-icons/md';
 import { useModal } from '@center/ui/modal';
 import { openInputCheckNotice } from '@shared/lib/openInputCheckNotice';
 import { useConfirmModal } from '@shared/lib/useConfirmModal';
 import { useQueuedModal } from '@shared/lib/useQueuedModal';
+import { getApiErrorMessage } from '@shared/lib/getApiErrorMessage';
 import type { Purpose } from '@entities/purpose';
 import { useCreatePurpose } from '@features/purpose/create-purpose';
 import { useUpdatePurpose } from '@features/purpose/update-purpose';
 import { useDeletePurpose } from '@features/purpose/delete-purpose';
 import { useReorderPurpose } from '@features/purpose/movement-purpose';
+import { openFailureNotice } from '@shared/lib/openFailureNotice';
 
 export const usePurposeManagement = (initialPurposes?: readonly Purpose[]) => {
   const modal = useModal();
@@ -30,12 +31,11 @@ export const usePurposeManagement = (initialPurposes?: readonly Purpose[]) => {
     createMutate(
       { purposeName },
       {
-        onError: () => {
-          failureModal.openModal({
-            icon: <MdErrorOutline />,
+        onError: (error) => {
+          openFailureNotice(failureModal, {
             title: '이용대장 추가에 실패했습니다',
-            subtitle: '이용대장으로 돌아가 다시 추가해주세요',
-            buttons: [{ label: '이용대장으로', variant: 'primary', onClick: failureModal.closeModal }],
+            subtitle: getApiErrorMessage(error, '이용대장으로 돌아가 다시 추가해주세요'),
+            confirmLabel: '이용대장으로',
           });
         },
       },
@@ -49,11 +49,11 @@ export const usePurposeManagement = (initialPurposes?: readonly Purpose[]) => {
     updateMutate(
       { purposeId: purpose.id, purposeName: label },
       {
-        onError: () => {
-          modal.openModal({
-            title: '수정 실패',
-            subtitle: '이용대장을 수정하지 못했습니다.',
-            buttons: [{ label: '확인', onClick: modal.closeModal }],
+        onError: (error) => {
+          openFailureNotice(failureModal, {
+            title: '수정에 실패했습니다',
+            subtitle: getApiErrorMessage(error, '이용대장으로 돌아가 다시 수정해주세요'),
+            confirmLabel: '이용대장으로',
           });
         },
       },
@@ -68,12 +68,11 @@ export const usePurposeManagement = (initialPurposes?: readonly Purpose[]) => {
       subtitle: purpose.purpose,
       onConfirm: () => {
         deleteMutate(purpose.id, {
-          onError: () => {
-            failureModal.openModal({
-              icon: <MdErrorOutline />,
+          onError: (error) => {
+            openFailureNotice(failureModal, {
               title: '이용대장 삭제에 실패했습니다',
-              subtitle: '이용대장으로 돌아가 다시 삭제해주세요',
-              buttons: [{ label: '이용대장으로', variant: 'primary', onClick: failureModal.closeModal }],
+              subtitle: getApiErrorMessage(error, '이용대장으로 돌아가 다시 삭제해주세요'),
+              confirmLabel: '이용대장으로',
             });
           },
         });

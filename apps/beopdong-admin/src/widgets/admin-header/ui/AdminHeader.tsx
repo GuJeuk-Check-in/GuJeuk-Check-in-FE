@@ -3,13 +3,31 @@ import { adminTokens } from '@center/tokens';
 import { Sidebar, SidebarBrandImage } from '@center/ui/layout';
 import { ExportButton, MenuLink as HeaderLink } from '@center/ui/button';
 import { useState } from 'react';
-import { Modal, useModal } from '@center/ui/modal';
-import { openApiPendingNotice } from '@shared/lib/openApiPendingNotice';
+import { useModal } from '@center/ui/modal';
 import { Link, matchPath, useLocation } from 'react-router-dom';
 import { BeopdongLogo, ExportIcon } from '@shared/assets';
-import { ADMIN_NAVIGATION } from '@shared/config/adminNavigation';
-import { ExportModal } from './ExportModal';
+import { ADMIN_NAVIGATION, MENU_REFRESH_STATE } from '@shared/config/adminNavigation';
+import type { VisitExcelRequest } from '@entities/log';
+import { useExportVisitExcel } from '@features/log/export-excel';
+import { useExportUserExcel } from '@features/user/export-excel';
+import { ExcelLoadingModal } from './ExcelLoadingModal';
+import { ExportModal, type ExportPeriod } from './ExportModal';
 import { MemberExportModal } from './MemberExportModal';
+import { openFailureNotice } from '@shared/lib/openFailureNotice';
+import { NoticeModal } from '@shared/ui/NoticeModal';
+
+const toVisitExcelRequest = (period: ExportPeriod, selectedDate: string): VisitExcelRequest => {
+  switch (period) {
+    case '일계':
+      return { period: 'day', date: selectedDate };
+    case '월계':
+      return { period: 'month', yearMonth: selectedDate.slice(0, 7) };
+    case '상반기':
+      return { period: 'half', year: selectedDate.slice(0, 4), half: 1 };
+    case '하반기':
+      return { period: 'half', year: selectedDate.slice(0, 4), half: 2 };
+  }
+};
 
 const GUESTBOOK_EXPORT_LABEL = '방명록 엑셀 추출';
 const MEMBER_EXPORT_LABEL = '회원 정보 엑셀 추출';
@@ -18,13 +36,21 @@ export const AdminHeader = () => {
   const { pathname } = useLocation();
   const [exportTitle, setExportTitle] = useState<string | null>(null);
   const notice = useModal();
+  const { mutate: exportVisitExcel, isPending: isVisitExporting } = useExportVisitExcel();
+  const { mutate: exportUserExcel, isPending: isUserExporting } = useExportUserExcel();
   const isMenuPath = ADMIN_NAVIGATION.some(({ path }) => Boolean(matchPath(path, pathname)));
+  const showExportError = (title: string) => (error: Error) =>
+    openFailureNotice(notice, {
+      title,
+      subtitle: error.message,
+      confirmLabel: '예',
+    });
 
   return (
     <>
     <SidebarLayout
       brand={
-        <BrandLink to="/log" aria-label="법동청소년문화센터 방명록 조회">
+        <BrandLink to="/log" state={MENU_REFRESH_STATE} aria-label="법동청소년문화센터 방명록 조회">
           <BrandImage src={BeopdongLogo} width={465} height={73} alt="법동청소년문화센터" />
         </BrandLink>
       }
@@ -37,7 +63,7 @@ export const AdminHeader = () => {
 
               return (
                 <li key={item.path}>
-                  <MenuLink to={item.path} aria-current={isCurrent ? 'page' : undefined}>
+                  <MenuLink to={item.path} state={MENU_REFRESH_STATE} aria-current={isCurrent ? 'page' : undefined}>
                     {item.label}
                   </MenuLink>
                 </li>
@@ -61,22 +87,23 @@ export const AdminHeader = () => {
         <ExportModal
           title={exportTitle}
           onClose={() => setExportTitle(null)}
-          onConfirm={(period) => {
+          onConfirm={(period, date) => {
             setExportTitle(null);
-            openApiPendingNotice(notice, `${exportTitle}(${period})`, '엑셀 파일은 아직 내려받을 수 없습니다.');
+            exportVisitExcel(toVisitExcelRequest(period, date), { onError: showExportError('방명록을 추출하지 못했어요') });
           }}
         />
       )}
       {exportTitle === MEMBER_EXPORT_LABEL && (
         <MemberExportModal
           onClose={() => setExportTitle(null)}
-          onConfirm={() => {
+          onConfirm={(yearMonth) => {
             setExportTitle(null);
-            openApiPendingNotice(notice, MEMBER_EXPORT_LABEL, '엑셀 파일은 아직 내려받을 수 없습니다.');
+            exportUserExcel(yearMonth, { onError: showExportError('회원 정보를 추출하지 못했어요') });
           }}
         />
       )}
-      <Modal isOpen={notice.isOpen} config={notice.config} onClose={notice.closeModal} />
+      {(isVisitExporting || isUserExporting) && <ExcelLoadingModal />}
+      <NoticeModal isOpen={notice.isOpen} config={notice.config} onClose={notice.closeModal} />
     </>
   );
 };
