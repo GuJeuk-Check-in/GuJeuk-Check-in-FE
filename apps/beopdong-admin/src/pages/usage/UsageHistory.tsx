@@ -1,15 +1,21 @@
 import { useState } from 'react';
-import { ConfirmModal } from '@shared/ui/ConfirmModal';
+
 import { useDeleteUsageHistory } from '@features/usage/delete-history';
 import { UsageHistoryBoard } from '@widgets/usage';
-import { findPurposeName, usePurposeOptions } from '@entities/purpose';
+import { findPurposeName, usePurposeOptions, type PurposeOption } from '@entities/purpose';
 import { toUsageHistoryRecords, useUsageHistory } from '@entities/usage';
-import { NoticeModal } from '@shared/ui/NoticeModal';
+
+import { ConfirmModal } from '@shared/ui/ConfirmModal';
 import { LoadFailureModal } from '@shared/ui/LoadFailureModal';
+import { NoticeModal } from '@shared/ui/NoticeModal';
+
+const LOAD_FAILURE_TITLE = '종료된 이용대장을 불러오지 못했어요';
+
+const toHistoryFilters = (options: readonly PurposeOption[]) =>
+  options.filter(({ isLocked }) => isLocked);
 
 const UsageHistory = () => {
   const { modal, confirmModal, handleDelete } = useDeleteUsageHistory();
-  const [selectedPurposeId, setSelectedPurposeId] = useState<number | null>(null);
   const {
     options,
     isLoading: isPurposeLoading,
@@ -18,6 +24,9 @@ const UsageHistory = () => {
     errorUpdatedAt: purposeErrorUpdatedAt,
     refetch: refetchPurposes,
   } = usePurposeOptions();
+
+  const [selectedPurposeId, setSelectedPurposeId] = useState<number | null>(null);
+
   const {
     data,
     isPending,
@@ -33,14 +42,16 @@ const UsageHistory = () => {
   } = useUsageHistory(selectedPurposeId ?? undefined);
 
   const isPurposeMissing = isPurposeError && options.length === 0;
+  const purposeFilters = toHistoryFilters(options);
   const records = toUsageHistoryRecords(
     isPurposeMissing ? [] : data ?? [],
     (purposeId) => findPurposeName(options, purposeId) ?? '',
   );
 
-  const retry = () => {
+  const handleRetry = () => {
     if (isPurposeError) void refetchPurposes();
     if (!isError) return;
+
     void (isFetchNextPageError ? fetchNextPage() : refetch());
   };
 
@@ -48,7 +59,7 @@ const UsageHistory = () => {
     <>
       <UsageHistoryBoard
         records={records}
-        purposeFilters={options}
+        purposeFilters={purposeFilters}
         selectedPurposeId={selectedPurposeId}
         isPurposeLoading={isPurposeLoading}
         hasMore={hasNextPage}
@@ -61,11 +72,11 @@ const UsageHistory = () => {
         onDelete={handleDelete}
       />
       <LoadFailureModal
-        title="종료된 이용대장을 불러오지 못했어요"
+        title={LOAD_FAILURE_TITLE}
         isError={isError || isPurposeError}
         error={isPurposeError ? purposeError : error}
         failedAt={Math.max(errorUpdatedAt, purposeErrorUpdatedAt)}
-        onRetry={retry}
+        onRetry={handleRetry}
         blockers={[confirmModal.isOpen, modal.isOpen]}
       />
       <NoticeModal isOpen={modal.isOpen} config={modal.config} onClose={modal.closeModal} />
