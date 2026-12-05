@@ -30,6 +30,11 @@ const getDraftKey = (historyId: number) => `usage:${historyId}`;
 
 const ignoreClick = () => undefined;
 
+interface UsageHistoryReloginDraft {
+  readonly detail: UsageHistoryDetail;
+  readonly countText: string | null;
+}
+
 interface UsageHistoryDetailViewProps {
   readonly historyId: number;
   readonly detail: UsageHistoryDetail;
@@ -42,16 +47,17 @@ export const UsageHistoryDetailView = ({ historyId, detail }: UsageHistoryDetail
 
   const draftKey = getDraftKey(historyId);
 
-  const [restoredDraft] = useState(() => readReloginDraft<UsageHistoryDetail>(draftKey));
+  const [restoredDraft] = useState(() => readReloginDraft<UsageHistoryReloginDraft>(draftKey));
   const [syncedDetail, setSyncedDetail] = useState(detail);
   const [saved, setSaved] = useState(detail);
-  const [draft, setDraft] = useState(restoredDraft ?? detail);
+  const [draft, setDraft] = useState(restoredDraft?.detail ?? detail);
+  const [countText, setCountText] = useState(restoredDraft?.countText ?? null);
   const [isEditing, setIsEditing] = useState(restoredDraft !== null);
   const [openField, setOpenField] = useState<UsageTimeField | null>(null);
 
   const { isDirty, guard } = useUnsavedChanges({ value: draft, initial: saved, enabled: isEditing });
 
-  useKeepDraftForRelogin(draftKey, isEditing ? draft : null);
+  useKeepDraftForRelogin(draftKey, isEditing ? { detail: draft, countText } : null);
 
   if (detail !== syncedDetail && !isEditing && !isPending) {
     setSyncedDetail(detail);
@@ -65,6 +71,7 @@ export const UsageHistoryDetailView = ({ historyId, detail }: UsageHistoryDetail
 
   const closeEditing = () => {
     setOpenField(null);
+    setCountText(null);
     setIsEditing(false);
   };
 
@@ -140,6 +147,8 @@ export const UsageHistoryDetailView = ({ historyId, detail }: UsageHistoryDetail
             detail={draft}
             isEditing={isEditing}
             onChange={handleChange}
+            countText={countText}
+            onCountTextChange={setCountText}
             openField={openField}
             onOpenFieldChange={setOpenField}
           />
