@@ -3,10 +3,11 @@ import type { Purpose } from '../ui/PurposeCard';
 export interface PurposeOption {
   readonly id: number;
   readonly name: string;
+  readonly isLocked: boolean;
 }
 
 export const toPurposeOptions = (purposes: readonly Purpose[]): readonly PurposeOption[] =>
-  purposes.map(({ id, purpose }) => ({ id, name: purpose }));
+  purposes.map(({ id, purpose, isLocked }) => ({ id, name: purpose, isLocked }));
 
 export const findPurposeId = (options: readonly PurposeOption[], name: string): number | null =>
   options.find((option) => option.name === name)?.id ?? null;
