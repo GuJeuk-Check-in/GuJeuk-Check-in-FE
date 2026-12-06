@@ -7,6 +7,7 @@ import {
   VisitDatePicker,
   formatDateKoreanPadded,
   formatDateToISOString,
+  toPhoneDigits,
 } from '@center/ui/form';
 import { FaSchool } from 'react-icons/fa';
 import { IoMdPerson } from 'react-icons/io';
@@ -21,12 +22,14 @@ import {
   ROUTE_OPTIONS,
 } from '../lib/formatUserDetail';
 import type { UpdateUserRequest } from '../model/types';
+import { getPhoneFieldProps } from '@shared/lib/getPhoneFieldProps';
 import { CalendarIcon, PhoneIcon } from '@shared/ui/icons';
 
 interface UserDetailFieldsProps {
   readonly user: UpdateUserRequest;
   readonly visitCount?: number;
   readonly isEditing: boolean;
+  readonly showInvalid?: boolean;
   readonly onChange: (patch: Partial<UpdateUserRequest>) => void;
   readonly onSchoolClick: () => void;
 }
@@ -75,7 +78,14 @@ const SchoolPickerField = ({ value, onClick }: { readonly value: string; readonl
   );
 };
 
-export const UserDetailFields = ({ user, visitCount, isEditing, onChange, onSchoolClick }: UserDetailFieldsProps) => {
+export const UserDetailFields = ({
+  user,
+  visitCount,
+  isEditing,
+  showInvalid = false,
+  onChange,
+  onSchoolClick,
+}: UserDetailFieldsProps) => {
   const gradeOptions = user.schoolType
     ? GRADE_OPTIONS.slice(0, MAX_GRADE_BY_SCHOOL_TYPE[user.schoolType])
     : GRADE_OPTIONS;
@@ -85,6 +95,12 @@ export const UserDetailFields = ({ user, visitCount, isEditing, onChange, onScho
     if (!route || route === user.route) return;
     onChange({ route });
   };
+
+  const handlePhoneChange = (phone: string) => {
+    onChange({ phone });
+  };
+
+  const isPhoneEmpty = showInvalid && !toPhoneDigits(user.phone);
 
   return (
     <Fields>
@@ -149,11 +165,9 @@ export const UserDetailFields = ({ user, visitCount, isEditing, onChange, onScho
       </Row>
       <DetailInput
         label="연락처"
-        value={user.phone}
+        invalid={isPhoneEmpty}
         icon={<PhoneIcon />}
-        type="tel"
-        isEditable={isEditing}
-        onChange={(event) => onChange({ phone: event.target.value })}
+        {...getPhoneFieldProps(user.phone, handlePhoneChange, isEditing)}
       />
       <DetailInput
         label="주소"
