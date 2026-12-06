@@ -1,13 +1,13 @@
 import type { ReactNode } from 'react';
 import styled from '@emotion/styled';
-import { DetailInput, formatPhone, SelectOption, TimePickerField, VisitDatePicker } from '@center/ui/form';
+import { DetailInput, SelectOption, TimePickerField, VisitDatePicker } from '@center/ui/form';
 import { IoMdPerson } from 'react-icons/io';
 import { IoLocationSharp } from 'react-icons/io5';
 import { MdDescription } from 'react-icons/md';
 import { adminTokens } from '@center/tokens';
 import { CalendarIcon, PhoneIcon } from '@shared/ui/icons';
 import { formatAge } from '@shared/lib/formatAge';
-import { getPhoneError } from '@shared/lib/phoneError';
+import { getPhoneFieldProps } from '@shared/lib/getPhoneFieldProps';
 import { getAgeVariantError, getEmptyFields } from '../model/validateVisitForm';
 import type { VisitFormData, VisitFormVariant } from '../model/visitForm';
 
@@ -33,6 +33,11 @@ export const VisitFormFields = ({
   children,
 }: VisitFormFieldsProps) => {
   const empty = showInvalid ? getEmptyFields(value, variant) : new Set<string>();
+
+  const handlePhoneChange = (phone: string) => {
+    onChange({ ...value, phone });
+  };
+
   return (
   <Fields>
     <Controls inert={disabled} $hidePlaceholders={hidePlaceholders}>
@@ -76,17 +81,8 @@ export const VisitFormFields = ({
       <DetailInput
         label="연락처"
         invalid={empty.has('phone')}
-        value={value.phone}
-        placeholder="연락처를 입력해주세요 ex) 010-1234-5678"
         icon={<PhoneIcon />}
-        type="tel"
-        isEditable
-        errorMessage={getPhoneError(value.phone)}
-        onChange={(event) => onChange({ ...value, phone: event.target.value })}
-        onKeyDown={(event) => {
-          if (event.key === 'Enter') onChange({ ...value, phone: formatPhone(value.phone) });
-        }}
-        onBlur={() => onChange({ ...value, phone: formatPhone(value.phone) })}
+        {...getPhoneFieldProps(value.phone, handlePhoneChange)}
       />
     )}
     <TimePickerField
