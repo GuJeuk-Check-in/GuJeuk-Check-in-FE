@@ -1,3 +1,4 @@
+import { toPhoneDigits } from '@center/ui/form';
 import type { UpdateUserRequest } from '../model/types';
 
 const padDate = (value: string) => value.replace(/-(\d)(?=-|$)/g, '-0$1');
@@ -11,7 +12,7 @@ export const prepareUserUpdate = (draft: UpdateUserRequest): UpdateUserRequest =
   school: draft.school.trim(),
   schoolType: draft.schoolType,
   gender: draft.gender,
-  phone: draft.phone.replace(/[\s-]/g, ''),
+  phone: toPhoneDigits(draft.phone),
   birthYMD: padDate(draft.birthYMD),
   applyDate: padDate(draft.applyDate),
 });
