@@ -39,7 +39,7 @@ export type VisitDetailResponse = AdultVisitDetailResponse | MinorVisitDetailRes
 
 interface VisitRequestBase {
   name: string | null;
-  age: number;
+  age: number | null;
   gender: VisitGenderDto;
   visitDate: string;
   purpose: number[];

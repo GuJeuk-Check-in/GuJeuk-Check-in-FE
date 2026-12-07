@@ -1,19 +1,23 @@
 import { toPhoneDigits } from '@center/ui/form';
 import { getPhoneError } from '@shared/lib/phoneError';
-import { isAdultAge } from '@entities/log';
+import { isAdultAge, isAdultAgeLabel } from '@entities/log';
 import type { VisitFormData, VisitFormVariant } from './visitForm';
 
 export const ADULT_AGE_ERROR = '성인 등록은 만 20세 이상만 가능합니다.';
 
 export const MINOR_AGE_ERROR = '미성년 등록은 만 20세 미만만 가능합니다.';
 
-// 상세 화면의 성인 분류 기준(isAdultAge)과 등록 경로가 어긋나지 않도록 양방향으로 막는다.
 export const getAgeVariantError = (age: string, variant: VisitFormVariant): string => {
-  if (!/^\d+(?:\s*세)?$/.test(age.trim())) return '';
-  const isAdult = isAdultAge(Number.parseInt(age, 10));
+  const isLabel = isAdultAgeLabel(age);
+
+  if (!isLabel && !/^\d+(?:\s*세)?$/.test(age.trim())) return '';
+
+  const isAdult = isLabel || isAdultAge(Number.parseInt(age, 10));
+
   if (variant === 'adult') return isAdult ? '' : ADULT_AGE_ERROR;
   return isAdult ? MINOR_AGE_ERROR : '';
 };
+
 
 export type VisitFormField = 'name' | 'age' | 'gender' | 'phone' | 'visitTime' | 'purposes' | 'visitDate';
 
@@ -43,7 +47,7 @@ export const validateVisitForm = (
     if (phoneError) return phoneError;
   }
 
-  if (!/^\d+(?:\s*세)?$/.test(value.age.trim())) {
+  if (!isAdultAgeLabel(value.age) && !/^\d+(?:\s*세)?$/.test(value.age.trim())) {
     return '연령은 0 이상의 정수로 입력해주세요. 예) 16세';
   }
 
