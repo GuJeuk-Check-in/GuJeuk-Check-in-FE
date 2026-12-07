@@ -1,7 +1,9 @@
-import { toPhoneDigits } from '@center/ui/form';
+import { formatDateToISOString, toPhoneDigits } from '@center/ui/form';
 import { getPhoneError } from '@shared/lib/phoneError';
 import { isAdultAge, isAdultAgeLabel } from '@entities/log';
 import type { VisitFormData, VisitFormVariant } from './visitForm';
+
+export const FUTURE_DATE_ERROR = '미성년 방명록은 미래 날짜로 등록할 수 없습니다.';
 
 export const ADULT_AGE_ERROR = '성인 등록은 만 20세 이상만 가능합니다.';
 
@@ -15,9 +17,9 @@ export const getAgeVariantError = (age: string, variant: VisitFormVariant): stri
   const isAdult = isLabel || isAdultAge(Number.parseInt(age, 10));
 
   if (variant === 'adult') return isAdult ? '' : ADULT_AGE_ERROR;
+
   return isAdult ? MINOR_AGE_ERROR : '';
 };
-
 
 export type VisitFormField = 'name' | 'age' | 'gender' | 'phone' | 'visitTime' | 'purposes' | 'visitDate';
 
@@ -53,6 +55,10 @@ export const validateVisitForm = (
 
   const ageError = getAgeVariantError(value.age, variant);
   if (ageError) return ageError;
+
+  if (variant !== 'adult' && value.visitDate > formatDateToISOString(new Date())) {
+    return FUTURE_DATE_ERROR;
+  }
 
   if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(value.visitTime)) {
     return '방문 시간은 24시간 형식으로 입력해주세요. 예) 17:00';
