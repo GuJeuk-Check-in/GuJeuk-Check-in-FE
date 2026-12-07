@@ -32,7 +32,7 @@ export interface AdultVisitDetailResponse extends VisitDetailBase {
 }
 
 export interface MinorVisitDetailResponse extends VisitDetailBase {
-  phone: string;
+  phone: string | null;
 }
 
 export type VisitDetailResponse = AdultVisitDetailResponse | MinorVisitDetailResponse;
@@ -48,7 +48,7 @@ interface VisitRequestBase {
 }
 
 export interface AdultVisitRequest extends VisitRequestBase {
-  visitPurpose: string;
+  visitPurpose: string | null;
 }
 
 export interface MinorVisitRequest extends VisitRequestBase {
