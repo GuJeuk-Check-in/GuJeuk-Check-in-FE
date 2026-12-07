@@ -26,7 +26,7 @@ export const getEmptyFields = (value: VisitFormData, variant: VisitFormVariant =
   const isAdult = variant === 'adult';
   const empty = new Set<VisitFormField>();
   if (!isAdult && !value.name.trim()) empty.add('name');
-  if (value.age !== null && !value.age.trim()) empty.add('age');
+  if (value.age === null ? !isAdult : !value.age.trim()) empty.add('age');
   if (!value.gender) empty.add('gender');
   if (!isAdult && !toPhoneDigits(value.phone)) empty.add('phone');
   if (!value.visitTime.trim()) empty.add('visitTime');
