@@ -1,4 +1,5 @@
 import { formatDateToISOString, toPhoneDigits } from '@center/ui/form';
+import { AGE_PATTERN } from '@shared/lib/formatAge';
 import { getPhoneError } from '@shared/lib/phoneError';
 import { isAdultAge } from '@entities/log';
 import type { VisitFormData, VisitFormVariant } from './visitForm';
@@ -10,7 +11,7 @@ export const ADULT_AGE_ERROR = '성인 등록은 만 20세 이상만 가능합�
 export const MINOR_AGE_ERROR = '미성년 등록은 만 20세 미만만 가능합니다.';
 
 export const getAgeVariantError = (age: string | null, variant: VisitFormVariant): string => {
-  if (age !== null && !/^\d+(?:\s*세)?$/.test(age.trim())) return '';
+  if (age !== null && !AGE_PATTERN.test(age.trim())) return '';
 
   const isAdult = isAdultAge(age === null ? null : Number.parseInt(age, 10));
 
@@ -47,8 +48,8 @@ export const validateVisitForm = (
     if (phoneError) return phoneError;
   }
 
-  if (value.age !== null && !/^\d+(?:\s*세)?$/.test(value.age.trim())) {
-    return '연령은 0 이상의 정수로 입력해주세요. 예) 16세';
+  if (value.age !== null && !AGE_PATTERN.test(value.age.trim())) {
+    return '연령은 숫자로 입력해주세요. 예) 16세';
   }
 
   const ageError = getAgeVariantError(value.age, variant);

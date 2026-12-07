@@ -7,12 +7,10 @@ import { MdDescription } from 'react-icons/md';
 import { adminTokens } from '@center/tokens';
 import { CalendarIcon, PhoneIcon } from '@shared/ui/icons';
 import { ADULT_AGE_LABEL } from '@entities/log';
-import { formatAge } from '@shared/lib/formatAge';
+import { AGE_TYPING_PATTERN, formatAge } from '@shared/lib/formatAge';
 import { getPhoneFieldProps } from '@shared/lib/getPhoneFieldProps';
 import { getAgeVariantError, getEmptyFields } from '../model/validateVisitForm';
 import type { VisitFormData, VisitFormVariant } from '../model/visitForm';
-
-const AGE_DISALLOWED_CHARS = /[^\d세]/g;
 
 interface VisitFormFieldsProps {
   readonly value: VisitFormData;
@@ -36,6 +34,19 @@ export const VisitFormFields = ({
   children,
 }: VisitFormFieldsProps) => {
   const empty = showInvalid ? getEmptyFields(value, variant) : new Set<string>();
+
+  const handleAgeChange = (raw: string) => {
+    const text = value.age === null ? raw.replace(ADULT_AGE_LABEL, '') : raw;
+    const typed = text.replace(/성$/, '');
+
+    if (!AGE_TYPING_PATTERN.test(typed)) return;
+
+    onChange({ ...value, age: typed === '' && variant === 'adult' ? null : typed });
+  };
+
+  const handleAgeCommit = () => {
+    if (value.age !== null) onChange({ ...value, age: formatAge(value.age) });
+  };
 
   const handlePhoneChange = (phone: string) => {
     onChange({ ...value, phone });
@@ -64,9 +75,10 @@ export const VisitFormFields = ({
           inputMode="numeric"
           isEditable
           errorMessage={getAgeVariantError(value.age, variant)}
-          onChange={(event) => onChange({ ...value, age: event.target.value.replace(AGE_DISALLOWED_CHARS, '') })}
+          onChange={(event) => handleAgeChange(event.target.value)}
+          onBlur={handleAgeCommit}
           onKeyDown={(event) => {
-            if (event.key === 'Enter' && value.age !== null) onChange({ ...value, age: formatAge(value.age) });
+            if (event.key === 'Enter') handleAgeCommit();
           }}
         />
       </AgeField>
