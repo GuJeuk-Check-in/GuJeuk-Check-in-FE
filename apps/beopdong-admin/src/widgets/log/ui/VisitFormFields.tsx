@@ -6,7 +6,8 @@ import { IoLocationSharp } from 'react-icons/io5';
 import { MdDescription } from 'react-icons/md';
 import { adminTokens } from '@center/tokens';
 import { CalendarIcon, PhoneIcon } from '@shared/ui/icons';
-import { formatAge } from '@shared/lib/formatAge';
+import { ADULT_AGE_LABEL } from '@entities/log';
+import { AGE_TYPING_PATTERN, formatAge } from '@shared/lib/formatAge';
 import { getPhoneFieldProps } from '@shared/lib/getPhoneFieldProps';
 import { getAgeVariantError, getEmptyFields } from '../model/validateVisitForm';
 import type { VisitFormData, VisitFormVariant } from '../model/visitForm';
@@ -16,6 +17,7 @@ interface VisitFormFieldsProps {
   readonly onChange: (value: VisitFormData) => void;
   readonly purposeOptions: readonly string[];
   readonly variant?: VisitFormVariant;
+  readonly allowNullAge?: boolean;
   readonly disabled?: boolean;
   readonly showInvalid?: boolean;
   readonly hidePlaceholders?: boolean;
@@ -27,12 +29,26 @@ export const VisitFormFields = ({
   onChange,
   purposeOptions,
   variant = 'minor',
+  allowNullAge = true,
   disabled = false,
   showInvalid = false,
   hidePlaceholders = false,
   children,
 }: VisitFormFieldsProps) => {
   const empty = showInvalid ? getEmptyFields(value, variant) : new Set<string>();
+
+  const handleAgeChange = (raw: string) => {
+    const text = value.age === null ? raw.replace(ADULT_AGE_LABEL, '') : raw;
+    const typed = text.replace(/성$/, '');
+
+    if (!AGE_TYPING_PATTERN.test(typed)) return;
+
+    onChange({ ...value, age: typed === '' && allowNullAge && variant === 'adult' ? null : typed });
+  };
+
+  const handleAgeCommit = () => {
+    if (value.age !== null) onChange({ ...value, age: formatAge(value.age) });
+  };
 
   const handlePhoneChange = (phone: string) => {
     onChange({ ...value, phone });
@@ -55,15 +71,16 @@ export const VisitFormFields = ({
         <DetailInput
           label="연령"
           invalid={empty.has('age')}
-          value={value.age}
-          placeholder="연령을 입력해주세요 ex) 16세"
+          value={value.age ?? ADULT_AGE_LABEL}
+          placeholder="연령을 입력해주세요. ex) 16"
           icon={<CalendarIcon />}
           inputMode="numeric"
           isEditable
           errorMessage={getAgeVariantError(value.age, variant)}
-          onChange={(event) => onChange({ ...value, age: event.target.value })}
+          onChange={(event) => handleAgeChange(event.target.value)}
+          onBlur={handleAgeCommit}
           onKeyDown={(event) => {
-            if (event.key === 'Enter') onChange({ ...value, age: formatAge(value.age) });
+            if (event.key === 'Enter') handleAgeCommit();
           }}
         />
       </AgeField>
@@ -103,7 +120,7 @@ export const VisitFormFields = ({
       onChange={(purposes) => onChange({ ...value, purposes })}
     />
     <VisitDatePicker
-      maxDate={new Date()}
+      maxDate={variant === 'adult' ? undefined : new Date()}
       label="방문날짜"
       invalid={empty.has('visitDate')}
       icon={<CalendarIcon />}

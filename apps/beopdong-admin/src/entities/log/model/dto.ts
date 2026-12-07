@@ -21,7 +21,7 @@ interface VisitDetailBase {
   purpose: number[];
   name: string | null;
   gender: VisitGenderDto;
-  age: number;
+  age: number | null;
   visitDate: string;
   visitTime: string;
   note: string | null;
@@ -32,14 +32,14 @@ export interface AdultVisitDetailResponse extends VisitDetailBase {
 }
 
 export interface MinorVisitDetailResponse extends VisitDetailBase {
-  phone: string;
+  phone: string | null;
 }
 
 export type VisitDetailResponse = AdultVisitDetailResponse | MinorVisitDetailResponse;
 
 interface VisitRequestBase {
   name: string | null;
-  age: number;
+  age: number | null;
   gender: VisitGenderDto;
   visitDate: string;
   purpose: number[];
@@ -48,7 +48,7 @@ interface VisitRequestBase {
 }
 
 export interface AdultVisitRequest extends VisitRequestBase {
-  visitPurpose: string;
+  visitPurpose: string | null;
 }
 
 export interface MinorVisitRequest extends VisitRequestBase {
