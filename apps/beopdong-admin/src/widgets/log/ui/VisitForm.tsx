@@ -84,6 +84,7 @@ export const VisitForm = ({ purposeNames, isLoading = false }: VisitFormProps) =
         onChange={handleChange}
         purposeOptions={purposeOptions}
         variant={variant}
+        allowNullAge={false}
         disabled={modal.isSubmitting || isLoading}
         showInvalid={modal.showInvalid}
         hidePlaceholders={isLoading}
