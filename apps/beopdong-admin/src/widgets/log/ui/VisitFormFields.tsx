@@ -11,6 +11,8 @@ import { getPhoneFieldProps } from '@shared/lib/getPhoneFieldProps';
 import { getVisitFormVariant } from '../model/getVisitFormVariant';
 import { getAgeVariantError, getEmptyFields } from '../model/validateVisitForm';
 import type { VisitFormData, VisitFormVariant } from '../model/visitForm';
+const AGE_DISALLOWED_CHARS = /[^\d세]/g;
+
 
 interface VisitFormFieldsProps {
   readonly value: VisitFormData;
@@ -57,12 +59,12 @@ export const VisitFormFields = ({
           label="연령"
           invalid={empty.has('age')}
           value={value.age}
-          placeholder="연령을 입력해주세요 ex) 16세"
+          placeholder="연령을 입력해주세요. ex) 16"
           icon={<CalendarIcon />}
           inputMode="numeric"
           isEditable
           errorMessage={getAgeVariantError(value.age, variant)}
-          onChange={(event) => onChange({ ...value, age: event.target.value })}
+          onChange={(event) => onChange({ ...value, age: event.target.value.replace(AGE_DISALLOWED_CHARS, '') })}
           onKeyDown={(event) => {
             if (event.key === 'Enter') onChange({ ...value, age: formatAge(value.age) });
           }}
