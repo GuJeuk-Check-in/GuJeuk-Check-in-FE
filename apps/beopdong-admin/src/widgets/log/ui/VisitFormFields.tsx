@@ -8,11 +8,10 @@ import { adminTokens } from '@center/tokens';
 import { CalendarIcon, PhoneIcon } from '@shared/ui/icons';
 import { formatAge } from '@shared/lib/formatAge';
 import { getPhoneFieldProps } from '@shared/lib/getPhoneFieldProps';
-import { getVisitFormVariant } from '../model/getVisitFormVariant';
 import { getAgeVariantError, getEmptyFields } from '../model/validateVisitForm';
 import type { VisitFormData, VisitFormVariant } from '../model/visitForm';
-const AGE_DISALLOWED_CHARS = /[^\d세]/g;
 
+const AGE_DISALLOWED_CHARS = /[^\d세]/g;
 
 interface VisitFormFieldsProps {
   readonly value: VisitFormData;
@@ -106,7 +105,7 @@ export const VisitFormFields = ({
       onChange={(purposes) => onChange({ ...value, purposes })}
     />
     <VisitDatePicker
-      maxDate={getVisitFormVariant(value.age) === 'adult' ? undefined : new Date()}
+      maxDate={variant === 'adult' ? undefined : new Date()}
       label="방문날짜"
       invalid={empty.has('visitDate')}
       icon={<CalendarIcon />}
