@@ -1,4 +1,4 @@
-import type { UserVisitDetailRecord } from '@entities/log';
+import { ADULT_AGE_LABEL, type UserVisitDetailRecord } from '@entities/log';
 
 export type VisitFormVariant = 'minor' | 'adult';
 
@@ -16,7 +16,7 @@ export interface VisitFormData {
 
 export const createVisitFormData = (visit?: UserVisitDetailRecord): VisitFormData => ({
   name: visit?.name ?? '',
-  age: String(visit?.age ?? ''),
+  age: visit?.age === null ? ADULT_AGE_LABEL : String(visit?.age ?? ''),
   gender: visit?.gender ?? '',
   phone: visit?.phone ?? '',
   visitTime: visit?.visitTime ?? '',

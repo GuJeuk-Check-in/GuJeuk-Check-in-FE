@@ -34,7 +34,7 @@ const GENDER_LABEL: Record<VisitGenderDto, string> = { MAN: '남자', WOMAN: '�
 export const toVisitSummary = (dto: VisitListItemDto, options: readonly PurposeOption[]): UserVisitSummary => ({
   id: dto.id,
   name: dto.name,
-  purposes: dto.purpose.map((id) => purposeNameById(options, id)),
+  purposes: (dto.purpose ?? []).map((id) => purposeNameById(options, id)),
   visitDate: dto.visitDate,
   checkOutWindow: dto.checkedOut === false ? getCheckOutWindow(dto.visitDate, dto.visitTime) : null,
 });
@@ -53,7 +53,7 @@ export const toVisitDetail = (
   phone: isAdultDetail(dto) ? '' : formatPhone(dto.phone),
   visitTime: dto.visitTime,
   visitDate: dto.visitDate,
-  purposes: dto.purpose.map((purposeId) => purposeNameById(options, purposeId)),
+  purposes: (dto.purpose ?? []).map((purposeId) => purposeNameById(options, purposeId)),
   visitPurpose: isAdultDetail(dto) ? (dto.visitPurpose ?? null) : null,
   note: dto.note ?? null,
 });

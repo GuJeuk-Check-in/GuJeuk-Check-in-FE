@@ -21,7 +21,7 @@ interface VisitDetailBase {
   purpose: number[];
   name: string | null;
   gender: VisitGenderDto;
-  age: number;
+  age: number | null;
   visitDate: string;
   visitTime: string;
   note: string | null;

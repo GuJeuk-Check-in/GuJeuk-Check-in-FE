@@ -17,7 +17,7 @@ export interface UserVisitSummary {
 export interface UserVisitDetailRecord {
   id: number;
   name: string | null;
-  age: number;
+  age: number | null;
   gender: string;
   phone: string;
   visitTime: string;
