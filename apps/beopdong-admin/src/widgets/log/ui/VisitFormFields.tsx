@@ -6,6 +6,7 @@ import { IoLocationSharp } from 'react-icons/io5';
 import { MdDescription } from 'react-icons/md';
 import { adminTokens } from '@center/tokens';
 import { CalendarIcon, PhoneIcon } from '@shared/ui/icons';
+import { ADULT_AGE_LABEL } from '@entities/log';
 import { formatAge } from '@shared/lib/formatAge';
 import { getPhoneFieldProps } from '@shared/lib/getPhoneFieldProps';
 import { getAgeVariantError, getEmptyFields } from '../model/validateVisitForm';
@@ -57,7 +58,7 @@ export const VisitFormFields = ({
         <DetailInput
           label="연령"
           invalid={empty.has('age')}
-          value={value.age}
+          value={value.age ?? ADULT_AGE_LABEL}
           placeholder="연령을 입력해주세요. ex) 16"
           icon={<CalendarIcon />}
           inputMode="numeric"
@@ -65,7 +66,7 @@ export const VisitFormFields = ({
           errorMessage={getAgeVariantError(value.age, variant)}
           onChange={(event) => onChange({ ...value, age: event.target.value.replace(AGE_DISALLOWED_CHARS, '') })}
           onKeyDown={(event) => {
-            if (event.key === 'Enter') onChange({ ...value, age: formatAge(value.age) });
+            if (event.key === 'Enter' && value.age !== null) onChange({ ...value, age: formatAge(value.age) });
           }}
         />
       </AgeField>

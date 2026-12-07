@@ -1,6 +1,6 @@
 import { formatDateToISOString, toPhoneDigits } from '@center/ui/form';
 import { getPhoneError } from '@shared/lib/phoneError';
-import { isAdultAge, isAdultAgeLabel } from '@entities/log';
+import { isAdultAge } from '@entities/log';
 import type { VisitFormData, VisitFormVariant } from './visitForm';
 
 export const FUTURE_DATE_ERROR = '미성년 방명록은 미래 날짜로 등록할 수 없습니다.';
@@ -9,12 +9,10 @@ export const ADULT_AGE_ERROR = '성인 등록은 만 20세 이상만 가능합�
 
 export const MINOR_AGE_ERROR = '미성년 등록은 만 20세 미만만 가능합니다.';
 
-export const getAgeVariantError = (age: string, variant: VisitFormVariant): string => {
-  const isLabel = isAdultAgeLabel(age);
+export const getAgeVariantError = (age: string | null, variant: VisitFormVariant): string => {
+  if (age !== null && !/^\d+(?:\s*세)?$/.test(age.trim())) return '';
 
-  if (!isLabel && !/^\d+(?:\s*세)?$/.test(age.trim())) return '';
-
-  const isAdult = isLabel || isAdultAge(Number.parseInt(age, 10));
+  const isAdult = isAdultAge(age === null ? null : Number.parseInt(age, 10));
 
   if (variant === 'adult') return isAdult ? '' : ADULT_AGE_ERROR;
 
@@ -27,7 +25,7 @@ export const getEmptyFields = (value: VisitFormData, variant: VisitFormVariant =
   const isAdult = variant === 'adult';
   const empty = new Set<VisitFormField>();
   if (!isAdult && !value.name.trim()) empty.add('name');
-  if (!value.age.trim()) empty.add('age');
+  if (value.age !== null && !value.age.trim()) empty.add('age');
   if (!value.gender) empty.add('gender');
   if (!isAdult && !toPhoneDigits(value.phone)) empty.add('phone');
   if (!value.visitTime.trim()) empty.add('visitTime');
@@ -49,7 +47,7 @@ export const validateVisitForm = (
     if (phoneError) return phoneError;
   }
 
-  if (!isAdultAgeLabel(value.age) && !/^\d+(?:\s*세)?$/.test(value.age.trim())) {
+  if (value.age !== null && !/^\d+(?:\s*세)?$/.test(value.age.trim())) {
     return '연령은 0 이상의 정수로 입력해주세요. 예) 16세';
   }
 

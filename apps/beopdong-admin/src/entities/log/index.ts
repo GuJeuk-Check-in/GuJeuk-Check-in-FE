@@ -1,7 +1,7 @@
 export { UserVisitCard } from './ui/UserVisitCard';
 export { UserVisitCardSkeleton } from './ui/UserVisitCardSkeleton';
 export type { UserVisitSummary, UserVisitDetailRecord, VisitVariant } from './model/types';
-export { ADULT_AGE_LABEL, isAdultAge, isAdultAgeLabel, parseAgeInput } from './lib/isAdultAge';
+export { ADULT_AGE_LABEL, isAdultAge } from './lib/isAdultAge';
 export { isCheckOutOpen } from './lib/checkOutWindow';
 export { getVisitDisplayName } from './lib/getVisitDisplayName';
 export { getVisits, getVisit, deleteVisit, checkOutVisit, updateVisit, createVisit, getVisitExcel, VISIT_PAGE_SIZE } from './api/log.api';
