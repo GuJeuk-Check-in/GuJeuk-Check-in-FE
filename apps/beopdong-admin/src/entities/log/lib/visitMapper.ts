@@ -3,7 +3,7 @@ import { formatPhone, toPhoneDigits } from '@center/ui/form';
 import { findPurposeId, findPurposeName, type PurposeOption } from '@entities/purpose';
 
 import { getCheckOutWindow } from './checkOutWindow';
-import { isAdultAge } from './isAdultAge';
+import { isAdultAge, parseAgeInput } from './isAdultAge';
 import type {
   AdultVisitDetailResponse,
   VisitDetailResponse,
@@ -85,7 +85,7 @@ export const toVisitRequest = (
 ): VisitRequest => {
   const base = {
     name: form.name.trim() || null,
-    age: Number.parseInt(form.age, 10),
+    age: parseAgeInput(form.age),
     gender: toGenderDto(form.gender),
     visitDate: form.visitDate,
     purpose: toPurposeIds(options, form.purposes),
