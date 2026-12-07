@@ -17,6 +17,7 @@ interface VisitFormFieldsProps {
   readonly onChange: (value: VisitFormData) => void;
   readonly purposeOptions: readonly string[];
   readonly variant?: VisitFormVariant;
+  readonly allowNullAge?: boolean;
   readonly disabled?: boolean;
   readonly showInvalid?: boolean;
   readonly hidePlaceholders?: boolean;
@@ -28,6 +29,7 @@ export const VisitFormFields = ({
   onChange,
   purposeOptions,
   variant = 'minor',
+  allowNullAge = true,
   disabled = false,
   showInvalid = false,
   hidePlaceholders = false,
@@ -41,7 +43,7 @@ export const VisitFormFields = ({
 
     if (!AGE_TYPING_PATTERN.test(typed)) return;
 
-    onChange({ ...value, age: typed === '' && variant === 'adult' ? null : typed });
+    onChange({ ...value, age: typed === '' && allowNullAge && variant === 'adult' ? null : typed });
   };
 
   const handleAgeCommit = () => {
