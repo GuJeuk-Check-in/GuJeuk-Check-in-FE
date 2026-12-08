@@ -2,7 +2,6 @@ import { useRef, useState } from 'react';
 import { isAxiosError } from 'axios';
 import { useModal } from '@center/ui/modal';
 import { getApiErrorMessage } from '@shared/lib/getApiErrorMessage';
-import { openApiPendingNotice } from '@shared/lib/openApiPendingNotice';
 import { openInputCheckNotice } from '@shared/lib/openInputCheckNotice';
 import type { VisitFormData, VisitFormVariant } from './visitForm';
 import { validateVisitForm } from './validateVisitForm';
@@ -29,11 +28,7 @@ export const useVisitSubmission = (
       openInputCheckNotice(modal, error);
       return;
     }
-    if (!onSubmit) {
-      openApiPendingNotice(modal, action);
-      return;
-    }
-    if (submittingRef.current) return;
+    if (!onSubmit || submittingRef.current) return;
     submittingRef.current = true;
     setIsSubmitting(true);
     try {
