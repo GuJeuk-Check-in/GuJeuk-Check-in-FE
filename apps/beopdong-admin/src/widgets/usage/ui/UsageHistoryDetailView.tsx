@@ -89,12 +89,6 @@ export const UsageHistoryDetailView = ({ historyId, detail }: UsageHistoryDetail
   const handleSaveSuccess = () => {
     setSaved(draft);
     closeEditing();
-
-    modal.openModal({
-      title: '수정되었습니다',
-      subtitle: '이용 기록이 저장되었습니다.',
-      buttons: [{ label: '확인', onClick: modal.closeModal }],
-    });
   };
 
   const handleSaveError = (error: unknown) => {
