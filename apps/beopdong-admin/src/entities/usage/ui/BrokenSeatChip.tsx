@@ -10,7 +10,14 @@ export const BrokenSeatChip = ({ seat, onClick }: BrokenSeatChipProps) => {
   const label = String(seat).padStart(2, '0');
 
   return (
-    <Chip type="button" aria-label={`${label}번 고장난 좌석`} onClick={onClick}>
+    <Chip
+      type="button"
+      role="radio"
+      aria-checked={false}
+      aria-label={`${label}번 고장난 좌석`}
+      disabled
+      onClick={onClick}
+    >
       {label}
       <Slash viewBox="0 0 72 48" aria-hidden="true">
         <line x1="13" y1="45" x2="59" y2="3" />
