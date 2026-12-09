@@ -8,6 +8,7 @@ interface UsageSeatChipsProps {
   readonly seatCount: number;
   readonly selected: number;
   readonly disabledSeats?: readonly number[];
+  readonly savedSeat?: number;
   readonly onSelect: (seat: number) => void;
   readonly disabled?: boolean;
 }
@@ -16,13 +17,13 @@ const toSeats = (seatCount: number) => Array.from({ length: seatCount }, (_, ind
 
 const formatSeat = (seat: number) => String(seat).padStart(2, '0');
 
-export const UsageSeatChips = ({ seatCount, selected, onSelect, disabledSeats, disabled = false }: UsageSeatChipsProps) => {
+export const UsageSeatChips = ({ seatCount, selected, onSelect, disabledSeats, savedSeat, disabled = false }: UsageSeatChipsProps) => {
   const seats = toSeats(seatCount);
   const isSeatsLoaded = disabledSeats !== undefined;
 
   const renderSeat = (seat: number) => {
     const isSelected = seat === selected;
-    const isUnavailable = disabledSeats?.includes(seat) === true && !isSelected;
+    const isUnavailable = disabledSeats?.includes(seat) === true && seat !== savedSeat;
 
     if (isUnavailable) {
       return <BrokenSeatChip key={seat} seat={seat} />;
