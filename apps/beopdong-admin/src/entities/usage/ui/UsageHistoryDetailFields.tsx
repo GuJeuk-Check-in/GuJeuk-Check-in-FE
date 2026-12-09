@@ -34,6 +34,7 @@ interface UsageHistoryDetailFieldsProps {
   readonly openField: UsageTimeField | null;
   readonly onOpenFieldChange: (field: UsageTimeField | null) => void;
   readonly disabledSeats?: readonly number[];
+  readonly savedSeat?: number;
   readonly isSeatsError?: boolean;
   readonly isSeatsRetrying?: boolean;
   readonly onRetrySeats?: () => void;
@@ -63,6 +64,7 @@ export const UsageHistoryDetailFields = ({
   openField,
   onOpenFieldChange,
   disabledSeats,
+  savedSeat,
   isSeatsError = false,
   isSeatsRetrying = false,
   onRetrySeats = ignoreChange,
@@ -162,6 +164,7 @@ export const UsageHistoryDetailFields = ({
           seatCount={SEAT_COUNT}
           selected={detail.seat}
           disabledSeats={disabledSeats}
+          savedSeat={savedSeat}
           onSelect={handleSeatSelect}
         />
         {isSeatsError && (

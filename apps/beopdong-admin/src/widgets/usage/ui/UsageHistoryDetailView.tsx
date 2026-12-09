@@ -27,7 +27,24 @@ const LIST_PATH = '/usage/history';
 const SAVE_FAILURE_TITLE = '수정에 실패했습니다';
 const SAVE_FAILURE_MESSAGE = '이용 기록을 수정하지 못했습니다. 입력한 내용을 확인한 뒤 다시 시도해주세요.';
 
+const SEAT_UNAVAILABLE_MESSAGE = '사용할 수 없는 좌석입니다. 다른 좌석을 선택해주세요.';
+const SEAT_NOT_LOADED_MESSAGE = '좌석 정보를 불러온 뒤 다시 저장해주세요.';
+
 const getDraftKey = (historyId: number) => `usage:${historyId}`;
+
+const getSeat = (detail: UsageHistoryDetail) => (detail.kind === 'pc' ? detail.seat : undefined);
+
+const getSeatError = (
+  seat: number | undefined,
+  savedSeat: number | undefined,
+  disabledSeats: readonly number[] | undefined,
+) => {
+  if (seat === undefined || seat === savedSeat) return null;
+  if (disabledSeats === undefined) return SEAT_NOT_LOADED_MESSAGE;
+  if (disabledSeats.includes(seat)) return SEAT_UNAVAILABLE_MESSAGE;
+
+  return null;
+};
 
 const ignoreClick = () => undefined;
 
@@ -56,6 +73,8 @@ export const UsageHistoryDetailView = ({ historyId, detail }: UsageHistoryDetail
   const [countText, setCountText] = useState(restoredDraft?.countText ?? null);
   const [isEditing, setIsEditing] = useState(restoredDraft !== null);
   const [openField, setOpenField] = useState<UsageTimeField | null>(null);
+
+  const savedSeat = getSeat(saved);
 
   const { isDirty, guard } = useUnsavedChanges({ value: draft, initial: saved, enabled: isEditing });
 
@@ -110,6 +129,13 @@ export const UsageHistoryDetailView = ({ historyId, detail }: UsageHistoryDetail
       return;
     }
 
+    const seatError = getSeatError(getSeat(draft), savedSeat, disabledSeats);
+
+    if (seatError) {
+      openInputCheckNotice(modal, seatError);
+      return;
+    }
+
     if (isPending) return;
 
     setOpenField(null);
@@ -148,6 +174,7 @@ export const UsageHistoryDetailView = ({ historyId, detail }: UsageHistoryDetail
             openField={openField}
             onOpenFieldChange={setOpenField}
             disabledSeats={disabledSeats}
+            savedSeat={savedSeat}
             isSeatsError={isSeatsError}
             isSeatsRetrying={isSeatsFetching}
             onRetrySeats={() => void refetchSeats()}
