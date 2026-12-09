@@ -32,6 +32,7 @@ interface UsageHistoryDetailFieldsProps {
   readonly onCountTextChange: (countText: string) => void;
   readonly openField: UsageTimeField | null;
   readonly onOpenFieldChange: (field: UsageTimeField | null) => void;
+  readonly disabledSeats?: readonly number[];
 }
 
 const SEAT_COUNT = 10;
@@ -57,6 +58,7 @@ export const UsageHistoryDetailFields = ({
   onCountTextChange,
   openField,
   onOpenFieldChange,
+  disabledSeats,
 }: UsageHistoryDetailFieldsProps) => {
   const savedCountText = getSavedCountText(detail);
   const editingCountText = countText ?? savedCountText;
@@ -147,7 +149,12 @@ export const UsageHistoryDetailFields = ({
       return <DetailInput label="좌석" value={`${detail.seat}번`} icon={<SeatIcon />} />;
     }
 
-    return <UsageSeatChips seatCount={SEAT_COUNT} selected={detail.seat} onSelect={handleSeatSelect} />;
+    return <UsageSeatChips
+        seatCount={SEAT_COUNT}
+        selected={detail.seat}
+        disabledSeats={disabledSeats}
+        onSelect={handleSeatSelect}
+      />;
   };
 
   const renderVisitDateField = () => {
