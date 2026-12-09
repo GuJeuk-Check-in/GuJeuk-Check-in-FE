@@ -15,6 +15,7 @@ import {
 
 import { toHourMinute, toHourMinuteSecond } from '@shared/lib/formatTime';
 import { CalendarIcon, SeatIcon } from '@shared/ui/icons';
+import { RetryNotice } from '@shared/ui/RetryNotice';
 
 import { getHeadcountError, toHeadcountValue } from '../lib/headcount';
 import type { UsageHistoryDetail, UsageHistoryDetailPatch } from '../model/types';
@@ -33,6 +34,9 @@ interface UsageHistoryDetailFieldsProps {
   readonly openField: UsageTimeField | null;
   readonly onOpenFieldChange: (field: UsageTimeField | null) => void;
   readonly disabledSeats?: readonly number[];
+  readonly isSeatsError?: boolean;
+  readonly isSeatsRetrying?: boolean;
+  readonly onRetrySeats?: () => void;
 }
 
 const SEAT_COUNT = 10;
@@ -59,6 +63,9 @@ export const UsageHistoryDetailFields = ({
   openField,
   onOpenFieldChange,
   disabledSeats,
+  isSeatsError = false,
+  isSeatsRetrying = false,
+  onRetrySeats = ignoreChange,
 }: UsageHistoryDetailFieldsProps) => {
   const savedCountText = getSavedCountText(detail);
   const editingCountText = countText ?? savedCountText;
@@ -149,12 +156,23 @@ export const UsageHistoryDetailFields = ({
       return <DetailInput label="좌석" value={`${detail.seat}번`} icon={<SeatIcon />} />;
     }
 
-    return <UsageSeatChips
-        seatCount={SEAT_COUNT}
-        selected={detail.seat}
-        disabledSeats={disabledSeats}
-        onSelect={handleSeatSelect}
-      />;
+    return (
+      <>
+        <UsageSeatChips
+          seatCount={SEAT_COUNT}
+          selected={detail.seat}
+          disabledSeats={disabledSeats}
+          onSelect={handleSeatSelect}
+        />
+        {isSeatsError && (
+          <RetryNotice
+            message="좌석 정보를 불러오지 못했습니다."
+            isRetrying={isSeatsRetrying}
+            onRetry={onRetrySeats}
+          />
+        )}
+      </>
+    );
   };
 
   const renderVisitDateField = () => {

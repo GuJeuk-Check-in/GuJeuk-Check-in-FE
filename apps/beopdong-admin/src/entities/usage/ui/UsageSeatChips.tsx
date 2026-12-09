@@ -16,12 +16,13 @@ const toSeats = (seatCount: number) => Array.from({ length: seatCount }, (_, ind
 
 const formatSeat = (seat: number) => String(seat).padStart(2, '0');
 
-export const UsageSeatChips = ({ seatCount, selected, onSelect, disabledSeats = [], disabled = false }: UsageSeatChipsProps) => {
+export const UsageSeatChips = ({ seatCount, selected, onSelect, disabledSeats, disabled = false }: UsageSeatChipsProps) => {
   const seats = toSeats(seatCount);
+  const isSeatsLoaded = disabledSeats !== undefined;
 
   const renderSeat = (seat: number) => {
     const isSelected = seat === selected;
-    const isUnavailable = disabledSeats.includes(seat) && !isSelected;
+    const isUnavailable = disabledSeats?.includes(seat) === true && !isSelected;
 
     if (isUnavailable) {
       return <BrokenSeatChip key={seat} seat={seat} />;
@@ -32,7 +33,7 @@ export const UsageSeatChips = ({ seatCount, selected, onSelect, disabledSeats = 
         key={seat}
         type="button"
         role="radio"
-        disabled={disabled}
+        disabled={disabled || !isSeatsLoaded}
         aria-checked={isSelected}
         $active={isSelected}
         onClick={() => onSelect(seat)}

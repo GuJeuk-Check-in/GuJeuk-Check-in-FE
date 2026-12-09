@@ -44,7 +44,7 @@ interface UsageHistoryDetailViewProps {
 export const UsageHistoryDetailView = ({ historyId, detail }: UsageHistoryDetailViewProps) => {
   const modal = useModal();
 
-  const disabledSeats = useDisabledSeats();
+  const { disabledSeats, isError: isSeatsError, isFetching: isSeatsFetching, refetch: refetchSeats } = useDisabledSeats();
   const { mutate, isPending } = useUpdateUsageHistory();
 
   const draftKey = getDraftKey(historyId);
@@ -148,6 +148,9 @@ export const UsageHistoryDetailView = ({ historyId, detail }: UsageHistoryDetail
             openField={openField}
             onOpenFieldChange={setOpenField}
             disabledSeats={disabledSeats}
+            isSeatsError={isSeatsError}
+            isSeatsRetrying={isSeatsFetching}
+            onRetrySeats={() => void refetchSeats()}
           />
         </FieldGroup>
 
