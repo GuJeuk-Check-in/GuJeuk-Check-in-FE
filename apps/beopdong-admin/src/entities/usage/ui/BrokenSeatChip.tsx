@@ -3,10 +3,9 @@ import { adminTokens, grayPalette } from '@center/tokens';
 
 interface BrokenSeatChipProps {
   readonly seat: number;
-  readonly onClick?: () => void;
 }
 
-export const BrokenSeatChip = ({ seat, onClick }: BrokenSeatChipProps) => {
+export const BrokenSeatChip = ({ seat }: BrokenSeatChipProps) => {
   const label = String(seat).padStart(2, '0');
 
   return (
@@ -16,7 +15,6 @@ export const BrokenSeatChip = ({ seat, onClick }: BrokenSeatChipProps) => {
       aria-checked={false}
       aria-label={`${label}번 고장난 좌석`}
       disabled
-      onClick={onClick}
     >
       {label}
       <Slash viewBox="0 0 72 48" aria-hidden="true">
@@ -43,11 +41,6 @@ const Chip = styled.button`
   font-size: 18px;
   font-weight: 500;
   cursor: not-allowed;
-
-  &:focus-visible {
-    outline: 2px solid ${({ theme }) => adminTokens(theme).colors.primaryDark};
-    outline-offset: 2px;
-  }
 `;
 
 const Slash = styled.svg`
