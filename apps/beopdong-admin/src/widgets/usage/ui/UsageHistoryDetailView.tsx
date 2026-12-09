@@ -11,6 +11,7 @@ import {
   validateUsageHistoryDetail,
 } from '@entities/usage';
 import type { UsageHistoryDetail, UsageHistoryDetailPatch, UsageTimeField } from '@entities/usage';
+import { useDisabledSeats } from '@entities/purpose';
 import { useUpdateUsageHistory } from '@features/usage/update-history';
 import { isBadRequestError, openBadRequestNotice } from '@shared/lib/openBadRequestNotice';
 import { openFailureNotice } from '@shared/lib/openFailureNotice';
@@ -43,6 +44,7 @@ interface UsageHistoryDetailViewProps {
 export const UsageHistoryDetailView = ({ historyId, detail }: UsageHistoryDetailViewProps) => {
   const modal = useModal();
 
+  const disabledSeats = useDisabledSeats();
   const { mutate, isPending } = useUpdateUsageHistory();
 
   const draftKey = getDraftKey(historyId);
@@ -145,6 +147,7 @@ export const UsageHistoryDetailView = ({ historyId, detail }: UsageHistoryDetail
             onCountTextChange={setCountText}
             openField={openField}
             onOpenFieldChange={setOpenField}
+            disabledSeats={disabledSeats}
           />
         </FieldGroup>
 
