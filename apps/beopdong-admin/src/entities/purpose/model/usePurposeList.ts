@@ -21,7 +21,7 @@ const EMPTY_SEATS: readonly number[] = [];
 const toDisabledSeats = ({ disabled }: PurposeListResponse): readonly number[] => disabled ?? EMPTY_SEATS;
 
 export const useDisabledSeats = () => {
-  const { data } = useQuery<PurposeListResponse, AxiosError<{ message?: string }>, readonly number[]>({
+  const { data, isError, isFetching, refetch } = useQuery<PurposeListResponse, AxiosError<{ message?: string }>, readonly number[]>({
     queryKey: PURPOSE_LIST_QUERY_KEY,
     queryFn: getPurposeList,
     select: toDisabledSeats,
@@ -29,7 +29,12 @@ export const useDisabledSeats = () => {
     staleTime: PURPOSE_LIST_STALE_TIME_MS,
   });
 
-  return data ?? EMPTY_SEATS;
+  return {
+    disabledSeats: data,
+    isError: isError && data === undefined,
+    isFetching,
+    refetch,
+  };
 };
 
 export const usePurposeList = (refetchInterval?: number) => {
