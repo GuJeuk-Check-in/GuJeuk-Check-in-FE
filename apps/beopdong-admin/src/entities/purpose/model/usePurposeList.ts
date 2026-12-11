@@ -16,6 +16,22 @@ const toPurpose = ({ id, purposeName, locked }: PurposeListItem): Purpose => ({
 
 const toPurposes = ({ purposes }: PurposeListResponse): readonly Purpose[] => purposes.map(toPurpose);
 
+const EMPTY_SEATS: readonly number[] = [];
+
+const toDisabledSeats = ({ disabled }: PurposeListResponse): readonly number[] => disabled ?? EMPTY_SEATS;
+
+export const useDisabledSeats = () => {
+  const { data } = useQuery<PurposeListResponse, AxiosError<{ message?: string }>, readonly number[]>({
+    queryKey: PURPOSE_LIST_QUERY_KEY,
+    queryFn: getPurposeList,
+    select: toDisabledSeats,
+    retry: false,
+    staleTime: PURPOSE_LIST_STALE_TIME_MS,
+  });
+
+  return { disabledSeats: data };
+};
+
 export const usePurposeList = (refetchInterval?: number) => {
   return useQuery<PurposeListResponse, AxiosError<{ message?: string }>, readonly Purpose[]>({
     queryKey: PURPOSE_LIST_QUERY_KEY,

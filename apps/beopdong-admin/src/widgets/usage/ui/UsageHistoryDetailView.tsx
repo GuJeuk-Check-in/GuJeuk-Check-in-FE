@@ -11,6 +11,7 @@ import {
   validateUsageHistoryDetail,
 } from '@entities/usage';
 import type { UsageHistoryDetail, UsageHistoryDetailPatch, UsageTimeField } from '@entities/usage';
+import { useDisabledSeats } from '@entities/purpose';
 import { useUpdateUsageHistory } from '@features/usage/update-history';
 import { isBadRequestError, openBadRequestNotice } from '@shared/lib/openBadRequestNotice';
 import { openFailureNotice } from '@shared/lib/openFailureNotice';
@@ -26,7 +27,32 @@ const LIST_PATH = '/usage/history';
 const SAVE_FAILURE_TITLE = '수정에 실패했습니다';
 const SAVE_FAILURE_MESSAGE = '이용 기록을 수정하지 못했습니다. 입력한 내용을 확인한 뒤 다시 시도해주세요.';
 
+const SEAT_UNAVAILABLE_NOTICE = {
+  title: '고장난 좌석입니다',
+  subtitle: '다른 좌석을 선택해주세요',
+  confirmLabel: '목록으로',
+};
+
+const SEAT_NOT_LOADED_NOTICE = {
+  title: '좌석 정보를 불러오지 못했습니다',
+  subtitle: '잠시 후 다시 저장해주세요',
+};
+
 const getDraftKey = (historyId: number) => `usage:${historyId}`;
+
+const getSeat = (detail: UsageHistoryDetail) => (detail.kind === 'pc' ? detail.seat : undefined);
+
+const getSeatErrorNotice = (
+  seat: number | undefined,
+  savedSeat: number | undefined,
+  disabledSeats: readonly number[] | undefined,
+) => {
+  if (seat === undefined || seat === savedSeat) return null;
+  if (disabledSeats === undefined) return SEAT_NOT_LOADED_NOTICE;
+  if (disabledSeats.includes(seat)) return SEAT_UNAVAILABLE_NOTICE;
+
+  return null;
+};
 
 const ignoreClick = () => undefined;
 
@@ -43,6 +69,7 @@ interface UsageHistoryDetailViewProps {
 export const UsageHistoryDetailView = ({ historyId, detail }: UsageHistoryDetailViewProps) => {
   const modal = useModal();
 
+  const { disabledSeats } = useDisabledSeats();
   const { mutate, isPending } = useUpdateUsageHistory();
 
   const draftKey = getDraftKey(historyId);
@@ -54,6 +81,8 @@ export const UsageHistoryDetailView = ({ historyId, detail }: UsageHistoryDetail
   const [countText, setCountText] = useState(restoredDraft?.countText ?? null);
   const [isEditing, setIsEditing] = useState(restoredDraft !== null);
   const [openField, setOpenField] = useState<UsageTimeField | null>(null);
+
+  const savedSeat = getSeat(saved);
 
   const { isDirty, guard } = useUnsavedChanges({ value: draft, initial: saved, enabled: isEditing });
 
@@ -89,12 +118,6 @@ export const UsageHistoryDetailView = ({ historyId, detail }: UsageHistoryDetail
   const handleSaveSuccess = () => {
     setSaved(draft);
     closeEditing();
-
-    modal.openModal({
-      title: '수정되었습니다',
-      subtitle: '이용 기록이 저장되었습니다.',
-      buttons: [{ label: '확인', onClick: modal.closeModal }],
-    });
   };
 
   const handleSaveError = (error: unknown) => {
@@ -111,6 +134,13 @@ export const UsageHistoryDetailView = ({ historyId, detail }: UsageHistoryDetail
 
     if (error) {
       openInputCheckNotice(modal, error);
+      return;
+    }
+
+    const seatErrorNotice = getSeatErrorNotice(getSeat(draft), savedSeat, disabledSeats);
+
+    if (seatErrorNotice) {
+      openFailureNotice(modal, seatErrorNotice);
       return;
     }
 
@@ -151,6 +181,8 @@ export const UsageHistoryDetailView = ({ historyId, detail }: UsageHistoryDetail
             onCountTextChange={setCountText}
             openField={openField}
             onOpenFieldChange={setOpenField}
+            disabledSeats={disabledSeats}
+            savedSeat={savedSeat}
           />
         </FieldGroup>
 

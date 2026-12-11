@@ -2,34 +2,54 @@ import styled from '@emotion/styled';
 import { adminTokens } from '@center/tokens';
 import { FaCheck } from 'react-icons/fa6';
 
+import { BrokenSeatChip } from './BrokenSeatChip';
+
 interface UsageSeatChipsProps {
   readonly seatCount: number;
   readonly selected: number;
+  readonly disabledSeats?: readonly number[];
+  readonly savedSeat?: number;
   readonly onSelect: (seat: number) => void;
   readonly disabled?: boolean;
 }
 
-export const UsageSeatChips = ({ seatCount, selected, onSelect, disabled = false }: UsageSeatChipsProps) => {
-  const seats = Array.from({ length: seatCount }, (_, index) => index + 1);
+const toSeats = (seatCount: number) => Array.from({ length: seatCount }, (_, index) => index + 1);
+
+const formatSeat = (seat: number) => String(seat).padStart(2, '0');
+
+export const UsageSeatChips = ({ seatCount, selected, onSelect, disabledSeats, savedSeat, disabled = false }: UsageSeatChipsProps) => {
+  const seats = toSeats(seatCount);
+  const isSeatsLoaded = disabledSeats !== undefined;
+
+  const renderSeat = (seat: number) => {
+    const isSelected = seat === selected;
+    const isUnavailable = disabledSeats?.includes(seat) === true && seat !== savedSeat;
+
+    if (isUnavailable) {
+      return <BrokenSeatChip key={seat} seat={seat} />;
+    }
+
+    return (
+      <Chip
+        key={seat}
+        type="button"
+        role="radio"
+        disabled={disabled || !isSeatsLoaded}
+        aria-checked={isSelected}
+        $active={isSelected}
+        onClick={() => onSelect(seat)}
+      >
+        {isSelected && <FaCheck size="12px" aria-hidden="true" />}
+        {formatSeat(seat)}
+      </Chip>
+    );
+  };
 
   return (
     <Container>
       <Heading id="usage-seat-heading">좌석</Heading>
       <Chips role="radiogroup" aria-labelledby="usage-seat-heading">
-        {seats.map((seat) => (
-          <Chip
-            key={seat}
-            type="button"
-            role="radio"
-            disabled={disabled}
-            aria-checked={seat === selected}
-            $active={seat === selected}
-            onClick={() => onSelect(seat)}
-          >
-            {seat === selected && <FaCheck size="12px" aria-hidden="true" />}
-            {String(seat).padStart(2, '0')}
-          </Chip>
-        ))}
+        {seats.map(renderSeat)}
       </Chips>
     </Container>
   );

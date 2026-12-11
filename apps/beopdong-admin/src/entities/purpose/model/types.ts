@@ -6,6 +6,7 @@ export interface PurposeListItem {
 
 export interface PurposeListResponse {
   purposes: PurposeListItem[];
+  disabled: number[];
 }
 
 export interface CreatePurposeRequest {

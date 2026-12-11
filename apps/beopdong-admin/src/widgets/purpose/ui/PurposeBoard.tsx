@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import styled from '@emotion/styled';
 import { EmptyView } from '@center/ui/feedback';
-import { Modal } from '@center/ui/modal';
 import { ConfirmModal } from '@shared/ui/ConfirmModal';
 import { FailureModal } from '@shared/ui/FailureModal';
 import { LoadFailureModal } from '@shared/ui/LoadFailureModal';
+import { NoticeModal } from '@shared/ui/NoticeModal';
 import { SortableBoardShell, SortableTile } from '@center/ui/sortable-board';
 import { usePurposeManagement } from '@features/purpose/manage-purpose';
 import { PurposeCard, usePurposeList } from '@entities/purpose';
@@ -73,7 +73,7 @@ export const PurposeBoard = () => {
         />
       )}
       <HiddenStatus role="status" aria-live="polite">{announcement}</HiddenStatus>
-      <Modal isOpen={modal.isOpen} config={modal.config} onClose={modal.closeModal} />
+      <NoticeModal isOpen={modal.isOpen} config={modal.config} onClose={modal.closeModal} />
       <FailureModal isOpen={failureModal.isOpen} config={failureModal.config} onClose={failureModal.closeModal} />
       <ConfirmModal isOpen={confirmModal.isOpen} config={confirmModal.config} onClose={confirmModal.closeModal} />
     </>
