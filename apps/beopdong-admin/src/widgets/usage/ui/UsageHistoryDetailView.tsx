@@ -33,14 +33,14 @@ const SEAT_UNAVAILABLE_NOTICE = {
   confirmLabel: '목록으로',
 };
 
+const SEAT_NOT_LOADED_NOTICE = {
+  title: '좌석 정보를 불러오지 못했습니다',
+  subtitle: '잠시 후 다시 저장해주세요',
+};
+
 const getDraftKey = (historyId: number) => `usage:${historyId}`;
 
 const getSeat = (detail: UsageHistoryDetail) => (detail.kind === 'pc' ? detail.seat : undefined);
-
-const getSeatNotLoadedNotice = (seat: number) => ({
-  title: `현재 ${seat}번 좌석은 고장나 있습니다`,
-  subtitle: '새로고침하여 새 정보를 불러와주세요',
-});
 
 const getSeatErrorNotice = (
   seat: number | undefined,
@@ -48,7 +48,7 @@ const getSeatErrorNotice = (
   disabledSeats: readonly number[] | undefined,
 ) => {
   if (seat === undefined || seat === savedSeat) return null;
-  if (disabledSeats === undefined) return getSeatNotLoadedNotice(seat);
+  if (disabledSeats === undefined) return SEAT_NOT_LOADED_NOTICE;
   if (disabledSeats.includes(seat)) return SEAT_UNAVAILABLE_NOTICE;
 
   return null;
