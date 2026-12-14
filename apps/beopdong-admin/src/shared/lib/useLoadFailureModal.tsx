@@ -15,6 +15,7 @@ interface NotFoundNotice {
 export interface LoadFailureModalOptions {
   readonly title: string;
   readonly isError: boolean;
+  readonly isNextPage?: boolean;
   readonly error?: unknown;
   readonly failedAt: number;
   readonly onRetry?: () => void;
@@ -23,14 +24,16 @@ export interface LoadFailureModalOptions {
   readonly blockers?: readonly boolean[];
 }
 
+const NEXT_PAGE_TITLE = '연결 시간이 초과되었습니다';
+const NEXT_PAGE_SUBTITLE = '네트워크 상태를 확인한 후 다시 시도해 주세요';
 const SUBTITLE = '연결을 확인한 뒤 다시 시도해주세요.';
 const BACK_SUBTITLE = '이전 페이지로 돌아가 다시 시도해주세요.';
 
-export const useLoadFailureModal = ({ title, isError, error, failedAt, onRetry, onBack, notFound, blockers = [] }: LoadFailureModalOptions) => {
+export const useLoadFailureModal = ({ title, isError, isNextPage = false, error, failedAt, onRetry, onBack, notFound, blockers = [] }: LoadFailureModalOptions) => {
   const { confirmModal, openConfirm } = useConfirmModal();
   const { closeModal } = confirmModal;
-  const latest = useRef({ title, error, onRetry, onBack, notFound, openConfirm, closeModal });
-  latest.current = { title, error, onRetry, onBack, notFound, openConfirm, closeModal };
+  const latest = useRef({ title, isNextPage, error, onRetry, onBack, notFound, openConfirm, closeModal });
+  latest.current = { title, isNextPage, error, onRetry, onBack, notFound, openConfirm, closeModal };
 
   const isBlocked = blockers.some(Boolean);
   const blockedRef = useRef(isBlocked);
@@ -44,6 +47,17 @@ export const useLoadFailureModal = ({ title, isError, error, failedAt, onRetry, 
     const current = latest.current;
     if (current.notFound && isNotFoundError(current.error)) {
       current.openConfirm({ icon: <LuCircleAlert />, showCancel: false, ...current.notFound });
+      return;
+    }
+    if (current.isNextPage) {
+      current.openConfirm({
+        icon: <LuCircleAlert />,
+        title: NEXT_PAGE_TITLE,
+        subtitle: NEXT_PAGE_SUBTITLE,
+        showCancel: false,
+        confirmLabel: '다시하기',
+        onConfirm: () => current.onRetry?.(),
+      });
       return;
     }
     current.openConfirm({

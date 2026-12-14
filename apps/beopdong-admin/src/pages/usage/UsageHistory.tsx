@@ -74,6 +74,7 @@ const UsageHistory = () => {
       <LoadFailureModal
         title={LOAD_FAILURE_TITLE}
         isError={isError || isPurposeError}
+        isNextPage={isFetchNextPageError && !isPurposeError}
         error={isPurposeError ? purposeError : error}
         failedAt={Math.max(errorUpdatedAt, purposeErrorUpdatedAt)}
         onRetry={handleRetry}
