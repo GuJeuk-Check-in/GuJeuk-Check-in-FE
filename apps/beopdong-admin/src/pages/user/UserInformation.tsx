@@ -42,7 +42,7 @@ const UserInformation = () => {
   return (
     <Container $fillStatus={listStatus !== null}>
       <Header>
-        <PageTitle isLoading={isLoading}>회원 목록 조회</PageTitle>
+        <PageTitle>회원 목록 조회</PageTitle>
       </Header>
       <UserListWithSearch
         searchName={searchName}
