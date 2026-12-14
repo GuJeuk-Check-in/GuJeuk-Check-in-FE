@@ -44,9 +44,11 @@ export interface UsageStatusResponse {
   usageStatus: UsageStatus;
 }
 
+export type UsagePurposeRef = string | number;
+
 export interface UsageHistoryItem {
   id: number;
-  purpose: number;
+  purpose: UsagePurposeRef;
   name: string;
   count: number | null;
   visitDate: string;

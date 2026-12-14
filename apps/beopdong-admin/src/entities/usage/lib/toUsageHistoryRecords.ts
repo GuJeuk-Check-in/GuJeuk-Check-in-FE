@@ -1,9 +1,9 @@
 import { toHourMinute } from '@shared/lib/formatTime';
-import type { UsageHistoryItem, UsageHistoryRecord } from '../model/types';
+import type { UsageHistoryItem, UsageHistoryRecord, UsagePurposeRef } from '../model/types';
 
 export const toUsageHistoryRecords = (
   items: readonly UsageHistoryItem[],
-  getPurposeName: (purposeId: number) => string,
+  getPurposeName: (purpose: UsagePurposeRef) => string,
 ): UsageHistoryRecord[] =>
   items.map(({ id, purpose, name, count, seat, startTime, endTime, visitDate }) => ({
     id,
