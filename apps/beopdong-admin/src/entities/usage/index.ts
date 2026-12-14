@@ -3,7 +3,6 @@ export { useUsageHistory } from './model/useUsageHistory';
 export { useUsageHistoryDetail } from './model/useUsageHistoryDetail';
 export { useUsageStatus } from './model/useUsageStatus';
 export { UsageRecordCard } from './ui/UsageRecordCard';
-export { UsageRecordCardSkeleton } from './ui/UsageRecordCardSkeleton';
 export { UsageHistoryCard } from './ui/UsageHistoryCard';
 export { UsageHistoryCardSkeleton } from './ui/UsageHistoryCardSkeleton';
 export { UsageHistoryDetailFields, UsageHistoryDetailFieldsSkeleton } from './ui/UsageHistoryDetailFields';

@@ -103,7 +103,7 @@ export const UsageHistoryBoard = ({
 
   return (
     <Container>
-      <Title isLoading={isFirstLoading}>종료된 이용대장 기록</Title>
+      <Title>종료된 이용대장 기록</Title>
       {renderFilters()}
       {renderRecords()}
       {isLoadingMore && (

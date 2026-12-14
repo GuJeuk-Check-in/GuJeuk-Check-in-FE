@@ -1,8 +1,9 @@
-import { useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { IoIosArrowDown, IoIosArrowUp } from 'react-icons/io';
 import { MdOutlineAccessTime } from 'react-icons/md';
 import { DropdownContainer, DropdownLabel } from './DropdownParts';
-import { Columns, ConfirmButton, Panel, PanelTitle, Spinner, Trigger, Value } from './WheelPickerParts';
+import { useDelayedCommit } from './useDelayedCommit';
+import { Columns, Panel, PanelTitle, Spinner, Trigger, Value } from './WheelPickerParts';
 
 interface TimePickerFieldProps {
   readonly label: string;
@@ -38,6 +39,7 @@ export const TimePickerField = ({
 }: TimePickerFieldProps) => {
   const id = useId();
   const trigger = useRef<HTMLButtonElement>(null);
+  const container = useRef<HTMLDivElement>(null);
   const [innerOpen, setInnerOpen] = useState(false);
   const [draft, setDraft] = useState(() => parseTime(value));
   const open = !disabled && (controlledOpen ?? innerOpen);
@@ -48,44 +50,65 @@ export const TimePickerField = ({
     if (open) setDraft(parseTime(value));
   }
 
+  const { markChanged, commitNow } = useDelayedCommit(open, draft, () => onChange(`${pad(draft.hour)}:${pad(draft.minute)}`));
+
+  useEffect(() => {
+    if (!open) return undefined;
+
+    const commitOnOutsidePointer = (event: PointerEvent) => {
+      if (container.current && !event.composedPath().includes(container.current)) commitNow();
+    };
+
+    document.addEventListener('pointerdown', commitOnOutsidePointer, true);
+
+    return () => document.removeEventListener('pointerdown', commitOnOutsidePointer, true);
+  }, [open, commitNow]);
+
   const setOpen = (next: boolean) => {
+    if (!next) commitNow();
+
     setInnerOpen(next);
     onOpenChange?.(next);
+  };
+
+  const updateDraft = (getNext: (time: typeof draft) => typeof draft) => {
+    markChanged();
+    setDraft(getNext);
   };
 
   const period: Period = draft.hour >= 12 ? '오후' : '오전';
   const hour12 = toHour12(draft.hour);
 
   const changePeriod = (next: Period) =>
-    setDraft(({ hour, minute }) => ({ hour: (hour % 12) + (next === '오후' ? 12 : 0), minute }));
+    updateDraft(({ hour, minute }) => ({ hour: (hour % 12) + (next === '오후' ? 12 : 0), minute }));
 
   const stepPeriod = (delta: number) => changePeriod(delta < 0 ? '오전' : '오후');
 
   const stepHour = (delta: number) =>
-    setDraft(({ hour, minute }) => {
+    updateDraft(({ hour, minute }) => {
       const next = ((toHour12(hour) - 1 + delta + 12) % 12) + 1;
       return { hour: (next % 12) + (hour >= 12 ? 12 : 0), minute };
     });
 
   const stepMinute = (delta: number) =>
-    setDraft(({ hour, minute }) => ({ hour, minute: (minute + delta + 60) % 60 }));
+    updateDraft(({ hour, minute }) => ({ hour, minute: (minute + delta + 60) % 60 }));
 
   const typeHour = (digits: string) => {
     const typed = Math.min(Number(digits), 12);
-    setDraft(({ hour, minute }) => ({ hour: (typed % 12) + (hour >= 12 ? 12 : 0), minute }));
+    updateDraft(({ hour, minute }) => ({ hour: (typed % 12) + (hour >= 12 ? 12 : 0), minute }));
   };
 
   const typeMinute = (digits: string) =>
-    setDraft(({ hour }) => ({ hour, minute: Math.min(Number(digits), 59) }));
+    updateDraft(({ hour }) => ({ hour, minute: Math.min(Number(digits), 59) }));
 
-  const handleConfirm = () => {
-    onChange(`${pad(draft.hour)}:${pad(draft.minute)}`);
+  const close = () => {
     setOpen(false);
     trigger.current?.focus();
   };
 
   return (
     <DropdownContainer
+      ref={container}
       onBlur={(event) => {
         if (open && !event.currentTarget.contains(event.relatedTarget)) setOpen(false);
       }}
@@ -141,7 +164,7 @@ export const TimePickerField = ({
               valueText={`${hour12}시`}
               onStep={stepHour}
               onType={typeHour}
-              onEnter={handleConfirm}
+              onEnter={close}
             />
             <Spinner
               label="분"
@@ -154,10 +177,9 @@ export const TimePickerField = ({
               valueText={`${draft.minute}분`}
               onStep={stepMinute}
               onType={typeMinute}
-              onEnter={handleConfirm}
+              onEnter={close}
             />
           </Columns>
-          <ConfirmButton type="button" onClick={handleConfirm}>설정하기</ConfirmButton>
         </Panel>
       )}
     </DropdownContainer>

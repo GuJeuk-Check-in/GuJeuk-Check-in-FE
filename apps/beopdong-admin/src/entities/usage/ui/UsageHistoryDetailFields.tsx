@@ -239,7 +239,7 @@ export const UsageHistoryDetailFieldsSkeleton = () => (
 const Fields = styled.div`
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 40px;
   width: 100%;
   min-width: 0;
 `;

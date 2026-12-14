@@ -119,7 +119,7 @@ export const UserVisitListFeature = ({
 
   return (
     <Container>
-      <Title isLoading={isLoading}>방명록 조회</Title>
+      <Title>방명록 조회</Title>
       {!isLoading && visits.length > 0 ? (
         <List aria-label="방명록 목록">
           {visits.map((visit) => (
