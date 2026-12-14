@@ -1,7 +1,8 @@
+import { useId } from 'react';
+import styled from '@emotion/styled';
 import { adminTokens } from '@center/tokens';
 import { Dialog } from '@center/ui/modal';
-import styled from '@emotion/styled';
-import { useId } from 'react';
+
 import { LoadingSpinner } from '@shared/ui';
 
 export const ExcelLoadingModal = () => {
@@ -9,7 +10,7 @@ export const ExcelLoadingModal = () => {
   const descriptionId = useId();
 
   return (
-    <Content aria-busy="true" aria-labelledby={titleId} aria-describedby={descriptionId}>
+    <Content closeOnBackdrop={false} aria-busy="true" aria-labelledby={titleId} aria-describedby={descriptionId}>
       <Title id={titleId}>엑셀 파일 준비 중</Title>
       <Description id={descriptionId}>잠시만 기다려 주세요</Description>
       <Spinner />

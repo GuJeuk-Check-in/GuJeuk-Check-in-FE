@@ -1,12 +1,9 @@
-import {
-  RecordDivider,
-  RecordMeta,
-  RecordTitle,
-} from '@center/ui/card';
+import { RecordMeta, RecordTitle } from '@center/ui/card';
 import { adminTokens } from '@center/tokens';
 import styled from '@emotion/styled';
 import { OutlineDangerButton } from '@shared/ui/Button';
 import type { UsageRecord } from '../model/types';
+import { Row, Info, Time, Divider } from './usageRecordLayout';
 
 interface UsageRecordRowProps {
   record: UsageRecord;
@@ -36,29 +33,6 @@ export const UsageRecordRow = ({ record, onEndEarly }: UsageRecordRowProps) => {
   );
 };
 
-const Row = styled.div`
-  display: grid;
-  grid-template-columns: 176px minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 24px;
-  padding: 12px 0;
-
-  @media (max-width: 896px) {
-    grid-template-columns: minmax(0, 1fr) auto;
-
-    & > :nth-of-type(2) {
-      grid-column: 1 / -1;
-      grid-row: 2;
-    }
-  }
-`;
-const Info = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  min-width: 0;
-`;
-
 const User = styled.span`
   color: ${({ theme }) => adminTokens(theme).colors.text};
   font-size: 16px;
@@ -67,16 +41,4 @@ const User = styled.span`
 
 const Purpose = styled(RecordTitle)`
   font-size: 24px;
-`;
-
-const Time = styled.div`
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 24px;
-  color: ${({ theme }) => adminTokens(theme).colors.secondaryText};
-`;
-
-const Divider = styled(RecordDivider)`
-  height: 16px;
 `;

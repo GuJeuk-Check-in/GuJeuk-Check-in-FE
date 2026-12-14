@@ -137,7 +137,7 @@ export const orangePalette = {
   red: '#E8232C', redLine: '#A21118', redPressed: '#EE3D45', redShadow: '#F79CA0',
   pink: '#EF4B75', pinkShadow: '#F8CBD5',
   blue: '#2868D8', blueShadow: '#CBD9F5',
-  green: '#00A89D', greenShadow: '#C5DEDB',
+  green: '#00A89D', greenDark: '#007A70', greenShadow: '#C5DEDB',
   yellow: '#FFDA7E',
   page: '#FFFFFF', field: '#FBFBFF',
   karaoke: '#EFF9F8', boardGame: '#E1E6F2', internet: '#FFF4E4',

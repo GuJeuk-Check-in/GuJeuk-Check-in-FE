@@ -2,7 +2,7 @@ import { useState } from 'react';
 
 import { useDeleteUsageHistory } from '@features/usage/delete-history';
 import { UsageHistoryBoard } from '@widgets/usage';
-import { findPurposeName, usePurposeOptions, type PurposeOption } from '@entities/purpose';
+import { usePurposeOptions, type PurposeOption } from '@entities/purpose';
 import { toUsageHistoryRecords, useUsageHistory } from '@entities/usage';
 
 import { ConfirmModal } from '@shared/ui/ConfirmModal';
@@ -41,12 +41,8 @@ const UsageHistory = () => {
     fetchNextPage,
   } = useUsageHistory(selectedPurposeId ?? undefined);
 
-  const isPurposeMissing = isPurposeError && options.length === 0;
   const purposeFilters = toHistoryFilters(options);
-  const records = toUsageHistoryRecords(
-    isPurposeMissing ? [] : data ?? [],
-    (purposeId) => findPurposeName(options, purposeId) ?? '',
-  );
+  const records = toUsageHistoryRecords(data ?? []);
 
   const handleRetry = () => {
     if (isPurposeError) void refetchPurposes();
@@ -62,10 +58,10 @@ const UsageHistory = () => {
         purposeFilters={purposeFilters}
         selectedPurposeId={selectedPurposeId}
         isPurposeLoading={isPurposeLoading}
-        hasMore={hasNextPage}
+        hasMore={hasNextPage && !isFetchNextPageError}
         isLoadingMore={isFetchingNextPage}
-        isLoading={isPending || isPurposeLoading}
-        hasLoadError={(isError && !data) || isPurposeMissing}
+        isLoading={isPending}
+        hasLoadError={isError && !data}
         isRefreshing={isFetching}
         onSelectPurpose={setSelectedPurposeId}
         onLoadMore={fetchNextPage}
@@ -74,6 +70,7 @@ const UsageHistory = () => {
       <LoadFailureModal
         title={LOAD_FAILURE_TITLE}
         isError={isError || isPurposeError}
+        isNextPage={isFetchNextPageError && !isPurposeError}
         error={isPurposeError ? purposeError : error}
         failedAt={Math.max(errorUpdatedAt, purposeErrorUpdatedAt)}
         onRetry={handleRetry}

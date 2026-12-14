@@ -1,19 +1,11 @@
-import {
-  recordCardLinkStyles,
-  RecordCardContent,
-  RecordCloseButton,
-  RecordContainer,
-  RecordDivider,
-  RecordMeta,
-  RecordRightSection,
-  RecordTitle,
-} from '@center/ui/card';
+import { recordCardLinkStyles, RecordCloseButton, RecordMeta, RecordTitle } from '@center/ui/card';
 import { adminTokens } from '@center/tokens';
 import styled from '@emotion/styled';
 import { Link } from 'react-router-dom';
 import { IoClose } from 'react-icons/io5';
 import { formatDateKoreanPadded } from '@center/ui/form';
 import type { UsageHistoryRecord } from '../model/types';
+import { Container, CardContent, Info, Meta, Divider, RightSection } from './usageHistoryLayout';
 
 interface UsageHistoryCardProps {
   record: UsageHistoryRecord;
@@ -51,13 +43,6 @@ export const UsageHistoryCard = ({ record, onDelete }: UsageHistoryCardProps) =>
   );
 };
 
-const Container = styled(RecordContainer)`
-  min-height: 0;
-  gap: 12px;
-  padding-top: 24px;
-  padding-bottom: 24px;
-`;
-
 const CardLink = styled(Link)`
   ${recordCardLinkStyles};
 
@@ -65,17 +50,6 @@ const CardLink = styled(Link)`
     outline: 3px solid ${({ theme }) => adminTokens(theme).colors.primaryDark};
     outline-offset: 3px;
   }
-`;
-
-const CardContent = styled(RecordCardContent)`
-  gap: 16px 32px;
-`;
-
-const Info = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  min-width: 0;
 `;
 
 const User = styled.span`
@@ -86,24 +60,6 @@ const User = styled.span`
 
 const Purpose = styled(RecordTitle)`
   font-size: 24px;
-`;
-
-const Meta = styled.div`
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 24px;
-  color: ${({ theme }) => adminTokens(theme).colors.secondaryText};
-`;
-
-const Divider = styled(RecordDivider)`
-  height: 16px;
-`;
-
-const RightSection = styled(RecordRightSection)`
-  width: auto;
-  align-self: center;
-  margin-left: 0;
 `;
 
 const CloseButton = styled(RecordCloseButton)`

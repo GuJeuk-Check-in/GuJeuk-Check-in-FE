@@ -4,8 +4,10 @@ import type { ComponentPropsWithoutRef } from 'react';
 
 type PageTitleProps = Omit<ComponentPropsWithoutRef<'h1'>, 'id' | 'tabIndex'>;
 
-export const PageTitle = (props: PageTitleProps) => (
-  <Heading id="admin-page-title" tabIndex={-1} {...props} />
+export const PageTitle = ({ children, ...props }: PageTitleProps) => (
+  <Heading id="admin-page-title" tabIndex={-1} {...props}>
+    {children}
+  </Heading>
 );
 
 const Heading = styled.h1`

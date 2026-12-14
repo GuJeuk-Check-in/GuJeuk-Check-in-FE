@@ -1,17 +1,31 @@
 import styled from '@emotion/styled';
-import type { HTMLAttributes } from 'react';
+import type { HTMLAttributes, MouseEvent } from 'react';
+
 import { useDialogBehavior } from './useDialogBehavior';
 
 interface DialogProps extends Omit<HTMLAttributes<HTMLDivElement>, 'onKeyDown' | 'onClick'> {
   readonly onClose?: () => void;
   readonly refocusKey?: unknown;
+  readonly closeOnBackdrop?: boolean;
 }
 
-export const Dialog = ({ onClose, refocusKey, children, ...contentProps }: DialogProps) => {
+export const Dialog = ({ onClose, refocusKey, closeOnBackdrop = true, children, ...contentProps }: DialogProps) => {
   const { contentRef, handleKeyDown } = useDialogBehavior({ onClose, refocusKey });
 
+  const handleOverlayMouseDown = (event: MouseEvent<HTMLDivElement>) => {
+    if (closeOnBackdrop || event.target !== event.currentTarget) return;
+
+    event.preventDefault();
+  };
+
+  const handleOverlayClick = () => {
+    if (!closeOnBackdrop) return;
+
+    onClose?.();
+  };
+
   return (
-    <Overlay onClick={onClose}>
+    <Overlay onMouseDown={handleOverlayMouseDown} onClick={handleOverlayClick}>
       <div
         {...contentProps}
         ref={contentRef}

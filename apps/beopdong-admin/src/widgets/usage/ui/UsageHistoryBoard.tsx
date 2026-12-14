@@ -1,10 +1,16 @@
-import { UsageHistoryCard, UsageHistoryCardSkeleton } from '@entities/usage';
-import type { UsageHistoryRecord } from '@entities/usage';
-import { adminTokens } from '@center/tokens';
-import { ListLoadingView, LoadingDots, PageTitle, SkeletonCard } from '@shared/ui';
-import { EmptyView } from '@center/ui/feedback';
 import styled from '@emotion/styled';
 import { FaCheck } from 'react-icons/fa6';
+import { adminTokens } from '@center/tokens';
+import { EmptyView } from '@center/ui/feedback';
+
+import { UsageHistoryCard, UsageHistoryCardSkeleton } from '@entities/usage';
+import type { UsageHistoryRecord } from '@entities/usage';
+import { useInfiniteScroll } from '@shared/lib/useInfiniteScroll';
+
+import { ListLoadingView, NextPageLoading, PageTitle, Shimmer, SKELETON_COLORS } from '@shared/ui';
+
+const ALL = '전체';
+const FILTER_PLACEHOLDER_COUNT = 4;
 
 interface PurposeFilter {
   id: number;
@@ -26,9 +32,6 @@ interface UsageHistoryBoardProps {
   onDelete: (record: UsageHistoryRecord) => void;
 }
 
-const ALL = '전체';
-const FILTER_PLACEHOLDER_COUNT = 4;
-
 export const UsageHistoryBoard = ({
   records,
   purposeFilters,
@@ -44,61 +47,69 @@ export const UsageHistoryBoard = ({
   onDelete,
 }: UsageHistoryBoardProps) => {
   const filters = [{ id: null, name: ALL }, ...purposeFilters];
+  const isFirstLoading = isPurposeLoading || (isLoading && selectedPurposeId === null);
+  const canLoadMore = hasMore && !isLoading && !hasLoadError && !isLoadingMore && !isRefreshing;
+
+  const loadMoreRef = useInfiniteScroll(canLoadMore, onLoadMore);
+
+  const renderFilters = () => {
+    if (isFirstLoading) {
+      return (
+        <FilterList role="status" aria-label="이용 목적을 불러오는 중">
+          {Array.from({ length: FILTER_PLACEHOLDER_COUNT }, (_, index) => (
+            <FilterChip key={index} as="span" $active={false}>
+              <FilterShimmer />
+            </FilterChip>
+          ))}
+        </FilterList>
+      );
+    }
+
+    return (
+      <FilterList role="group" aria-label="이용 목적 필터">
+        {filters.map(({ id, name }) => (
+          <FilterChip
+            key={id ?? ALL}
+            type="button"
+            aria-pressed={selectedPurposeId === id}
+            $active={selectedPurposeId === id}
+            onClick={() => onSelectPurpose(id)}
+          >
+            {selectedPurposeId === id && <FaCheck size="12px" aria-hidden="true" />}
+            {name}
+          </FilterChip>
+        ))}
+      </FilterList>
+    );
+  };
+
+  const renderRecords = () => {
+    if (isLoading) return <ListLoadingView skeleton={<UsageHistoryCardSkeleton />} gap="20px" />;
+
+    if (hasLoadError) return null;
+
+    if (records.length === 0) return <Empty title="종료된 이용대장이 없습니다" hint="이용 대장을 이용해주세요" />;
+
+    return (
+      <List aria-label="종료된 이용대장 목록">
+        {records.map((record) => (
+          <li key={record.id}>
+            <UsageHistoryCard record={record} onDelete={() => onDelete(record)} />
+          </li>
+        ))}
+      </List>
+    );
+  };
 
   return (
     <Container>
       <Title>종료된 이용대장 기록</Title>
-      {isPurposeLoading ? (
-        <FilterSkeletonList role="status" aria-label="이용 목적을 불러오는 중">
-          {Array.from({ length: FILTER_PLACEHOLDER_COUNT }, (_, index) => (
-            <SkeletonCard key={index}>
-              <FilterChip type="button" $active={false}>
-                <span>{ALL}</span>
-              </FilterChip>
-            </SkeletonCard>
-          ))}
-        </FilterSkeletonList>
-      ) : (
-        <FilterList role="group" aria-label="이용 목적 필터">
-          {filters.map(({ id, name }) => (
-            <FilterChip
-              key={id ?? ALL}
-              type="button"
-              aria-pressed={selectedPurposeId === id}
-              $active={selectedPurposeId === id}
-              onClick={() => onSelectPurpose(id)}
-            >
-              {selectedPurposeId === id && <FaCheck size="12px" aria-hidden="true" />}
-              {name}
-            </FilterChip>
-          ))}
-        </FilterList>
+      {renderFilters()}
+      {renderRecords()}
+      {isLoadingMore && (
+        <NextPageLoading skeleton={<UsageHistoryCardSkeleton />} label="이용 기록 더 불러오는 중" gap="20px" />
       )}
-      {isLoading ? (
-        <ListLoadingView skeleton={<UsageHistoryCardSkeleton />} gap="20px" />
-      ) : hasLoadError ? null : records.length > 0 ? (
-        <List aria-label="종료된 이용대장 목록">
-          {records.map((record) => (
-            <li key={record.id}>
-              <UsageHistoryCard record={record} onDelete={() => onDelete(record)} />
-            </li>
-          ))}
-        </List>
-      ) : (
-        <Empty title="종료된 이용대장이 없습니다" hint="이용 대장을 이용해주세요" />
-      )}
-      {hasMore && !isLoading && !hasLoadError && (
-        <MoreButton type="button" onClick={onLoadMore} disabled={isLoadingMore || isRefreshing}>
-          {isLoadingMore ? (
-            <>
-              불러오는 중
-              <LoadingDots />
-            </>
-          ) : (
-            '더보기'
-          )}
-        </MoreButton>
-      )}
+      <div ref={loadMoreRef} aria-hidden="true" />
     </Container>
   );
 };
@@ -154,15 +165,12 @@ const FilterChip = styled.button<{ $active: boolean }>`
   }
 `;
 
-const FilterSkeletonList = styled(FilterList)`
-  @media (max-width: 640px) {
-    > * {
-      flex: 1 1 40%;
-    }
+const FilterShimmer = styled(Shimmer)`
+  width: 68px;
+  height: 23px;
 
-    button {
-      width: 100%;
-    }
+  span:first-of-type > & {
+    background-color: ${SKELETON_COLORS.activeFilter};
   }
 `;
 
@@ -177,23 +185,4 @@ const List = styled.ul`
   margin: 0;
   padding: 0;
   list-style: none;
-`;
-
-const MoreButton = styled.button`
-  display: block;
-  min-width: 180px;
-  height: 48px;
-  margin: 32px auto 0;
-  border: 1px solid ${({ theme }) => adminTokens(theme).colors.cardBorder};
-  border-radius: 32px;
-  background: ${({ theme }) => adminTokens(theme).colors.white};
-  color: ${({ theme }) => adminTokens(theme).colors.primaryDark};
-  font-size: 16px;
-  font-weight: 700;
-  cursor: pointer;
-
-  &:disabled {
-    cursor: default;
-    opacity: 0.6;
-  }
 `;

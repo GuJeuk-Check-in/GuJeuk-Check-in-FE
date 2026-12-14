@@ -1,13 +1,14 @@
 import type { ReactNode } from 'react';
 import styled from '@emotion/styled';
-import { DetailInput, formatPhone, SelectOption, TimePickerField, VisitDatePicker } from '@center/ui/form';
+import { DetailInput, SelectOption, TimePickerField, VisitDatePicker } from '@center/ui/form';
 import { IoMdPerson } from 'react-icons/io';
 import { IoLocationSharp } from 'react-icons/io5';
 import { MdDescription } from 'react-icons/md';
 import { adminTokens } from '@center/tokens';
 import { CalendarIcon, PhoneIcon } from '@shared/ui/icons';
-import { formatAge } from '@shared/lib/formatAge';
-import { getPhoneError } from '@shared/lib/phoneError';
+import { ADULT_AGE_LABEL } from '@entities/log';
+import { AGE_TYPING_PATTERN, formatAge } from '@shared/lib/formatAge';
+import { getPhoneFieldProps } from '@shared/lib/getPhoneFieldProps';
 import { getAgeVariantError, getEmptyFields } from '../model/validateVisitForm';
 import type { VisitFormData, VisitFormVariant } from '../model/visitForm';
 
@@ -16,6 +17,7 @@ interface VisitFormFieldsProps {
   readonly onChange: (value: VisitFormData) => void;
   readonly purposeOptions: readonly string[];
   readonly variant?: VisitFormVariant;
+  readonly allowNullAge?: boolean;
   readonly disabled?: boolean;
   readonly showInvalid?: boolean;
   readonly hidePlaceholders?: boolean;
@@ -27,12 +29,31 @@ export const VisitFormFields = ({
   onChange,
   purposeOptions,
   variant = 'minor',
+  allowNullAge = true,
   disabled = false,
   showInvalid = false,
   hidePlaceholders = false,
   children,
 }: VisitFormFieldsProps) => {
   const empty = showInvalid ? getEmptyFields(value, variant) : new Set<string>();
+
+  const handleAgeChange = (raw: string) => {
+    const text = value.age === null ? raw.replace(ADULT_AGE_LABEL, '') : raw;
+    const typed = text.replace(/성$/, '');
+
+    if (!AGE_TYPING_PATTERN.test(typed)) return;
+
+    onChange({ ...value, age: typed === '' && allowNullAge && variant === 'adult' ? null : typed });
+  };
+
+  const handleAgeCommit = () => {
+    if (value.age !== null) onChange({ ...value, age: formatAge(value.age) });
+  };
+
+  const handlePhoneChange = (phone: string) => {
+    onChange({ ...value, phone });
+  };
+
   return (
   <Fields>
     <Controls inert={disabled} $hidePlaceholders={hidePlaceholders}>
@@ -50,15 +71,16 @@ export const VisitFormFields = ({
         <DetailInput
           label="연령"
           invalid={empty.has('age')}
-          value={value.age}
-          placeholder="연령을 입력해주세요 ex) 16세"
+          value={value.age ?? ADULT_AGE_LABEL}
+          placeholder="연령을 입력해주세요. ex) 16"
           icon={<CalendarIcon />}
           inputMode="numeric"
           isEditable
           errorMessage={getAgeVariantError(value.age, variant)}
-          onChange={(event) => onChange({ ...value, age: event.target.value })}
+          onChange={(event) => handleAgeChange(event.target.value)}
+          onBlur={handleAgeCommit}
           onKeyDown={(event) => {
-            if (event.key === 'Enter') onChange({ ...value, age: formatAge(value.age) });
+            if (event.key === 'Enter') handleAgeCommit();
           }}
         />
       </AgeField>
@@ -76,17 +98,8 @@ export const VisitFormFields = ({
       <DetailInput
         label="연락처"
         invalid={empty.has('phone')}
-        value={value.phone}
-        placeholder="연락처를 입력해주세요 ex) 010-1234-5678"
         icon={<PhoneIcon />}
-        type="tel"
-        isEditable
-        errorMessage={getPhoneError(value.phone)}
-        onChange={(event) => onChange({ ...value, phone: event.target.value })}
-        onKeyDown={(event) => {
-          if (event.key === 'Enter') onChange({ ...value, phone: formatPhone(value.phone) });
-        }}
-        onBlur={() => onChange({ ...value, phone: formatPhone(value.phone) })}
+        {...getPhoneFieldProps(value.phone, handlePhoneChange)}
       />
     )}
     <TimePickerField
@@ -107,7 +120,7 @@ export const VisitFormFields = ({
       onChange={(purposes) => onChange({ ...value, purposes })}
     />
     <VisitDatePicker
-      maxDate={new Date()}
+      maxDate={variant === 'adult' ? undefined : new Date()}
       label="방문날짜"
       invalid={empty.has('visitDate')}
       icon={<CalendarIcon />}
@@ -144,7 +157,7 @@ export const VisitFormFields = ({
 const Fields = styled.div`
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
+  gap: 2.5rem;
   width: 100%;
   min-width: 0;
 `;
@@ -152,7 +165,7 @@ const Fields = styled.div`
 const Controls = styled.div<{ $hidePlaceholders: boolean }>`
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
+  gap: 2.5rem;
   min-width: 0;
   opacity: ${({ inert, $hidePlaceholders }) => (inert && !$hidePlaceholders ? 0.6 : 1)};
 
@@ -170,7 +183,7 @@ const Controls = styled.div<{ $hidePlaceholders: boolean }>`
 const InputRow = styled.div`
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1.25rem;
+  gap: 2.5rem 1.25rem;
 
   @media (max-width: 40rem) {
     grid-template-columns: minmax(0, 1fr);

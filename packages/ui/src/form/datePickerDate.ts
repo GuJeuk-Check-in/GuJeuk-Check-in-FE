@@ -26,13 +26,13 @@ export const getMaxMonth = (year: number, limit: DateParts) => (year === limit.y
 export const getMaxDay = (year: number, month: number, limit: DateParts) =>
   year === limit.year && month === limit.month ? limit.day : getDaysInMonth(year, month);
 
-export const toValidDate = ({ year, month, day }: DateParts, limit: DateParts): DateParts => {
-  const validYear = clamp(year, MIN_YEAR, limit.year);
+export const toValidDate = ({ year, month, day }: DateParts, limit: DateParts, minYear = MIN_YEAR): DateParts => {
+  const validYear = clamp(year, minYear, limit.year);
   const validMonth = clamp(month, 1, getMaxMonth(validYear, limit));
   return { year: validYear, month: validMonth, day: clamp(day, 1, getMaxDay(validYear, validMonth, limit)) };
 };
 
-export const parseDateParts = (value: string, limit: DateParts) =>
-  toValidDate(toDateParts(parseCalendarDate(value) ?? new Date()), limit);
+export const parseDateParts = (value: string, limit: DateParts, minYear = MIN_YEAR) =>
+  toValidDate(toDateParts(parseCalendarDate(value) ?? new Date()), limit, minYear);
 
 export const toDate = ({ year, month, day }: DateParts) => new Date(year, month - 1, day);

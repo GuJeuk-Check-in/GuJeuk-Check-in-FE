@@ -9,6 +9,7 @@ import { useUpdatePurpose } from '@features/purpose/update-purpose';
 import { useDeletePurpose } from '@features/purpose/delete-purpose';
 import { useReorderPurpose } from '@features/purpose/movement-purpose';
 import { openFailureNotice } from '@shared/lib/openFailureNotice';
+import { isDuplicateNameError, openDuplicateNameNotice } from './openDuplicateNameNotice';
 
 export const usePurposeManagement = (initialPurposes?: readonly Purpose[]) => {
   const modal = useModal();
@@ -32,6 +33,11 @@ export const usePurposeManagement = (initialPurposes?: readonly Purpose[]) => {
       { purposeName },
       {
         onError: (error) => {
+          if (isDuplicateNameError(error)) {
+            openDuplicateNameNotice(failureModal, '추가');
+            return;
+          }
+
           openFailureNotice(failureModal, {
             title: '이용대장 추가에 실패했습니다',
             subtitle: getApiErrorMessage(error, '이용대장으로 돌아가 다시 추가해주세요'),
@@ -50,6 +56,11 @@ export const usePurposeManagement = (initialPurposes?: readonly Purpose[]) => {
       { purposeId: purpose.id, purposeName: label },
       {
         onError: (error) => {
+          if (isDuplicateNameError(error)) {
+            openDuplicateNameNotice(failureModal, '수정');
+            return;
+          }
+
           openFailureNotice(failureModal, {
             title: '수정에 실패했습니다',
             subtitle: getApiErrorMessage(error, '이용대장으로 돌아가 다시 수정해주세요'),

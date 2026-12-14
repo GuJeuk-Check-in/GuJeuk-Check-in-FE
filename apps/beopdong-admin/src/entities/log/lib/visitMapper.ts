@@ -34,7 +34,7 @@ const GENDER_LABEL: Record<VisitGenderDto, string> = { MAN: '남자', WOMAN: '�
 export const toVisitSummary = (dto: VisitListItemDto, options: readonly PurposeOption[]): UserVisitSummary => ({
   id: dto.id,
   name: dto.name,
-  purposes: dto.purpose.map((id) => purposeNameById(options, id)),
+  purposes: (dto.purpose ?? []).map((id) => purposeNameById(options, id)),
   visitDate: dto.visitDate,
   checkOutWindow: dto.checkedOut === false ? getCheckOutWindow(dto.visitDate, dto.visitTime) : null,
 });
@@ -50,17 +50,17 @@ export const toVisitDetail = (
   name: dto.name,
   age: dto.age,
   gender: GENDER_LABEL[dto.gender] ?? dto.gender,
-  phone: isAdultDetail(dto) ? '' : formatPhone(dto.phone),
+  phone: isAdultDetail(dto) ? '' : formatPhone(dto.phone ?? ''),
   visitTime: dto.visitTime,
   visitDate: dto.visitDate,
-  purposes: dto.purpose.map((purposeId) => purposeNameById(options, purposeId)),
+  purposes: (dto.purpose ?? []).map((purposeId) => purposeNameById(options, purposeId)),
   visitPurpose: isAdultDetail(dto) ? (dto.visitPurpose ?? null) : null,
   note: dto.note ?? null,
 });
 
 export interface VisitFormValues {
   name: string;
-  age: string;
+  age: string | null;
   gender: string;
   phone: string;
   visitTime: string;
@@ -72,6 +72,12 @@ export interface VisitFormValues {
 
 const toGenderDto = (label: string): VisitGenderDto => (label === '남자' ? 'MAN' : 'WOMAN');
 
+const toMinorPhone = (phone: string) => {
+  const digits = toPhoneDigits(phone);
+  if (!digits) throw new Error('미성년 방명록은 연락처가 필요합니다.');
+  return digits;
+};
+
 export const toVisitRequest = (
   form: VisitFormValues,
   variant: VisitVariant,
@@ -79,7 +85,7 @@ export const toVisitRequest = (
 ): VisitRequest => {
   const base = {
     name: form.name.trim() || null,
-    age: Number.parseInt(form.age, 10),
+    age: form.age === null ? null : Number.parseInt(form.age, 10),
     gender: toGenderDto(form.gender),
     visitDate: form.visitDate,
     purpose: toPurposeIds(options, form.purposes),
@@ -87,6 +93,6 @@ export const toVisitRequest = (
     note: form.note?.trim() || null,
   };
   return variant === 'adult'
-    ? { ...base, visitPurpose: form.visitPurpose.trim() }
-    : { ...base, phone: toPhoneDigits(form.phone) };
+    ? { ...base, visitPurpose: form.visitPurpose.trim() || null }
+    : { ...base, phone: toMinorPhone(form.phone) };
 };

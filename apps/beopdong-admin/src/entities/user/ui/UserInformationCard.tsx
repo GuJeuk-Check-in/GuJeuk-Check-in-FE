@@ -1,5 +1,5 @@
 import { UserInformationCard as SharedUserInformationCard } from '@center/ui/card';
-import { formatDateKoreanPadded } from '@center/ui/form';
+import { formatDateKoreanPadded, formatPhone } from '@center/ui/form';
 import { useNavigate } from 'react-router-dom';
 import type { User } from '../model/types';
 
@@ -16,7 +16,7 @@ export const UserInformationCard = ({ user }: UserInformationCardProps) => {
       name={user.name}
       subtitle={`${user.school} · ${user.grade}학년`}
       birthday={formatDateKoreanPadded(user.birthYMD)}
-      phoneNumber={user.phone}
+      phoneNumber={formatPhone(user.phone)}
       count={user.visitCount}
       href={detailPath}
       onEdit={() => navigate(detailPath)}

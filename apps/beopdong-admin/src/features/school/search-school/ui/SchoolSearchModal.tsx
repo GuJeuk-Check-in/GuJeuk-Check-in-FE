@@ -3,7 +3,9 @@ import styled from '@emotion/styled';
 import { adminTokens } from '@center/tokens';
 import { Dialog } from '@center/ui/modal';
 import { useDebouncedValue } from '@center/ui/search';
+
 import { useSchoolSearch, type School } from '@entities/school';
+
 import { LoadingDots } from '@shared/ui';
 
 const SEARCH_DEBOUNCE_MS = 300;
@@ -26,17 +28,25 @@ export const SchoolSearchModal = ({
   const titleId = useId();
   const inputId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
+
   const name = keyword.trim();
   const debouncedName = useDebouncedValue(name, SEARCH_DEBOUNCE_MS);
   const isTyping = name !== debouncedName;
   const { data, error, isFetching, hasNextPage, isFetchingNextPage, fetchNextPage, refetch } =
     useSchoolSearch(isTyping ? '' : name);
+
   const schools = data?.pages.flatMap((page) => page.schools) ?? [];
 
   useEffect(() => {
     const frame = requestAnimationFrame(() => inputRef.current?.focus());
     return () => cancelAnimationFrame(frame);
   }, []);
+
+  const handleLoadMore = () => {
+    if (isFetchingNextPage) return;
+
+    void fetchNextPage();
+  };
 
   const renderResult = () => {
     if (!name) return <Message role="status">학교 이름을 입력해주세요.</Message>;
@@ -78,9 +88,7 @@ export const SchoolSearchModal = ({
           <MoreButton
             type="button"
             aria-disabled={isFetchingNextPage}
-            onClick={() => {
-              if (!isFetchingNextPage) void fetchNextPage();
-            }}
+            onClick={handleLoadMore}
           >
             {isFetchingNextPage ? (
               <>
@@ -97,7 +105,12 @@ export const SchoolSearchModal = ({
   };
 
   return (
-    <Dialog onClose={onClose} refocusKey={`${isFetching}:${hasNextPage}`} aria-labelledby={titleId}>
+    <Dialog
+      onClose={onClose}
+      closeOnBackdrop={false}
+      refocusKey={`${isFetching}:${hasNextPage}`}
+      aria-labelledby={titleId}
+    >
       <Panel>
         <Header>
           <Title id={titleId}>학교 검색</Title>

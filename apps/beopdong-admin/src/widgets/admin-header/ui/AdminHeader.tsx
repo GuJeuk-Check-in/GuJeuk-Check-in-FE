@@ -14,7 +14,11 @@ import { ExcelLoadingModal } from './ExcelLoadingModal';
 import { ExportModal, type ExportPeriod } from './ExportModal';
 import { MemberExportModal } from './MemberExportModal';
 import { openFailureNotice } from '@shared/lib/openFailureNotice';
+import { NoExportDataError } from '@shared/lib/assertExportHasData';
 import { NoticeModal } from '@shared/ui/NoticeModal';
+import { ConfirmModal } from '@shared/ui/ConfirmModal';
+import { FailureIcon } from '@shared/ui/FailureIcon';
+import { useConfirmModal } from '@shared/lib/useConfirmModal';
 
 const toVisitExcelRequest = (period: ExportPeriod, selectedDate: string): VisitExcelRequest => {
   switch (period) {
@@ -31,20 +35,32 @@ const toVisitExcelRequest = (period: ExportPeriod, selectedDate: string): VisitE
 
 const GUESTBOOK_EXPORT_LABEL = '방명록 엑셀 추출';
 const MEMBER_EXPORT_LABEL = '회원 정보 엑셀 추출';
+const NO_DATA_TITLE = '데이터가 존재하지 않습니다';
+const NO_DATA_SUBTITLE = '다운로드 하시겠습니까?';
 
 export const AdminHeader = () => {
   const { pathname } = useLocation();
   const [exportTitle, setExportTitle] = useState<string | null>(null);
   const notice = useModal();
+  const { confirmModal, openConfirm } = useConfirmModal();
   const { mutate: exportVisitExcel, isPending: isVisitExporting } = useExportVisitExcel();
   const { mutate: exportUserExcel, isPending: isUserExporting } = useExportUserExcel();
   const isMenuPath = ADMIN_NAVIGATION.some(({ path }) => Boolean(matchPath(path, pathname)));
-  const showExportError = (title: string) => (error: Error) =>
-    openFailureNotice(notice, {
-      title,
-      subtitle: error.message,
-      confirmLabel: '예',
-    });
+
+  const showExportError = (title: string) => (error: Error) => {
+    if (error instanceof NoExportDataError) {
+      openConfirm({
+        icon: <FailureIcon />,
+        title: NO_DATA_TITLE,
+        subtitle: NO_DATA_SUBTITLE,
+        cancelLabel: '아니오',
+        onConfirm: error.download,
+      });
+      return;
+    }
+
+    openFailureNotice(notice, { title, subtitle: error.message, confirmLabel: '예' });
+  };
 
   return (
     <>
@@ -104,6 +120,7 @@ export const AdminHeader = () => {
       )}
       {(isVisitExporting || isUserExporting) && <ExcelLoadingModal />}
       <NoticeModal isOpen={notice.isOpen} config={notice.config} onClose={notice.closeModal} />
+      <ConfirmModal isOpen={confirmModal.isOpen} config={confirmModal.config} onClose={confirmModal.closeModal} />
     </>
   );
 };
@@ -178,6 +195,7 @@ const MenuList = styled.ul`
 const MenuLink = styled(HeaderLink.withComponent(Link))`
   &[aria-current='page'] {
     color: ${({ theme }) => adminTokens(theme).colors.primaryDark};
+    font-weight: 700;
   }
 
   &:hover {

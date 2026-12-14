@@ -2,8 +2,11 @@ import { useState, type KeyboardEvent } from 'react';
 import styled from '@emotion/styled';
 import { adminTokens } from '@center/tokens';
 import { DatePickerField, formatDateToISOString } from '@center/ui/form';
+
 import { FormModal } from '@shared/ui/FormModal';
+
 import { ExportDateSection } from './ExportDateSection';
+import { EXPORT_MIN_YEAR, getExportMaxDate } from './exportDateRange';
 
 const PERIOD_OPTIONS = ['일계', '월계', '상반기', '하반기'] as const;
 
@@ -21,12 +24,14 @@ export const ExportModal = ({ title, onConfirm, onClose }: ExportModalProps) => 
   const [period, setPeriod] = useState<ExportPeriod>(PERIOD_OPTIONS[0]);
   const [today] = useState(() => new Date());
   const [date, setDate] = useState(() => formatDateToISOString(today));
+
   const precision = DATE_PRECISION[period];
 
   const handlePeriodKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     const steps: Record<string, number> = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
     const step = steps[event.key];
     if (!step) return;
+
     event.preventDefault();
     const current = PERIOD_OPTIONS.indexOf(period);
     const next = PERIOD_OPTIONS[(current + step + PERIOD_OPTIONS.length) % PERIOD_OPTIONS.length];
@@ -34,11 +39,14 @@ export const ExportModal = ({ title, onConfirm, onClose }: ExportModalProps) => 
     event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="radio"]')[PERIOD_OPTIONS.indexOf(next)]?.focus();
   };
 
+  const handleConfirm = () => onConfirm(period, date);
+
   return (
     <FormModal
+      closeOnBackdrop
       title={title}
       subtitle="내려받을 날짜를 선택해주세요"
-      onConfirm={() => onConfirm(period, date)}
+      onConfirm={handleConfirm}
       onClose={onClose}
     >
       <Periods role="radiogroup" aria-label="내려받을 기간" onKeyDown={handlePeriodKeyDown}>
@@ -61,7 +69,8 @@ export const ExportModal = ({ title, onConfirm, onClose }: ExportModalProps) => 
           key={precision}
           label="내려받을 날짜"
           precision={precision}
-          maxDate={today}
+          minYear={EXPORT_MIN_YEAR}
+          maxDate={getExportMaxDate(today)}
           value={date}
           onChange={setDate}
         />
