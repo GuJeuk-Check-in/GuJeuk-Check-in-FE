@@ -23,6 +23,7 @@ interface UserVisitListFeatureProps {
   isLoading?: boolean;
   hasNextPage?: boolean;
   isFetchingNextPage?: boolean;
+  isFetchNextPageError?: boolean;
   isRefreshing?: boolean;
   onLoadMore?: () => void;
   isError?: boolean;
@@ -50,6 +51,7 @@ export const UserVisitListFeature = ({
   isLoading = false,
   hasNextPage = false,
   isFetchingNextPage = false,
+  isFetchNextPageError = false,
   isRefreshing = false,
   onLoadMore,
   isError = false,
@@ -145,9 +147,10 @@ export const UserVisitListFeature = ({
       <LoadFailureModal
         title="방명록을 불러오지 못했어요"
         isError={isError}
+        isNextPage={isFetchNextPageError}
         error={error}
         failedAt={failedAt}
-        onRetry={() => onRetry?.()}
+        onRetry={() => (isFetchNextPageError ? onLoadMore?.() : onRetry?.())}
         blockers={[confirmModal.isOpen, checkOutModal.isOpen, modal.isOpen]}
       />
       <NoticeModal isOpen={modal.isOpen} config={modal.config} onClose={modal.closeModal} />

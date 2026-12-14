@@ -65,9 +65,10 @@ const UserInformation = () => {
       <LoadFailureModal
         title={isSearching ? '회원 검색에 실패했어요' : '회원 목록을 불러오지 못했어요'}
         isError={hasFailed}
+        isNextPage={isNextPageFailed}
         error={activeQuery.error}
         failedAt={activeQuery.errorUpdatedAt}
-        onRetry={() => void activeQuery.refetch()}
+        onRetry={() => void (isNextPageFailed ? fetchNextPage() : activeQuery.refetch())}
       />
     </Container>
   );
