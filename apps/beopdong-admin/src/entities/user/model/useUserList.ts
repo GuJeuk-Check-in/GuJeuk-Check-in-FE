@@ -1,11 +1,12 @@
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { useInfiniteQuery } from '@tanstack/react-query';
 import { getUserList } from '../api/user.api';
 
 export const userListQueryKey = ['userList'] as const;
 
-export const useUserList = (page: number) => useQuery({
-  queryKey: [...userListQueryKey, page],
-  queryFn: ({ signal }) => getUserList(page, signal),
-  placeholderData: keepPreviousData,
+export const useUserList = () => useInfiniteQuery({
+  queryKey: userListQueryKey,
+  queryFn: ({ pageParam, signal }) => getUserList(pageParam, signal),
+  initialPageParam: 0,
+  getNextPageParam: ({ slice }) => (slice.last ? undefined : slice.number + 1),
   retry: false,
 });

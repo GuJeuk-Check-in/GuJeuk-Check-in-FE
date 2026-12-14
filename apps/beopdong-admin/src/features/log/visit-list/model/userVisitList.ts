@@ -1,14 +1,15 @@
 import { useCallback } from 'react';
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useInfiniteQuery, useMutation, useQueryClient, type InfiniteData } from '@tanstack/react-query';
 import type { AxiosError } from 'axios';
 import { checkOutVisit, deleteVisit, getVisits, toVisitSummary, type UserVisitSummary } from '@entities/log';
 import { usePurposeOptions } from '@entities/purpose';
+import { uniqueById } from '@shared/lib/uniqueById';
 
 interface ServerError {
   message?: string;
 }
 
-export const useUserVisitList = (page: number) => {
+export const useUserVisitList = () => {
   const {
     options,
     isLoading: isPurposeLoading,
@@ -18,19 +19,19 @@ export const useUserVisitList = (page: number) => {
     refetch: refetchPurposes,
   } = usePurposeOptions();
   const select = useCallback(
-    (response: Awaited<ReturnType<typeof getVisits>>) => ({
-      visits: response.content.map((dto) => toVisitSummary(dto, options)),
-      totalPages: response.totalPages,
+    (data: InfiniteData<Awaited<ReturnType<typeof getVisits>>>) => ({
+      visits: uniqueById(data.pages.flatMap((page) => page.content)).map((dto) => toVisitSummary(dto, options)),
     }),
     [options]
   );
 
-  const query = useQuery({
-    queryKey: ['visitList', page],
-    queryFn: () => getVisits(page),
+  const query = useInfiniteQuery({
+    queryKey: ['visitList'],
+    queryFn: ({ pageParam }) => getVisits(pageParam),
+    initialPageParam: 0,
+    getNextPageParam: (lastPage) => (lastPage.last ? undefined : lastPage.pageable.pageNumber + 1),
     select,
     enabled: !isPurposeLoading,
-    placeholderData: keepPreviousData,
     staleTime: 5 * 60 * 1000,
   });
 
@@ -46,7 +47,7 @@ export const useUserVisitList = (page: number) => {
     isError: query.isError || isPurposeError,
     error: isPurposeError ? purposeError : query.error,
     errorUpdatedAt: Math.max(query.errorUpdatedAt, purposeErrorUpdatedAt),
-    isLoading: query.isLoading || query.isPlaceholderData || isPurposeLoading,
+    isLoading: query.isLoading || isPurposeLoading,
   };
 };
 
