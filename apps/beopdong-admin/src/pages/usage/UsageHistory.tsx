@@ -10,6 +10,7 @@ import { LoadFailureModal } from '@shared/ui/LoadFailureModal';
 import { NoticeModal } from '@shared/ui/NoticeModal';
 
 const LOAD_FAILURE_TITLE = '종료된 이용대장을 불러오지 못했어요';
+const DELETED_PURPOSE_NAME = '삭제된 이용대장';
 
 const toHistoryFilters = (options: readonly PurposeOption[]) =>
   options.filter(({ isLocked }) => isLocked);
@@ -45,7 +46,8 @@ const UsageHistory = () => {
   const purposeFilters = toHistoryFilters(options);
   const records = toUsageHistoryRecords(
     isPurposeMissing ? [] : data ?? [],
-    (purposeId) => findPurposeName(options, purposeId) ?? '',
+    (purpose) =>
+      typeof purpose === 'number' ? findPurposeName(options, purpose) ?? DELETED_PURPOSE_NAME : purpose,
   );
 
   const handleRetry = () => {
