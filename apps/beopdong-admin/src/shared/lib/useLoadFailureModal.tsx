@@ -3,6 +3,7 @@ import { LuCircleAlert } from 'react-icons/lu';
 import { getApiErrorMessage } from './getApiErrorMessage';
 import { isNotFoundError } from './isNotFoundError';
 import { useConfirmModal } from './useConfirmModal';
+import { useIsOnline } from './useIsOnline';
 
 interface NotFoundNotice {
   readonly title: string;
@@ -36,6 +37,9 @@ export const useLoadFailureModal = ({ title, isError, error, failedAt, onRetry, 
   const pending = useRef(false);
   blockedRef.current = isBlocked;
 
+  const isOnline = useIsOnline();
+  const failedOffline = useRef(false);
+
   const show = () => {
     const current = latest.current;
     if (current.notFound && isNotFoundError(current.error)) {
@@ -55,6 +59,12 @@ export const useLoadFailureModal = ({ title, isError, error, failedAt, onRetry, 
   useEffect(() => {
     if (!isError) {
       pending.current = false;
+      failedOffline.current = false;
+      latest.current.closeModal();
+      return;
+    }
+    if (!navigator.onLine) {
+      failedOffline.current = true;
       latest.current.closeModal();
       return;
     }
@@ -64,6 +74,18 @@ export const useLoadFailureModal = ({ title, isError, error, failedAt, onRetry, 
     }
     show();
   }, [isError, failedAt]);
+
+  useEffect(() => {
+    if (!isOnline || !failedOffline.current) return;
+    failedOffline.current = false;
+
+    const { onRetry } = latest.current;
+    if (onRetry) {
+      onRetry();
+      return;
+    }
+    show();
+  }, [isOnline]);
 
   useEffect(() => {
     if (isBlocked || !pending.current) return;
