@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { LuCircleAlert } from 'react-icons/lu';
 import { getApiErrorMessage } from './getApiErrorMessage';
 import { isNotFoundError } from './isNotFoundError';
+import { isServerError } from './isServerError';
 import { useConfirmModal } from './useConfirmModal';
 import { useIsOnline } from './useIsOnline';
 
@@ -24,6 +25,8 @@ export interface LoadFailureModalOptions {
   readonly blockers?: readonly boolean[];
 }
 
+const SERVER_ERROR_TITLE = '서버가 점검 중입니다';
+const SERVER_ERROR_SUBTITLE = '점검이 끝나고 이용해주세요';
 const NEXT_PAGE_TITLE = '연결 시간이 초과되었습니다';
 const NEXT_PAGE_SUBTITLE = '네트워크 상태를 확인한 후 다시 시도해 주세요';
 const SUBTITLE = '연결을 확인한 뒤 다시 시도해주세요.';
@@ -31,9 +34,9 @@ const BACK_SUBTITLE = '이전 페이지로 돌아가 다시 시도해주세요.'
 
 export const useLoadFailureModal = ({ title, isError, isNextPage = false, error, failedAt, onRetry, onBack, notFound, blockers = [] }: LoadFailureModalOptions) => {
   const { confirmModal, openConfirm } = useConfirmModal();
-  const { closeModal } = confirmModal;
-  const latest = useRef({ title, isNextPage, error, onRetry, onBack, notFound, openConfirm, closeModal });
-  latest.current = { title, isNextPage, error, onRetry, onBack, notFound, openConfirm, closeModal };
+  const { closeModal, openModal } = confirmModal;
+  const latest = useRef({ title, isNextPage, error, onRetry, onBack, notFound, openConfirm, openModal, closeModal });
+  latest.current = { title, isNextPage, error, onRetry, onBack, notFound, openConfirm, openModal, closeModal };
 
   const isBlocked = blockers.some(Boolean);
   const blockedRef = useRef(isBlocked);
@@ -47,6 +50,16 @@ export const useLoadFailureModal = ({ title, isError, isNextPage = false, error,
     const current = latest.current;
     if (current.notFound && isNotFoundError(current.error)) {
       current.openConfirm({ icon: <LuCircleAlert />, showCancel: false, ...current.notFound });
+      return;
+    }
+    if (isServerError(current.error)) {
+      current.openModal({
+        icon: <LuCircleAlert />,
+        title: SERVER_ERROR_TITLE,
+        subtitle: SERVER_ERROR_SUBTITLE,
+        theme: 'warning',
+        buttons: [],
+      });
       return;
     }
     if (current.isNextPage) {
