@@ -1,8 +1,9 @@
 import styled from '@emotion/styled';
 import { adminTokens, grayPalette } from '@center/tokens';
-import { Modal } from '@center/ui/modal';
 
-export const FailureModal = styled(Modal)`
+import { StaticModal } from './StaticModal';
+
+export const FailureModal = styled(StaticModal)`
   && {
     width: min(90%, 28rem);
     padding: 2.5rem 2rem 2rem;
