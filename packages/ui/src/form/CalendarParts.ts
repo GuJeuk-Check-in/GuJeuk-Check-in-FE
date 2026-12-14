@@ -1,6 +1,6 @@
 import Calendar from 'react-calendar';
 import styled from '@emotion/styled';
-import { adminTokens } from '@center/tokens';
+import { adminTokens, orangePalette } from '@center/tokens';
 import { DropdownHeader, DropdownValue, dropdownSlideDown } from './DropdownParts';
 import { fieldFocusStyle, invalidFieldStyle } from './fieldFocusStyle';
 
@@ -158,9 +158,11 @@ export const StyledCalendar = styled(Calendar)<{ $legacy: boolean; $wide?: boole
       border-radius: 9999px;
       margin-bottom: 0;
     }
-    .react-calendar__tile--now:not(.react-calendar__tile--active) { background: none; }
     .react-calendar__tile:enabled:not(.react-calendar__tile--active):hover,
     .react-calendar__tile:enabled:not(.react-calendar__tile--active):focus { background: ${adminTokens(theme).colors.primaryLight}; }
+    .react-calendar__tile--now:not(.react-calendar__tile--active),
+    .react-calendar__tile--now:enabled:not(.react-calendar__tile--active):hover,
+    .react-calendar__tile--now:enabled:not(.react-calendar__tile--active):focus { background: ${orangePalette.greenShadow}; color: ${orangePalette.greenDark}; }
   `}
 
   .react-calendar__tile--active.react-calendar__month-view__days__day--weekend,
