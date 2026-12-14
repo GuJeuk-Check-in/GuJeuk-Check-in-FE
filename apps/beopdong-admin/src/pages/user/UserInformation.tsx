@@ -14,15 +14,17 @@ const UserInformation = () => {
   const userList = useUserList();
   const { searchName, setSearchName, isSearching, query: userSearch } = useSearchUser();
   const { hasNextPage, isFetchingNextPage, isFetchNextPageError, fetchNextPage } = userList;
-  const totalCount = userList.data?.pages[0]?.totalCount;
+  const listTotalCount = userList.data?.pages[0]?.totalCount;
+  const searchTotalCount = userSearch.data?.totalCount;
 
   const activeQuery = isSearching ? userSearch : userList;
   const listedUsers = uniqueById(userList.data?.pages.flatMap((page) => page.slice.content) ?? []);
   const users = (isSearching ? userSearch.data?.content : listedUsers) ?? [];
   const isLoading = activeQuery.isPending;
   const isNextPageFailed = !isSearching && isFetchNextPageError;
-  const hasNoUsers = !isSearching && !isLoading && !activeQuery.isError && totalCount === 0;
-  const hasNoResults = isSearching && !isLoading && !activeQuery.isError && userSearch.data?.totalCount === 0;
+  const hasNoUsers = !isSearching && !isLoading && !activeQuery.isError && listTotalCount === 0;
+  const hasNoResults = isSearching && !isLoading && !activeQuery.isError && searchTotalCount === 0;
+  const totalCount = isSearching ? searchTotalCount : listTotalCount;
   let listStatus: ReactNode = null;
   if (isLoading) {
     listStatus = <ListLoadingView skeleton={<UserInformationCardSkeleton />} gap="16px" />;
@@ -48,8 +50,8 @@ const UserInformation = () => {
         searchName={searchName}
         onSearchChange={setSearchName}
         users={users}
-        totalCount={hasNoUsers || hasNoResults ? undefined : totalCount}
-        resultCount={isSearching ? userSearch.data?.totalCount ?? 0 : users.length}
+        totalCount={hasNoUsers ? undefined : totalCount}
+        resultCount={isSearching ? searchTotalCount ?? 0 : users.length}
         listStatus={listStatus}
         isLoading={isLoading}
       />

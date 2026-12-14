@@ -22,7 +22,7 @@ export const UserListWithSearch = ({
       searchPlaceholder={isLoading ? '' : '회원 검색'}
       variant="compact"
       resultCount={resultCount}
-      showResultFooter
+      showInlineSearchResult={false}
       onSearchChange={onSearchChange}
       onClearSearch={() => onSearchChange('')}
       listStatus={listStatus}
