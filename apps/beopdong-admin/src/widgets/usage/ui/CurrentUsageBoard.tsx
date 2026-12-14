@@ -2,7 +2,9 @@ import { UsageRecordCard, UsageRecordCardSkeleton } from '@entities/usage';
 import type { UsageGroup, UsageRecord } from '@entities/usage';
 import { EmptyView } from '@center/ui/feedback';
 import styled from '@emotion/styled';
-import { ListLoadingView, PageTitle } from '@shared/ui';
+import { PageTitle } from '@shared/ui';
+
+const SKELETON_ROW_COUNTS = [3, 1, 2];
 
 interface CurrentUsageBoardProps {
   groups: readonly UsageGroup[];
@@ -22,8 +24,14 @@ export const CurrentUsageBoard = ({
 
   return (
     <Container>
-      <Title>현재 이용대장 사용 현황</Title>
-      {isLoading && <ListLoadingView skeleton={<UsageRecordCardSkeleton />} gap="20px" count={3} />}
+      <Title isLoading={isLoading}>현재 이용대장 사용 현황</Title>
+      {isLoading && (
+        <List role="status" aria-label="이용 현황 불러오는 중">
+          {SKELETON_ROW_COUNTS.map((rowCount) => (
+            <UsageRecordCardSkeleton key={rowCount} rowCount={rowCount} />
+          ))}
+        </List>
+      )}
       {isEmpty && (
         <Empty title="현재 이용 중인 이용대장이 없습니다" hint="신청서가 필요한 방명록을 추가해주세요" />
       )}

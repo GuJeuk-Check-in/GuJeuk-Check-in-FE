@@ -1,18 +1,59 @@
-import { SkeletonCard } from '@shared/ui';
-import { UserInformationCard } from './UserInformationCard';
-
-const PLACEHOLDER = {
-  id: 0,
-  name: '이름',
-  school: '학교',
-  grade: 1,
-  birthYMD: '2012-01-01',
-  phone: '010-0000-0000',
-  visitCount: 0,
-};
+import styled from '@emotion/styled';
+import {
+  InformationContainer,
+  InformationDiver,
+  InformationInfoWrapper,
+  InformationLeftSection,
+  InformationRightSection,
+} from '@center/ui/card';
+import { Shimmer, SKELETON_COLORS } from '@shared/ui';
 
 export const UserInformationCardSkeleton = () => (
-  <SkeletonCard>
-    <UserInformationCard user={PLACEHOLDER} />
-  </SkeletonCard>
+  <Container aria-hidden="true">
+    <InformationLeftSection>
+      <School />
+      <Name />
+    </InformationLeftSection>
+    <InformationRightSection>
+      <Info>
+        <Meta />
+        <InformationDiver />
+        <Meta />
+        <InformationDiver />
+        <Count />
+      </Info>
+    </InformationRightSection>
+  </Container>
 );
+
+const Container = styled(InformationContainer)`
+  cursor: default;
+  pointer-events: none;
+  user-select: none;
+`;
+
+const School = styled(Shimmer)`
+  width: 7.625rem;
+  height: 1.5rem;
+  background-color: ${SKELETON_COLORS.medium};
+`;
+
+const Name = styled(Shimmer)`
+  width: 4rem;
+  height: 2rem;
+  background-color: ${SKELETON_COLORS.dark};
+`;
+
+const Info = styled(InformationInfoWrapper)`
+  align-items: center;
+`;
+
+const Meta = styled(Shimmer)`
+  width: 7.25rem;
+  height: 1.375rem;
+`;
+
+const Count = styled(Shimmer)`
+  width: 3.75rem;
+  height: 1.375rem;
+`;

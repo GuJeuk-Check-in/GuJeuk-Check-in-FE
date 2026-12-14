@@ -1,22 +1,58 @@
-import { SkeletonCard } from '@shared/ui';
-import { UsageRecordCard } from './UsageRecordCard';
+import styled from '@emotion/styled';
+import { Shimmer, SKELETON_COLORS } from '@shared/ui';
+import { OutlineDangerButton } from '@shared/ui/Button';
+import { Row, Info, Time, Divider, CardContainer } from './usageRecordLayout';
 
-const PLACEHOLDER = [
-  {
-    id: 0,
-    name: '이름',
-    detail: '01번',
-    purposeName: '이용대장',
-    startTime: '10:00',
-    endTime: '11:00',
-    purposeRemainTime: 30,
-  },
-];
+interface UsageRecordCardSkeletonProps {
+  readonly rowCount: number;
+}
 
-const noop = () => undefined;
-
-export const UsageRecordCardSkeleton = () => (
-  <SkeletonCard>
-    <UsageRecordCard records={PLACEHOLDER} onEndEarly={noop} />
-  </SkeletonCard>
+export const UsageRecordCardSkeleton = ({ rowCount }: UsageRecordCardSkeletonProps) => (
+  <Container aria-hidden="true">
+    {Array.from({ length: rowCount }, (_, index) => (
+      <Row key={index}>
+        <Info>
+          <User />
+          <Purpose />
+        </Info>
+        <Time>
+          <UsedTime />
+          <Divider />
+          <RemainTime />
+        </Time>
+        <EndEarly as="span" />
+      </Row>
+    ))}
+  </Container>
 );
+
+const Container = styled(CardContainer)`
+  pointer-events: none;
+  user-select: none;
+`;
+
+const User = styled(Shimmer)`
+  width: 104px;
+  height: 24px;
+  background-color: ${SKELETON_COLORS.medium};
+`;
+
+const Purpose = styled(Shimmer)`
+  width: 104px;
+  height: 36px;
+  background-color: ${SKELETON_COLORS.dark};
+`;
+
+const UsedTime = styled(Shimmer)`
+  width: 204px;
+  height: 26px;
+`;
+
+const RemainTime = styled(Shimmer)`
+  width: 128px;
+  height: 26px;
+`;
+
+const EndEarly = styled(OutlineDangerButton)`
+  cursor: default;
+`;
