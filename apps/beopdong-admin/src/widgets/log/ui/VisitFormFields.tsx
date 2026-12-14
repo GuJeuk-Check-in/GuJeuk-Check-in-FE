@@ -157,7 +157,7 @@ export const VisitFormFields = ({
 const Fields = styled.div`
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
+  gap: 2.5rem;
   width: 100%;
   min-width: 0;
 `;
@@ -165,7 +165,7 @@ const Fields = styled.div`
 const Controls = styled.div<{ $hidePlaceholders: boolean }>`
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
+  gap: 2.5rem;
   min-width: 0;
   opacity: ${({ inert, $hidePlaceholders }) => (inert && !$hidePlaceholders ? 0.6 : 1)};
 
@@ -183,7 +183,7 @@ const Controls = styled.div<{ $hidePlaceholders: boolean }>`
 const InputRow = styled.div`
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1.25rem;
+  gap: 2.5rem 1.25rem;
 
   @media (max-width: 40rem) {
     grid-template-columns: minmax(0, 1fr);
