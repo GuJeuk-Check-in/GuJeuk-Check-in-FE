@@ -46,6 +46,7 @@ export const useUserVisitList = () => {
     refetch,
     isError: query.isError || isPurposeError,
     error: isPurposeError ? purposeError : query.error,
+    isFetchNextPageError: query.isFetchNextPageError && !isPurposeError,
     errorUpdatedAt: Math.max(query.errorUpdatedAt, purposeErrorUpdatedAt),
     isLoading: query.isLoading || isPurposeLoading,
   };
