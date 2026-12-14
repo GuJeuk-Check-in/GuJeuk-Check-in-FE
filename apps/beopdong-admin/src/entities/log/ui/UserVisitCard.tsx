@@ -1,14 +1,4 @@
-import {
-  RecordContainer,
-  RecordCardContent,
-  RecordLeftSection,
-  RecordTitle,
-  RecordSummary,
-  RecordRightSection,
-  RecordMeta,
-  RecordCloseButton,
-  recordCardLinkStyles,
-} from '@center/ui/card';
+import { RecordTitle, RecordSummary, RecordMeta, RecordCloseButton, recordCardLinkStyles } from '@center/ui/card';
 import { adminTokens } from '@center/tokens';
 import styled from '@emotion/styled';
 import { Link } from 'react-router-dom';
@@ -17,6 +7,7 @@ import { formatDateKoreanPadded } from '@center/ui/form';
 import { OutlineDangerButton } from '@shared/ui/Button';
 import type { UserVisitSummary } from '../model/types';
 import { getVisitDisplayName } from '../lib/getVisitDisplayName';
+import { Container, CardContent, LeftSection, RightSection } from './userVisitLayout';
 
 interface UserVisitCardProps {
   visit: UserVisitSummary;
@@ -62,12 +53,6 @@ export const UserVisitCard = ({ visit, isDeleting = false, isCheckingOut = false
   );
 };
 
-const Container = styled(RecordContainer)`
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 0.75rem;
-`;
-
 const CardLink = styled(Link)`
   ${recordCardLinkStyles};
 
@@ -75,15 +60,6 @@ const CardLink = styled(Link)`
     outline: 0.1875rem solid ${({ theme }) => adminTokens(theme).colors.primaryDark};
     outline-offset: 0.1875rem;
   }
-`;
-
-const CardContent = styled(RecordCardContent)`
-  width: 100%;
-`;
-
-const LeftSection = styled(RecordLeftSection)`
-  flex: 1;
-  flex-wrap: wrap;
 `;
 
 const Name = styled(RecordTitle)`
@@ -107,13 +83,6 @@ const Purposes = styled.span`
 const Date = styled(RecordMeta)`
   flex-shrink: 0;
   color: ${({ theme }) => adminTokens(theme).colors.secondaryText};
-`;
-
-const RightSection = styled(RecordRightSection)`
-  gap: 0.75rem;
-  margin-left: 1.5rem;
-  width: auto;
-  align-self: center;
 `;
 
 const CheckOutButton = styled(OutlineDangerButton)`

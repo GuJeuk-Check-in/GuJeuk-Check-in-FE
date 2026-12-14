@@ -9,5 +9,6 @@ export * from './LoadingDots';
 export * from './ListLoadingView';
 export * from './LoadingOverlay';
 export * from './SkeletonCard';
+export * from './Shimmer';
 export * from './SpinnerMessage';
 export * from './RetryNotice';
