@@ -21,7 +21,6 @@ const UserInformation = () => {
   const users = (isSearching ? userSearch.data?.content : listedUsers) ?? [];
   const isLoading = activeQuery.isPending;
   const isNextPageFailed = !isSearching && isFetchNextPageError;
-  const hasFailed = activeQuery.isError && (!activeQuery.data || isNextPageFailed);
   const hasNoUsers = !isSearching && !isLoading && !activeQuery.isError && totalCount === 0;
   const hasNoResults = isSearching && !isLoading && !activeQuery.isError && userSearch.data?.totalCount === 0;
   let listStatus: ReactNode = null;
@@ -64,7 +63,7 @@ const UserInformation = () => {
       )}
       <LoadFailureModal
         title={isSearching ? '회원 검색에 실패했어요' : '회원 목록을 불러오지 못했어요'}
-        isError={hasFailed}
+        isError={activeQuery.isError}
         isNextPage={isNextPageFailed}
         error={activeQuery.error}
         failedAt={activeQuery.errorUpdatedAt}
