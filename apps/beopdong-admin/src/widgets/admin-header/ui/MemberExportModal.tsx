@@ -3,6 +3,7 @@ import { LuUpload } from 'react-icons/lu';
 import { DatePickerField, formatDateToISOString } from '@center/ui/form';
 import { FormModal } from '@shared/ui/FormModal';
 import { ExportDateSection } from './ExportDateSection';
+import { EXPORT_MIN_YEAR, getExportMaxDate } from './exportDateRange';
 
 interface MemberExportModalProps {
   readonly onConfirm: (yearMonth: string) => void;
@@ -22,7 +23,7 @@ export const MemberExportModal = ({ onConfirm, onClose }: MemberExportModalProps
       onClose={onClose}
     >
       <ExportDateSection>
-        <DatePickerField label="내려받을 연월" precision="month" maxDate={today} value={date} onChange={setDate} />
+        <DatePickerField label="내려받을 연월" precision="month" minYear={EXPORT_MIN_YEAR} maxDate={getExportMaxDate(today)} value={date} onChange={setDate} />
       </ExportDateSection>
     </FormModal>
   );

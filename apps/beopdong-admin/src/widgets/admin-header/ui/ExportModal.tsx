@@ -4,6 +4,7 @@ import { adminTokens } from '@center/tokens';
 import { DatePickerField, formatDateToISOString } from '@center/ui/form';
 import { FormModal } from '@shared/ui/FormModal';
 import { ExportDateSection } from './ExportDateSection';
+import { EXPORT_MIN_YEAR, getExportMaxDate } from './exportDateRange';
 
 const PERIOD_OPTIONS = ['일계', '월계', '상반기', '하반기'] as const;
 
@@ -61,7 +62,8 @@ export const ExportModal = ({ title, onConfirm, onClose }: ExportModalProps) => 
           key={precision}
           label="내려받을 날짜"
           precision={precision}
-          maxDate={today}
+          minYear={EXPORT_MIN_YEAR}
+          maxDate={getExportMaxDate(today)}
           value={date}
           onChange={setDate}
         />
