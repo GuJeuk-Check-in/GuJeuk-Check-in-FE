@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { IoIosArrowDown, IoIosArrowUp } from 'react-icons/io';
 import { MdOutlineAccessTime } from 'react-icons/md';
 import { DropdownContainer, DropdownLabel } from './DropdownParts';
@@ -52,20 +52,28 @@ export const TimePickerField = ({
 
   const { markChanged, commitNow } = useDelayedCommit(open, draft, () => onChange(`${pad(draft.hour)}:${pad(draft.minute)}`));
 
+  const isEmpty = !value;
+
+  const commitOnClose = useCallback(() => {
+    if (isEmpty) markChanged();
+
+    commitNow();
+  }, [isEmpty, markChanged, commitNow]);
+
   useEffect(() => {
     if (!open) return undefined;
 
     const commitOnOutsidePointer = (event: PointerEvent) => {
-      if (container.current && !event.composedPath().includes(container.current)) commitNow();
+      if (container.current && !event.composedPath().includes(container.current)) commitOnClose();
     };
 
     document.addEventListener('pointerdown', commitOnOutsidePointer, true);
 
     return () => document.removeEventListener('pointerdown', commitOnOutsidePointer, true);
-  }, [open, commitNow]);
+  }, [open, commitOnClose]);
 
   const setOpen = (next: boolean) => {
-    if (!next) commitNow();
+    if (!next) commitOnClose();
 
     setInnerOpen(next);
     onOpenChange?.(next);
