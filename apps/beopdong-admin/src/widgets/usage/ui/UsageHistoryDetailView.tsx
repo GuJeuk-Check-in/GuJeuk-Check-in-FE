@@ -163,7 +163,8 @@ export const UsageHistoryDetailView = ({ historyId, detail }: UsageHistoryDetail
       return;
     }
 
-    const purposeId = findPurposeId(options, draft.purpose);
+    const purposeId =
+      typeof draft.purpose === 'number' ? draft.purpose : findPurposeId(options, draft.purpose);
 
     if (purposeId === null) {
       handleMissingPurpose();
