@@ -77,7 +77,7 @@ export interface UsageGroup {
 }
 
 export interface UsageHistoryDetailResponse {
-  purpose: number;
+  purpose: UsagePurposeRef;
   name: string;
   visitDate: string;
   usePurpose: string | null;
@@ -87,10 +87,12 @@ export interface UsageHistoryDetailResponse {
   count: number | null;
 }
 
-export type UpdateUsageHistoryRequest = UsageHistoryDetailResponse;
+export interface UpdateUsageHistoryRequest extends Omit<UsageHistoryDetailResponse, 'purpose'> {
+  purpose: number;
+}
 
 interface UsageHistoryDetailBase {
-  purpose: number;
+  purpose: UsagePurposeRef;
   name: string;
   visitDate: string;
   startTime: string;
