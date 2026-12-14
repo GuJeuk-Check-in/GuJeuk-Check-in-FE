@@ -11,20 +11,21 @@ interface ConfirmOptions {
   readonly onConfirm: () => void;
   readonly showCancel?: boolean;
   readonly confirmLabel?: string;
+  readonly cancelLabel?: string;
 }
 
 export const useConfirmModal = () => {
   const confirmModal = useModal();
   const { colors } = adminTokens(useTheme());
 
-  const openConfirm = ({ icon = <LuTrash2 />, title, subtitle, onConfirm, showCancel = true, confirmLabel = '예' }: ConfirmOptions) => {
+  const openConfirm = ({ icon = <LuTrash2 />, title, subtitle, onConfirm, showCancel = true, confirmLabel = '예', cancelLabel = '아니요' }: ConfirmOptions) => {
     confirmModal.openModal({
       icon,
       title,
       subtitle,
       theme: 'warning',
       buttons: [
-        ...(showCancel ? [{ label: '아니요', variant: 'secondary' as const, onClick: confirmModal.closeModal }] : []),
+        ...(showCancel ? [{ label: cancelLabel, variant: 'secondary' as const, onClick: confirmModal.closeModal }] : []),
         {
           label: confirmLabel,
           variant: 'primary',

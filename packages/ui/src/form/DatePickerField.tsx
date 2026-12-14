@@ -24,22 +24,23 @@ interface DatePickerFieldProps {
   readonly panelTitle?: string;
   readonly precision?: 'day' | 'month' | 'year';
   readonly maxDate?: Date;
+  readonly minYear?: number;
 }
 
-export const DatePickerField = ({ label, value, onChange, panelTitle = '날짜', precision = 'day', maxDate }: DatePickerFieldProps) => {
+export const DatePickerField = ({ label, value, onChange, panelTitle = '날짜', precision = 'day', maxDate, minYear = MIN_YEAR }: DatePickerFieldProps) => {
   const id = useId();
   const trigger = useRef<HTMLButtonElement>(null);
   const container = useRef<HTMLDivElement>(null);
   const isPointerActive = useRef(false);
   const [open, setOpen] = useState(false);
   const limit = maxDate ? toDateParts(maxDate) : { year: MAX_YEAR, month: 12, day: 31 };
-  const [picked, setPicked] = useState(() => parseDateParts(value, limit));
-  const draft = toValidDate(picked, limit);
+  const [picked, setPicked] = useState(() => parseDateParts(value, limit, minYear));
+  const draft = toValidDate(picked, limit, minYear);
 
   const maxMonth = getMaxMonth(draft.year, limit);
   const maxDay = getMaxDay(draft.year, draft.month, limit);
   const hasDay = precision === 'day';
-  const selected = parseDateParts(value, limit);
+  const selected = parseDateParts(value, limit, minYear);
   const hasMonth = precision !== 'year';
   const displayValue = {
     day: formatCalendarDate(toDate(selected)),
@@ -73,7 +74,7 @@ export const DatePickerField = ({ label, value, onChange, panelTitle = '날짜',
   }, [open]);
 
   const toggle = () => {
-    if (!open) setPicked(parseDateParts(value, limit));
+    if (!open) setPicked(parseDateParts(value, limit, minYear));
     setOpen(!open);
   };
 
@@ -84,7 +85,7 @@ export const DatePickerField = ({ label, value, onChange, panelTitle = '날짜',
 
   const updateDraft = (getNext: (date: DateParts) => Partial<DateParts>) =>
     setPicked((date) => {
-      const shown = toValidDate(date, limit);
+      const shown = toValidDate(date, limit, minYear);
       return { ...shown, ...getNext(shown) };
     });
 
@@ -143,11 +144,11 @@ export const DatePickerField = ({ label, value, onChange, panelTitle = '날짜',
           <Columns>
             <Spinner
               label="연도"
-              prev={draft.year > MIN_YEAR ? String(draft.year - 1) : null}
+              prev={draft.year > minYear ? String(draft.year - 1) : null}
               current={String(draft.year)}
               next={draft.year < limit.year ? String(draft.year + 1) : null}
               valueNow={draft.year}
-              min={MIN_YEAR}
+              min={minYear}
               max={limit.year}
               valueText={`${draft.year}년`}
               maxDigits={4}

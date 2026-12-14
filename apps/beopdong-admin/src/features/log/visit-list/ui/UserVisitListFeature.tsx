@@ -8,11 +8,12 @@ import { isNotFoundError } from '@shared/lib/isNotFoundError';
 import { openFailureNotice } from '@shared/lib/openFailureNotice';
 import { useConfirmDelete } from '@shared/lib/useConfirmDelete';
 import { useConfirmModal } from '@shared/lib/useConfirmModal';
+import { useInfiniteScroll } from '@shared/lib/useInfiniteScroll';
 import { useNow } from '@shared/lib/useNow';
 
 import { EmptyView } from '@center/ui/feedback';
 import { formatDateKoreanPadded } from '@center/ui/form';
-import { ListLoadingView, PageTitle, Pagination } from '@shared/ui';
+import { ListLoadingView, NextPageLoading, PageTitle } from '@shared/ui';
 import { ConfirmModal } from '@shared/ui/ConfirmModal';
 import { LoadFailureModal } from '@shared/ui/LoadFailureModal';
 import { NoticeModal } from '@shared/ui/NoticeModal';
@@ -20,12 +21,14 @@ import { NoticeModal } from '@shared/ui/NoticeModal';
 interface UserVisitListFeatureProps {
   visits?: readonly UserVisitSummary[];
   isLoading?: boolean;
-  page?: number;
-  totalPages?: number;
+  hasNextPage?: boolean;
+  isFetchingNextPage?: boolean;
+  isFetchNextPageError?: boolean;
+  isRefreshing?: boolean;
+  onLoadMore?: () => void;
   isError?: boolean;
   error?: unknown;
   failedAt?: number;
-  onPageChange?: (page: number) => void;
   onRetry?: () => void;
   onDelete: (visit: UserVisitSummary) => Promise<void>;
   onCheckOut?: (visit: UserVisitSummary) => Promise<void>;
@@ -46,12 +49,14 @@ const formatVisitSubtitle = (visit: UserVisitSummary) =>
 export const UserVisitListFeature = ({
   visits = [],
   isLoading = false,
-  page = 0,
-  totalPages = 0,
+  hasNextPage = false,
+  isFetchingNextPage = false,
+  isFetchNextPageError = false,
+  isRefreshing = false,
+  onLoadMore,
   isError = false,
   error,
   failedAt = 0,
-  onPageChange,
   onRetry,
   onDelete,
   onCheckOut,
@@ -70,6 +75,8 @@ export const UserVisitListFeature = ({
   const now = useNow(CHECK_OUT_REFRESH_INTERVAL_MS);
 
   const [isCheckingOut, setIsCheckingOut] = useState(false);
+
+  const loadMoreRef = useInfiniteScroll(hasNextPage && !isFetchingNextPage && !isRefreshing && !isError, onLoadMore);
 
   const checkOutInFlight = useRef(false);
 
@@ -112,7 +119,7 @@ export const UserVisitListFeature = ({
 
   return (
     <Container>
-      <Title>방명록 조회</Title>
+      <Title isLoading={isLoading}>방명록 조회</Title>
       {!isLoading && visits.length > 0 ? (
         <List aria-label="방명록 목록">
           {visits.map((visit) => (
@@ -134,16 +141,16 @@ export const UserVisitListFeature = ({
       ) : (
         !isLoading && !isError && <Empty title="현재 추가된 방명록이 없습니다" hint="방명록을 추가해주세요" />
       )}
+      {isFetchingNextPage && <NextPageLoading skeleton={<UserVisitCardSkeleton />} label="방명록 더 불러오는 중" />}
+      <div ref={loadMoreRef} aria-hidden="true" />
       {isLoading && <ListLoadingView skeleton={<UserVisitCardSkeleton />} gap="1.5rem" />}
-      {totalPages > 0 && onPageChange && (
-        <ListPagination label="방명록 페이지" page={page} totalPages={totalPages} onChange={onPageChange} />
-      )}
       <LoadFailureModal
         title="방명록을 불러오지 못했어요"
         isError={isError}
+        isNextPage={isFetchNextPageError}
         error={error}
         failedAt={failedAt}
-        onRetry={() => onRetry?.()}
+        onRetry={() => (isFetchNextPageError ? onLoadMore?.() : onRetry?.())}
         blockers={[confirmModal.isOpen, checkOutModal.isOpen, modal.isOpen]}
       />
       <NoticeModal isOpen={modal.isOpen} config={modal.config} onClose={modal.closeModal} />
@@ -177,9 +184,4 @@ const List = styled.ul`
 
 const Empty = styled(EmptyView)`
   padding-bottom: 5rem;
-`;
-
-const ListPagination = styled(Pagination)`
-  margin-top: auto;
-  padding-top: 2rem;
 `;

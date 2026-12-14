@@ -1,20 +1,60 @@
-import { SkeletonCard } from '@shared/ui';
-import { UsageHistoryCard } from './UsageHistoryCard';
-
-const PLACEHOLDER = {
-  id: 0,
-  name: '이름',
-  detail: '01번',
-  purposeName: '이용대장',
-  startTime: '10:00',
-  endTime: '11:00',
-  visitDate: '2026-01-01',
-};
-
-const noop = () => undefined;
+import styled from '@emotion/styled';
+import { IoClose } from 'react-icons/io5';
+import { adminTokens } from '@center/tokens';
+import { Shimmer, SKELETON_COLORS } from '@shared/ui';
+import { Container, CardContent, Info, Meta, Divider, RightSection } from './usageHistoryLayout';
 
 export const UsageHistoryCardSkeleton = () => (
-  <SkeletonCard>
-    <UsageHistoryCard record={PLACEHOLDER} onDelete={noop} />
-  </SkeletonCard>
+  <SkeletonContainer aria-hidden="true">
+    <CardContent>
+      <Info>
+        <User />
+        <Purpose />
+      </Info>
+      <Meta>
+        <UsedTime />
+        <Divider />
+        <VisitDate />
+      </Meta>
+    </CardContent>
+    <RightSection>
+      <Close>
+        <IoClose size="28px" />
+      </Close>
+    </RightSection>
+  </SkeletonContainer>
 );
+
+const SkeletonContainer = styled(Container)`
+  cursor: default;
+  pointer-events: none;
+  user-select: none;
+`;
+
+const User = styled(Shimmer)`
+  width: 258px;
+  max-width: 100%;
+  height: 24px;
+  background-color: ${SKELETON_COLORS.medium};
+`;
+
+const Purpose = styled(Shimmer)`
+  width: 52px;
+  height: 36px;
+  background-color: ${SKELETON_COLORS.dark};
+`;
+
+const UsedTime = styled(Shimmer)`
+  width: 204px;
+  height: 26px;
+`;
+
+const VisitDate = styled(Shimmer)`
+  width: 145px;
+  height: 26px;
+`;
+
+const Close = styled.span`
+  display: flex;
+  color: ${({ theme }) => adminTokens(theme).colors.error};
+`;

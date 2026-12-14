@@ -5,6 +5,7 @@ import {
   useId,
   useRef,
   type KeyboardEvent,
+  type MouseEvent,
   type ReactNode,
 } from 'react';
 import { type ModalConfig } from './types';
@@ -20,6 +21,8 @@ interface ModalProps {
   children?: ReactNode;
   size?: 'default' | 'compact' | 'large';
   showCloseButton?: boolean;
+  closeOnBackdrop?: boolean;
+  closeOnEscape?: boolean;
 }
 
 export const Modal = ({
@@ -30,6 +33,8 @@ export const Modal = ({
   onClose,
   size = 'default',
   showCloseButton = false,
+  closeOnBackdrop = true,
+  closeOnEscape = true,
 }: ModalProps) => {
   const contentRef = useRef<HTMLDivElement>(null);
   const titleId = useId();
@@ -63,7 +68,9 @@ export const Modal = ({
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.key === 'Escape') {
       event.preventDefault();
-      onClose?.();
+
+      if (closeOnEscape) onClose?.();
+
       return;
     }
 
@@ -100,14 +107,20 @@ export const Modal = ({
     }
   };
 
+  const handleOverlayMouseDown = (event: MouseEvent<HTMLDivElement>) => {
+    if (closeOnBackdrop || event.target !== event.currentTarget) return;
+
+    event.preventDefault();
+  };
+
+  const handleOverlayClick = (event: MouseEvent<HTMLDivElement>) => {
+    if (!closeOnBackdrop || event.target !== event.currentTarget) return;
+
+    onClose?.();
+  };
+
   return (
-    <Overlay
-      onClick={(event) => {
-        if (event.target === event.currentTarget) {
-          onClose?.();
-        }
-      }}
-    >
+    <Overlay onMouseDown={handleOverlayMouseDown} onClick={handleOverlayClick}>
       <ModalContent
         className={className}
         ref={contentRef}

@@ -1,6 +1,5 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import styled from '@emotion/styled';
-import { LoadingOverlay } from '../LoadingOverlay';
 
 const FALLBACK_COUNT = 5;
 
@@ -8,10 +7,9 @@ interface ListLoadingViewProps {
   readonly skeleton: ReactNode;
   readonly gap?: string;
   readonly label?: string;
-  readonly count?: number;
 }
 
-export const ListLoadingView = ({ skeleton, gap = '1.25rem', label = '목록 불러오는 중', count }: ListLoadingViewProps) => {
+export const ListLoadingView = ({ skeleton, gap = '1.25rem', label = '목록 불러오는 중' }: ListLoadingViewProps) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const [fill, setFill] = useState({ count: FALLBACK_COUNT, height: 0, bleed: 0 });
@@ -46,13 +44,12 @@ export const ListLoadingView = ({ skeleton, gap = '1.25rem', label = '목록 불
   }, []);
 
   return (
-    <Container ref={containerRef} style={{ height: fill.height || undefined, marginBottom: -fill.bleed }}>
+    <Container ref={containerRef} role="status" aria-label={label} style={{ height: fill.height || undefined, marginBottom: -fill.bleed }}>
       <Skeletons ref={listRef} style={{ gap }}>
-        {Array.from({ length: count ?? fill.count }, (_, index) => (
+        {Array.from({ length: fill.count }, (_, index) => (
           <div key={index}>{skeleton}</div>
         ))}
       </Skeletons>
-      <LoadingOverlay label={label} />
     </Container>
   );
 };

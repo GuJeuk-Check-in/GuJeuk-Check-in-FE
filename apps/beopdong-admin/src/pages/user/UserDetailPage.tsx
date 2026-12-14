@@ -1,15 +1,20 @@
 import styled from '@emotion/styled';
 import { useNavigate, useParams } from 'react-router-dom';
+
 import { useUserDetail } from '@entities/user';
 import { UserDetailView, UserDetailViewLoading } from '@widgets/user';
-import { BackLink, DetailPanel, LoadingOverlay, PageTitle } from '@shared/ui';
 import { useGoBack } from '@shared/lib/useGoBack';
+
+import { BackLink, DetailPanel, LoadingOverlay, PageTitle } from '@shared/ui';
 import { LoadFailureModal } from '@shared/ui/LoadFailureModal';
 
 const UserDetailContent = ({ userId }: { userId: string }) => {
   const navigate = useNavigate();
   const goBack = useGoBack('/organ/user/all');
-  const { data, error, errorUpdatedAt, isError, isPending } = useUserDetail(userId);
+  const { data, error, errorUpdatedAt, isError, isPending, refetch } = useUserDetail(userId);
+
+  const handleRetry = () => void refetch();
+  const handleDeletedConfirm = () => navigate('/organ/user/all');
 
   return (
     <>
@@ -20,12 +25,13 @@ const UserDetailContent = ({ userId }: { userId: string }) => {
         isError={isError && !data}
         error={error}
         failedAt={errorUpdatedAt}
+        onRetry={handleRetry}
         onBack={goBack}
         notFound={{
           title: '회원을 찾을 수 없습니다',
           subtitle: '목록으로 돌아가 최신 기록을 확인해주세요',
           confirmLabel: '목록으로',
-          onConfirm: () => navigate('/organ/user/all'),
+          onConfirm: handleDeletedConfirm,
         }}
       />
     </>

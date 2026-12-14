@@ -62,7 +62,7 @@ const UsageHistory = () => {
         purposeFilters={purposeFilters}
         selectedPurposeId={selectedPurposeId}
         isPurposeLoading={isPurposeLoading}
-        hasMore={hasNextPage}
+        hasMore={hasNextPage && !isFetchNextPageError}
         isLoadingMore={isFetchingNextPage}
         isLoading={isPending || isPurposeLoading}
         hasLoadError={(isError && !data) || isPurposeMissing}
@@ -74,6 +74,7 @@ const UsageHistory = () => {
       <LoadFailureModal
         title={LOAD_FAILURE_TITLE}
         isError={isError || isPurposeError}
+        isNextPage={isFetchNextPageError && !isPurposeError}
         error={isPurposeError ? purposeError : error}
         failedAt={Math.max(errorUpdatedAt, purposeErrorUpdatedAt)}
         onRetry={handleRetry}
