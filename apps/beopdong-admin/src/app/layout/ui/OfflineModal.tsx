@@ -1,18 +1,10 @@
-import { useEffect, useState, useSyncExternalStore } from 'react';
+import { useEffect, useState } from 'react';
 import { useTheme } from '@emotion/react';
 import { matchPath, useLocation, useNavigate } from 'react-router-dom';
 import { LuWifiOff } from 'react-icons/lu';
 import { adminTokens } from '@center/tokens';
+import { useIsOnline } from '@shared/lib/useIsOnline';
 import { ConfirmModal } from '@shared/ui/ConfirmModal';
-
-const subscribeConnection = (onChange: () => void) => {
-  window.addEventListener('online', onChange);
-  window.addEventListener('offline', onChange);
-  return () => {
-    window.removeEventListener('online', onChange);
-    window.removeEventListener('offline', onChange);
-  };
-};
 
 const getListPath = (pathname: string) => {
   if (matchPath('/organ/user/*', pathname)) return '/organ/user/all';
@@ -21,7 +13,7 @@ const getListPath = (pathname: string) => {
 };
 
 export const OfflineModal = () => {
-  const isOnline = useSyncExternalStore(subscribeConnection, () => navigator.onLine);
+  const isOnline = useIsOnline();
   const [isDismissed, setIsDismissed] = useState(false);
   const { pathname } = useLocation();
   const navigate = useNavigate();
