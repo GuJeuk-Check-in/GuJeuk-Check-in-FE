@@ -195,6 +195,7 @@ const MenuList = styled.ul`
 const MenuLink = styled(HeaderLink.withComponent(Link))`
   &[aria-current='page'] {
     color: ${({ theme }) => adminTokens(theme).colors.primaryDark};
+    font-weight: 700;
   }
 
   &:hover {
