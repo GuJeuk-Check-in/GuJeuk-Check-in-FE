@@ -62,7 +62,7 @@ const UsageHistory = () => {
         purposeFilters={purposeFilters}
         selectedPurposeId={selectedPurposeId}
         isPurposeLoading={isPurposeLoading}
-        hasMore={hasNextPage}
+        hasMore={hasNextPage && !isFetchNextPageError}
         isLoadingMore={isFetchingNextPage}
         isLoading={isPending || isPurposeLoading}
         hasLoadError={(isError && !data) || isPurposeMissing}
