@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { FaCalendarDays } from 'react-icons/fa6';
 import { IoIosArrowDown, IoIosArrowUp } from 'react-icons/io';
 import { DropdownContainer } from './DropdownParts';
+import { useDelayedCommit } from './useDelayedCommit';
 import { formatCalendarDate, formatDateToISOString } from './dateFormatters';
 import {
   getMaxDay,
@@ -15,7 +16,7 @@ import {
   wrap,
   type DateParts,
 } from './datePickerDate';
-import { Columns, ConfirmButton, Panel, PanelTitle, Spinner, Trigger, Value } from './WheelPickerParts';
+import { Columns, Panel, PanelTitle, Spinner, Trigger, Value } from './WheelPickerParts';
 
 interface DatePickerFieldProps {
   readonly label: string;
@@ -47,6 +48,8 @@ export const DatePickerField = ({ label, value, onChange, panelTitle = '날짜',
     month: `${selected.year}년 ${selected.month}월`,
     year: `${selected.year}년`,
   }[precision];
+
+  const markChanged = useDelayedCommit(open, picked, () => onChange(formatDateToISOString(toDate(draft))));
 
   useEffect(() => {
     if (!open) return undefined;
@@ -83,11 +86,13 @@ export const DatePickerField = ({ label, value, onChange, panelTitle = '날짜',
     trigger.current?.focus();
   };
 
-  const updateDraft = (getNext: (date: DateParts) => Partial<DateParts>) =>
+  const updateDraft = (getNext: (date: DateParts) => Partial<DateParts>) => {
+    markChanged();
     setPicked((date) => {
       const shown = toValidDate(date, limit, minYear);
       return { ...shown, ...getNext(shown) };
     });
+  };
 
   const stepYear = (delta: number) => updateDraft((date) => ({ year: date.year + delta }));
 
@@ -105,11 +110,6 @@ export const DatePickerField = ({ label, value, onChange, panelTitle = '날짜',
   const typeMonth = (digits: string) => updateDraft(() => ({ month: Number(digits) }));
 
   const typeDay = (digits: string) => updateDraft(() => ({ day: Number(digits) }));
-
-  const handleConfirm = () => {
-    onChange(formatDateToISOString(toDate(draft)));
-    close();
-  };
 
   return (
     <DropdownContainer
@@ -154,7 +154,7 @@ export const DatePickerField = ({ label, value, onChange, panelTitle = '날짜',
               maxDigits={4}
               onStep={stepYear}
               onType={typeYear}
-              onEnter={handleConfirm}
+              onEnter={close}
             />
             {hasMonth && (
               <Spinner
@@ -168,7 +168,7 @@ export const DatePickerField = ({ label, value, onChange, panelTitle = '날짜',
                 valueText={`${draft.month}월`}
                 onStep={stepMonth}
                 onType={typeMonth}
-                onEnter={handleConfirm}
+                onEnter={close}
               />
             )}
             {hasDay && (
@@ -183,11 +183,10 @@ export const DatePickerField = ({ label, value, onChange, panelTitle = '날짜',
                 valueText={`${draft.day}일`}
                 onStep={stepDay}
                 onType={typeDay}
-                onEnter={handleConfirm}
+                onEnter={close}
               />
             )}
           </Columns>
-          <ConfirmButton type="button" onClick={handleConfirm}>설정하기</ConfirmButton>
         </Panel>
       )}
     </DropdownContainer>
