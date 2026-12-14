@@ -58,5 +58,8 @@ export interface MinorVisitRequest extends VisitRequestBase {
 export type VisitRequest = AdultVisitRequest | MinorVisitRequest;
 
 export interface CreateVisitResponse {
-  id: number;
+  logId: number;
+  pcForm: boolean;
+  singForm: boolean;
+  pingForm: boolean;
 }
