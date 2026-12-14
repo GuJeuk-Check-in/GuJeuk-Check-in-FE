@@ -1,4 +1,4 @@
-import { useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { IoIosArrowDown, IoIosArrowUp } from 'react-icons/io';
 import { MdOutlineAccessTime } from 'react-icons/md';
 import { DropdownContainer, DropdownLabel } from './DropdownParts';
@@ -39,6 +39,7 @@ export const TimePickerField = ({
 }: TimePickerFieldProps) => {
   const id = useId();
   const trigger = useRef<HTMLButtonElement>(null);
+  const container = useRef<HTMLDivElement>(null);
   const [innerOpen, setInnerOpen] = useState(false);
   const [draft, setDraft] = useState(() => parseTime(value));
   const open = !disabled && (controlledOpen ?? innerOpen);
@@ -49,9 +50,23 @@ export const TimePickerField = ({
     if (open) setDraft(parseTime(value));
   }
 
-  const markChanged = useDelayedCommit(open, draft, () => onChange(`${pad(draft.hour)}:${pad(draft.minute)}`));
+  const { markChanged, commitNow } = useDelayedCommit(open, draft, () => onChange(`${pad(draft.hour)}:${pad(draft.minute)}`));
+
+  useEffect(() => {
+    if (!open) return undefined;
+
+    const commitOnOutsidePointer = (event: PointerEvent) => {
+      if (container.current && !event.composedPath().includes(container.current)) commitNow();
+    };
+
+    document.addEventListener('pointerdown', commitOnOutsidePointer, true);
+
+    return () => document.removeEventListener('pointerdown', commitOnOutsidePointer, true);
+  }, [open, commitNow]);
 
   const setOpen = (next: boolean) => {
+    if (!next) commitNow();
+
     setInnerOpen(next);
     onOpenChange?.(next);
   };
@@ -93,6 +108,7 @@ export const TimePickerField = ({
 
   return (
     <DropdownContainer
+      ref={container}
       onBlur={(event) => {
         if (open && !event.currentTarget.contains(event.relatedTarget)) setOpen(false);
       }}

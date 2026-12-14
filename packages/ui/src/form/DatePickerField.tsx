@@ -49,7 +49,7 @@ export const DatePickerField = ({ label, value, onChange, panelTitle = '날짜',
     year: `${selected.year}년`,
   }[precision];
 
-  const markChanged = useDelayedCommit(open, picked, () => onChange(formatDateToISOString(toDate(draft))));
+  const { markChanged, commitNow } = useDelayedCommit(open, picked, () => onChange(formatDateToISOString(toDate(draft))));
 
   useEffect(() => {
     if (!open) return undefined;
@@ -61,7 +61,10 @@ export const DatePickerField = ({ label, value, onChange, panelTitle = '날짜',
     };
     const closeOnOutsideClick = (event: MouseEvent) => {
       endPointer();
-      if (container.current && !event.composedPath().includes(container.current)) setOpen(false);
+      if (!container.current || event.composedPath().includes(container.current)) return;
+
+      commitNow();
+      setOpen(false);
     };
     document.addEventListener('pointerdown', startPointer, true);
     document.addEventListener('pointercancel', endPointer, true);
@@ -74,14 +77,17 @@ export const DatePickerField = ({ label, value, onChange, panelTitle = '날짜',
       document.removeEventListener('keydown', endPointer, true);
       document.removeEventListener('click', closeOnOutsideClick, true);
     };
-  }, [open]);
+  }, [open, commitNow]);
 
   const toggle = () => {
-    if (!open) setPicked(parseDateParts(value, limit, minYear));
+    if (open) commitNow();
+    else setPicked(parseDateParts(value, limit, minYear));
+
     setOpen(!open);
   };
 
   const close = () => {
+    commitNow();
     setOpen(false);
     trigger.current?.focus();
   };
@@ -115,7 +121,10 @@ export const DatePickerField = ({ label, value, onChange, panelTitle = '날짜',
     <DropdownContainer
       ref={container}
       onBlur={(event) => {
-        if (open && !isPointerActive.current && !event.currentTarget.contains(event.relatedTarget)) setOpen(false);
+        if (!open || isPointerActive.current || event.currentTarget.contains(event.relatedTarget)) return;
+
+        commitNow();
+        setOpen(false);
       }}
       onKeyDown={(event) => {
         if (event.key === 'Escape' && open) {
