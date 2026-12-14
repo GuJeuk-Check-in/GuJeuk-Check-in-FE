@@ -1,10 +1,8 @@
-import { UsageRecordCard, UsageRecordCardSkeleton } from '@entities/usage';
+import { UsageRecordCard } from '@entities/usage';
 import type { UsageGroup, UsageRecord } from '@entities/usage';
 import { EmptyView } from '@center/ui/feedback';
 import styled from '@emotion/styled';
-import { PageTitle } from '@shared/ui';
-
-const SKELETON_ROW_COUNTS = [3, 1, 2];
+import { LoadingOverlay, PageTitle } from '@shared/ui';
 
 interface CurrentUsageBoardProps {
   groups: readonly UsageGroup[];
@@ -24,14 +22,8 @@ export const CurrentUsageBoard = ({
 
   return (
     <Container>
-      <Title isLoading={isLoading}>현재 이용대장 사용 현황</Title>
-      {isLoading && (
-        <List role="status" aria-label="이용 현황 불러오는 중">
-          {SKELETON_ROW_COUNTS.map((rowCount) => (
-            <UsageRecordCardSkeleton key={rowCount} rowCount={rowCount} />
-          ))}
-        </List>
-      )}
+      <Title>현재 이용대장 사용 현황</Title>
+      {isLoading && <LoadingOverlay label="이용 현황 불러오는 중" />}
       {isEmpty && (
         <Empty title="현재 이용 중인 이용대장이 없습니다" hint="신청서가 필요한 방명록을 추가해주세요" />
       )}
@@ -49,6 +41,7 @@ export const CurrentUsageBoard = ({
 };
 
 const Container = styled.section`
+  position: relative;
   flex: 1;
   display: flex;
   flex-direction: column;
