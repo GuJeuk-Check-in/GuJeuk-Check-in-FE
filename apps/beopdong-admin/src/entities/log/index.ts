@@ -1,6 +1,7 @@
 export { UserVisitCard } from './ui/UserVisitCard';
 export { UserVisitCardSkeleton } from './ui/UserVisitCardSkeleton';
 export type { UserVisitSummary, UserVisitDetailRecord, VisitVariant } from './model/types';
+export type { CreateVisitResponse } from './model/dto';
 export { ADULT_AGE_LABEL, isAdultAge } from './lib/isAdultAge';
 export { isCheckOutOpen } from './lib/checkOutWindow';
 export { getVisitDisplayName } from './lib/getVisitDisplayName';
