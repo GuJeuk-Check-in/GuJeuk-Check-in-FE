@@ -1,51 +1,37 @@
 import { useEffect, useState } from 'react';
 import { useTheme } from '@emotion/react';
-import { matchPath, useLocation, useNavigate } from 'react-router-dom';
 import { LuWifiOff } from 'react-icons/lu';
 import { adminTokens } from '@center/tokens';
 import { useIsOnline } from '@shared/lib/useIsOnline';
 import { ConfirmModal } from '@shared/ui/ConfirmModal';
 
-const getListPath = (pathname: string) => {
-  if (matchPath('/organ/user/*', pathname)) return '/organ/user/all';
-  if (matchPath('/usage/history/*', pathname)) return '/usage/history';
-  return '/log';
-};
+const RETRY_DELAY_MS = 600;
 
 export const OfflineModal = () => {
   const isOnline = useIsOnline();
-  const [isDismissed, setIsDismissed] = useState(false);
-  const { pathname } = useLocation();
-  const navigate = useNavigate();
+  const [isRetrying, setIsRetrying] = useState(false);
   const { colors } = adminTokens(useTheme());
 
   useEffect(() => {
-    if (isOnline) setIsDismissed(false);
-  }, [isOnline]);
+    if (!isRetrying) return;
 
-  const dismiss = () => setIsDismissed(true);
+    const timer = window.setTimeout(() => setIsRetrying(false), RETRY_DELAY_MS);
+
+    return () => window.clearTimeout(timer);
+  }, [isRetrying]);
+
+  const handleRetry = () => setIsRetrying(true);
 
   return (
     <ConfirmModal
-      isOpen={!isOnline && !isDismissed}
-      onClose={dismiss}
+      isOpen={!isOnline && !isRetrying}
+      onClose={handleRetry}
       config={{
         icon: <LuWifiOff />,
-        title: '오프라인 상태 입니다',
-        subtitle: '와이파이를 재연결 해주세요',
+        title: '네트워크 송신이 불안정 합니다',
+        subtitle: '연결을 확인한 뒤 다시 시도해주세요',
         theme: 'warning',
-        buttons: [
-          {
-            label: '목록으로',
-            variant: 'primary',
-            bgColor: colors.error,
-            onClick: () => {
-              dismiss();
-              const listPath = getListPath(pathname);
-              if (listPath !== pathname) navigate(listPath);
-            },
-          },
-        ],
+        buttons: [{ label: '다시하기', variant: 'primary', bgColor: colors.error, onClick: handleRetry }],
       }}
     />
   );
