@@ -9,15 +9,24 @@ interface FormModalProps {
   readonly icon?: ReactNode;
   readonly onConfirm: () => void;
   readonly onClose: () => void;
+  readonly closeOnBackdrop?: boolean;
   readonly children?: ReactNode;
 }
 
-export const FormModal = ({ title, subtitle, icon, onConfirm, onClose, children }: FormModalProps) => {
+export const FormModal = ({
+  title,
+  subtitle,
+  icon,
+  onConfirm,
+  onClose,
+  closeOnBackdrop = false,
+  children,
+}: FormModalProps) => {
   const titleId = useId();
   const subtitleId = useId();
 
   return (
-    <Content onClose={onClose} aria-labelledby={titleId} aria-describedby={subtitleId}>
+    <Content onClose={onClose} closeOnBackdrop={closeOnBackdrop} aria-labelledby={titleId} aria-describedby={subtitleId}>
       <IconWrapper>
         {icon ?? (
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
