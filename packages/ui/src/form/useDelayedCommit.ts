@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 
 const COMMIT_DELAY_MS = 500;
 
@@ -15,7 +15,7 @@ export const useDelayedCommit = (open: boolean, draft: object, commit: () => voi
 
   useEffect(() => {
     if (!open) {
-      commitIfChanged.current();
+      changed.current = false;
       return undefined;
     }
 
@@ -28,5 +28,7 @@ export const useDelayedCommit = (open: boolean, draft: object, commit: () => voi
     changed.current = true;
   };
 
-  return markChanged;
+  const commitNow = useCallback(() => commitIfChanged.current(), []);
+
+  return { markChanged, commitNow };
 };
