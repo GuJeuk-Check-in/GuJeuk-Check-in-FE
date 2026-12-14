@@ -16,12 +16,12 @@ interface UserListLayoutProps {
   listStatus?: ReactNode;
   children: ReactNode;
   afterList?: ReactNode;
-  showResultFooter?: boolean;
+  showInlineSearchResult?: boolean;
 }
 
 export const UserListLayout = ({
   totalCount, totalCountText = '총', searchName, searchPlaceholder = '회원 검색', variant = 'default', resultCount,
-  onSearchChange, onClearSearch, filter, emptyText, listStatus, children, afterList, showResultFooter = false,
+  onSearchChange, onClearSearch, filter, emptyText, listStatus, children, afterList, showInlineSearchResult = true,
 }: UserListLayoutProps) => {
   const compact = variant === 'compact';
 
@@ -32,7 +32,7 @@ export const UserListLayout = ({
           <InfoSection>
             <TotalCountText role="status" aria-live="polite">
               {totalCountText} {totalCount} 명
-              {!showResultFooter && searchName && ` (검색 결과: ${resultCount}명)`}
+              {showInlineSearchResult && searchName && ` (검색 결과: ${resultCount}명)`}
             </TotalCountText>
           </InfoSection>
         )}
@@ -51,11 +51,6 @@ export const UserListLayout = ({
         {listStatus ?? (resultCount > 0 ? children : <EmptyText>{emptyText}</EmptyText>)}
         {afterList}
       </UserListContainer>
-      {showResultFooter && !listStatus && searchName.trim() && (
-        <ResultFooter role="status" aria-live="polite">
-          검색 결과 {resultCount}명
-        </ResultFooter>
-      )}
     </ContentWrapper>
   );
 };
@@ -142,14 +137,4 @@ const EmptyText = styled.p`
   color: #eee;
   padding: 50px 0;
   font-size: 1.1rem;
-`;
-
-const ResultFooter = styled.p`
-  position: sticky;
-  bottom: 2rem;
-  margin: auto 0 0;
-  text-align: center;
-  color: #1f1f1f;
-  font-size: 1.5rem;
-  font-weight: 700;
 `;
