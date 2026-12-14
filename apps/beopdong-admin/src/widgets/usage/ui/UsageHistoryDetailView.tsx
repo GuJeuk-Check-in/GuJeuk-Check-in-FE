@@ -11,7 +11,7 @@ import {
   validateUsageHistoryDetail,
 } from '@entities/usage';
 import type { UsageHistoryDetail, UsageHistoryDetailPatch, UsageTimeField } from '@entities/usage';
-import { useDisabledSeats } from '@entities/purpose';
+import { findPurposeId, useDisabledSeats, usePurposeOptions } from '@entities/purpose';
 import { useUpdateUsageHistory } from '@features/usage/update-history';
 import { isBadRequestError, openBadRequestNotice } from '@shared/lib/openBadRequestNotice';
 import { openFailureNotice } from '@shared/lib/openFailureNotice';
@@ -36,6 +36,16 @@ const SEAT_UNAVAILABLE_NOTICE = {
 const SEAT_NOT_LOADED_NOTICE = {
   title: '좌석 정보를 불러오지 못했습니다',
   subtitle: '잠시 후 다시 저장해주세요',
+};
+
+const PURPOSE_NOT_LOADED_NOTICE = {
+  title: '이용대장 정보를 불러오지 못했습니다',
+  subtitle: '잠시 후 다시 저장해주세요',
+};
+
+const DELETED_PURPOSE_NOTICE = {
+  title: SAVE_FAILURE_TITLE,
+  subtitle: '삭제된 이용대장의 기록은 수정할 수 없습니다',
 };
 
 const getDraftKey = (historyId: number) => `usage:${historyId}`;
@@ -70,6 +80,7 @@ export const UsageHistoryDetailView = ({ historyId, detail }: UsageHistoryDetail
   const modal = useModal();
 
   const { disabledSeats } = useDisabledSeats();
+  const { options, isLoading: isPurposeLoading, isError: isPurposeError, refetch } = usePurposeOptions();
   const { mutate, isPending } = useUpdateUsageHistory();
 
   const draftKey = getDraftKey(historyId);
@@ -129,6 +140,14 @@ export const UsageHistoryDetailView = ({ historyId, detail }: UsageHistoryDetail
     openFailureNotice(modal, { title: SAVE_FAILURE_TITLE, subtitle: SAVE_FAILURE_MESSAGE });
   };
 
+  const handleMissingPurpose = () => {
+    const isNotLoaded = isPurposeLoading || (isPurposeError && options.length === 0);
+
+    if (isNotLoaded) void refetch();
+
+    openFailureNotice(modal, isNotLoaded ? PURPOSE_NOT_LOADED_NOTICE : DELETED_PURPOSE_NOTICE);
+  };
+
   const handleSave = () => {
     const error = validateUsageHistoryDetail(draft);
 
@@ -144,11 +163,19 @@ export const UsageHistoryDetailView = ({ historyId, detail }: UsageHistoryDetail
       return;
     }
 
+    const purposeId =
+      typeof draft.purpose === 'number' ? draft.purpose : findPurposeId(options, draft.purpose);
+
+    if (purposeId === null) {
+      handleMissingPurpose();
+      return;
+    }
+
     if (isPending) return;
 
     setOpenField(null);
     mutate(
-      { id: historyId, payload: toUpdateUsageHistoryRequest(draft) },
+      { id: historyId, payload: toUpdateUsageHistoryRequest(draft, purposeId) },
       { onSuccess: handleSaveSuccess, onError: handleSaveError },
     );
   };
