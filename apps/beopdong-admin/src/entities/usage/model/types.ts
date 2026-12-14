@@ -44,9 +44,11 @@ export interface UsageStatusResponse {
   usageStatus: UsageStatus;
 }
 
+export type UsagePurposeRef = string | number;
+
 export interface UsageHistoryItem {
   id: number;
-  purpose: string;
+  purpose: UsagePurposeRef;
   name: string;
   count: number | null;
   visitDate: string;
@@ -75,7 +77,7 @@ export interface UsageGroup {
 }
 
 export interface UsageHistoryDetailResponse {
-  purpose: string;
+  purpose: UsagePurposeRef;
   name: string;
   visitDate: string;
   usePurpose: string | null;
@@ -90,7 +92,7 @@ export interface UpdateUsageHistoryRequest extends Omit<UsageHistoryDetailRespon
 }
 
 interface UsageHistoryDetailBase {
-  purpose: string;
+  purpose: UsagePurposeRef;
   name: string;
   visitDate: string;
   startTime: string;
