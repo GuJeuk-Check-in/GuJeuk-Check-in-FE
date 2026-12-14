@@ -163,6 +163,7 @@ export const StyledCalendar = styled(Calendar)<{ $legacy: boolean; $wide?: boole
     .react-calendar__tile--now:not(.react-calendar__tile--active),
     .react-calendar__tile--now:enabled:not(.react-calendar__tile--active):hover,
     .react-calendar__tile--now:enabled:not(.react-calendar__tile--active):focus { background: ${orangePalette.greenShadow}; color: ${orangePalette.greenDark}; }
+    .react-calendar__tile--now:focus-visible { outline: 0.125rem solid ${orangePalette.greenDark}; outline-offset: 0.125rem; }
   `}
 
   .react-calendar__tile--active.react-calendar__month-view__days__day--weekend,
