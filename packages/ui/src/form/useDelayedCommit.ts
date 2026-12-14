@@ -24,9 +24,9 @@ export const useDelayedCommit = (open: boolean, draft: object, commit: () => voi
     return () => clearTimeout(timer);
   }, [open, draft]);
 
-  const markChanged = () => {
+  const markChanged = useCallback(() => {
     changed.current = true;
-  };
+  }, []);
 
   const commitNow = useCallback(() => commitIfChanged.current(), []);
 

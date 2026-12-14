@@ -20,9 +20,12 @@ export const applyUsageHistoryPatch = (
   patch: UsageHistoryDetailPatch,
 ): UsageHistoryDetail => ({ ...detail, ...patch }) as UsageHistoryDetail;
 
-export const toUpdateUsageHistoryRequest = (detail: UsageHistoryDetail): UpdateUsageHistoryRequest => {
-  const { purpose, name, visitDate, startTime, endTime } = detail;
-  const base = { purpose, name, visitDate, startTime, endTime };
+export const toUpdateUsageHistoryRequest = (
+  detail: UsageHistoryDetail,
+  purposeId: number,
+): UpdateUsageHistoryRequest => {
+  const { name, visitDate, startTime, endTime } = detail;
+  const base = { purpose: purposeId, name, visitDate, startTime, endTime };
 
   return detail.kind === 'pc'
     ? { ...base, usePurpose: detail.usePurpose, seat: detail.seat, count: null }
