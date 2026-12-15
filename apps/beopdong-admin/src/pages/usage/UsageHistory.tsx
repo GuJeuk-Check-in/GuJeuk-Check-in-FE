@@ -2,7 +2,7 @@ import { useState } from 'react';
 
 import { useDeleteUsageHistory } from '@features/usage/delete-history';
 import { UsageHistoryBoard } from '@widgets/usage';
-import { usePurposeOptions, type PurposeOption } from '@entities/purpose';
+import { findPurposeName, usePurposeOptions, type PurposeOption } from '@entities/purpose';
 import { toUsageHistoryRecords, useUsageHistory } from '@entities/usage';
 
 import { ConfirmModal } from '@shared/ui/ConfirmModal';
@@ -10,6 +10,7 @@ import { LoadFailureModal } from '@shared/ui/LoadFailureModal';
 import { NoticeModal } from '@shared/ui/NoticeModal';
 
 const LOAD_FAILURE_TITLE = '종료된 이용대장을 불러오지 못했어요';
+const DELETED_PURPOSE_NAME = '삭제된 이용대장';
 
 const toHistoryFilters = (options: readonly PurposeOption[]) =>
   options.filter(({ isLocked }) => isLocked);
@@ -41,8 +42,13 @@ const UsageHistory = () => {
     fetchNextPage,
   } = useUsageHistory(selectedPurposeId ?? undefined);
 
+  const isPurposeMissing = isPurposeError && options.length === 0;
   const purposeFilters = toHistoryFilters(options);
-  const records = toUsageHistoryRecords(data ?? []);
+  const records = toUsageHistoryRecords(
+    isPurposeMissing ? [] : data ?? [],
+    (purpose) =>
+      typeof purpose === 'number' ? findPurposeName(options, purpose) ?? DELETED_PURPOSE_NAME : purpose,
+  );
 
   const handleRetry = () => {
     if (isPurposeError) void refetchPurposes();
@@ -60,8 +66,8 @@ const UsageHistory = () => {
         isPurposeLoading={isPurposeLoading}
         hasMore={hasNextPage && !isFetchNextPageError}
         isLoadingMore={isFetchingNextPage}
-        isLoading={isPending}
-        hasLoadError={isError && !data}
+        isLoading={isPending || isPurposeLoading}
+        hasLoadError={(isError && !data) || isPurposeMissing}
         isRefreshing={isFetching}
         onSelectPurpose={setSelectedPurposeId}
         onLoadMore={fetchNextPage}
