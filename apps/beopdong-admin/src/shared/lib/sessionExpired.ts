@@ -25,4 +25,6 @@ export const getExpiredSession = () => expiredSession;
 
 export const expireSession = (session: ExpiredSession) => setExpiredSession(session);
 
+export const resetExpiredSession = () => setExpiredSession(null);
+
 export const useExpiredSession = () => useSyncExternalStore(subscribe, getExpiredSession);

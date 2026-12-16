@@ -2,6 +2,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { LoginForm as SharedLoginForm } from '@center/ui/auth';
 
 import { takeReturnPath } from '@shared/lib/reloginDraft';
+import { resetExpiredSession } from '@shared/lib/sessionExpired';
 import type { MutationCallbacks } from '@center/ui/auth';
 import type { OrganLoginRequest } from '@entities/auth';
 
@@ -24,6 +25,7 @@ export const LoginForm = () => {
     const savedPath = takeReturnPath();
     const returnPath = location.state?.returnPath ?? savedPath ?? DEFAULT_PATH;
 
+    resetExpiredSession();
     navigate(returnPath, { replace: true });
   };
 
