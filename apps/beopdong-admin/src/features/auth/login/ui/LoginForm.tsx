@@ -1,4 +1,5 @@
 import { useLocation, useNavigate } from 'react-router-dom';
+import { useQueryClient } from '@tanstack/react-query';
 import { LoginForm as SharedLoginForm } from '@center/ui/auth';
 
 import { takeReturnPath } from '@shared/lib/reloginDraft';
@@ -14,6 +15,7 @@ const CHANGE_PASSWORD_PATH = '/organ/change';
 export const LoginForm = () => {
   const navigate = useNavigate();
   const location = useLocation();
+  const queryClient = useQueryClient();
 
   const { login, isPending } = useLogin();
 
@@ -25,6 +27,7 @@ export const LoginForm = () => {
     const savedPath = takeReturnPath();
     const returnPath = location.state?.returnPath ?? savedPath ?? DEFAULT_PATH;
 
+    queryClient.removeQueries();
     resetExpiredSession();
     navigate(returnPath, { replace: true });
   };
