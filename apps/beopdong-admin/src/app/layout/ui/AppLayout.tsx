@@ -4,26 +4,29 @@ import { AdminHeader } from '@widgets/admin-header';
 import styled from '@emotion/styled';
 import { adminTokens } from '@center/tokens';
 import { css, Global, type Theme } from '@emotion/react';
-import { useIsSessionExpired } from '@shared/lib/sessionExpired';
+import { useExpiredSession } from '@shared/lib/sessionExpired';
 import { OfflineModal } from './OfflineModal';
 import { SessionExpiredModal } from './SessionExpiredModal';
 import { useMenuRefresh } from '../model/useMenuRefresh';
 
 export const AppLayout = () => {
   const { refreshKey, isRefreshing } = useMenuRefresh();
-  const isSessionExpired = useIsSessionExpired();
+  const expiredSession = useExpiredSession();
 
   return (
     <>
       <Global styles={documentBackground} />
       <SkipLink href="#admin-page-title">본문으로 바로가기</SkipLink>
-      <PageContent inert={isSessionExpired}>
+      <PageContent inert={expiredSession !== null}>
         <Layout sidebar={<AdminHeader />}>
           {!isRefreshing && <Outlet key={refreshKey} />}
         </Layout>
         <OfflineModal />
       </PageContent>
-      <SessionExpiredModal isOpen={isSessionExpired} />
+      <SessionExpiredModal
+        isOpen={expiredSession !== null}
+        isDraftKept={expiredSession?.isDraftKept ?? false}
+      />
     </>
   );
 };

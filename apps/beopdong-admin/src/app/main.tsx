@@ -5,7 +5,8 @@ import { createBrowserRouter, RouterProvider } from 'react-router-dom';
 
 import { tokenStorage } from '@entities/auth';
 import { setAccessTokenProvider, setUnauthorizedHandler } from '@shared/api';
-import { expireSession } from '@shared/lib/sessionExpired';
+import { saveForRelogin } from '@shared/lib/reloginDraft';
+import { expireSession, getExpiredSession } from '@shared/lib/sessionExpired';
 
 import App from './App';
 import './styles/global.css';
@@ -13,12 +14,13 @@ import './styles/global.css';
 const LOGIN_PATH = '/organ/login';
 
 const handleUnauthorized = () => {
-  if (window.location.pathname === LOGIN_PATH) {
-    tokenStorage.clear();
-    return;
+  const { pathname, search } = window.location;
+
+  if (pathname !== LOGIN_PATH && !getExpiredSession()) {
+    expireSession({ isDraftKept: saveForRelogin(pathname + search) });
   }
 
-  expireSession();
+  tokenStorage.clear();
 };
 
 setAccessTokenProvider(tokenStorage.getAccessToken);

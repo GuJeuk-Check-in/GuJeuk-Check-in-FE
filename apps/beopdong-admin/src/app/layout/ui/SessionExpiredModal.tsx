@@ -1,28 +1,24 @@
 import styled from '@emotion/styled';
 
 import { orangePalette } from '@center/tokens';
-import { tokenStorage } from '@entities/auth';
-import { saveForRelogin } from '@shared/lib/reloginDraft';
-
 import { ConfirmModal } from '@shared/ui/ConfirmModal';
 
 const LOGIN_PATH = '/organ/login';
 
-const moveToLogin = () => {
-  const { pathname, search } = window.location;
+interface SessionExpiredModalProps {
+  isOpen: boolean;
+  isDraftKept: boolean;
+}
 
-  tokenStorage.clear();
-  saveForRelogin(pathname + search);
-  window.location.replace(LOGIN_PATH);
-};
+const moveToLogin = () => window.location.replace(LOGIN_PATH);
 
-export const SessionExpiredModal = ({ isOpen }: { isOpen: boolean }) => (
+export const SessionExpiredModal = ({ isOpen, isDraftKept }: SessionExpiredModalProps) => (
   <ExpiredModal
     isOpen={isOpen}
     closeOnEscape={false}
     config={{
       title: '로그인 시간이 만료되었습니다',
-      subtitle: '다시 로그인해주세요 (작성한 내용은 유지됩니다)',
+      subtitle: isDraftKept ? '다시 로그인해주세요 (작성한 내용은 유지됩니다)' : '다시 로그인해주세요',
       theme: 'warning',
       buttons: [{ label: '로그인하기', variant: 'primary', bgColor: orangePalette.main, onClick: moveToLogin }],
     }}
