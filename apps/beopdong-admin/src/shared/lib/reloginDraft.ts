@@ -18,8 +18,10 @@ export const saveForRelogin = (returnPath: string) => {
 
       sessionStorage.setItem(getDraftStorageKey(key), JSON.stringify(draft));
     });
+
+    return true;
   } catch {
-    return;
+    return false;
   }
 };
 

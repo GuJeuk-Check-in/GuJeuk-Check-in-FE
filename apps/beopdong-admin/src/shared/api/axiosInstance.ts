@@ -19,6 +19,12 @@ export const setAccessTokenProvider = (provider: (() => string | null) | null) =
   accessTokenProvider = provider;
 };
 
+const isSentWithCurrentToken = (authorization: unknown) => {
+  const currentToken = accessTokenProvider?.();
+
+  return !currentToken || authorization === `Bearer ${currentToken}`;
+};
+
 axiosInstance.interceptors.request.use((config) => {
   const token = accessTokenProvider?.();
   const isLoginRequest = config.url === '/organ' && config.method === 'post';
@@ -32,7 +38,9 @@ axiosInstance.interceptors.response.use(
     const isPublicAuthRequest =
       error.config?.url === '/organ' && ['post', 'patch'].includes(error.config?.method);
 
-    if (error.response?.status === 401 && !isPublicAuthRequest) {
+    const isCurrentSession = isSentWithCurrentToken(error.config?.headers?.Authorization);
+
+    if (error.response?.status === 401 && !isPublicAuthRequest && isCurrentSession) {
       unauthorizedHandler?.();
     }
 
