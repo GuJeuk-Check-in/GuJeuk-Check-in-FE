@@ -3,7 +3,6 @@ import { AxiosError } from 'axios';
 import {
   createSubPurpose,
   deleteSubPurpose,
-  toReservationStatus,
   updatePurpose,
   updateSubPurpose,
   type PurposeFormValues,
@@ -28,7 +27,6 @@ export const useUpdatePurpose = () => {
     mutationFn: async ({
       id,
       purpose,
-      reservationStatus,
       subPurposes,
       originalPurpose,
       originalSubPurposes,
@@ -48,18 +46,9 @@ export const useUpdatePurpose = () => {
         if (serverId === undefined) continue;
 
         const origin = originalSubPurposes.find(({ id }) => id === serverId);
-        if (
-          origin &&
-          origin.name === item.name &&
-          origin.reservable === item.reservable
-        ) {
-          continue;
-        }
+        if (origin && origin.name === item.name) continue;
 
-        await updateSubPurpose(serverId, {
-          subPurpose: item.name,
-          subPurposeReservation: item.reservable,
-        });
+        await updateSubPurpose(serverId, { subPurpose: item.name });
       }
 
       for (const item of subPurposes) {
@@ -67,19 +56,11 @@ export const useUpdatePurpose = () => {
 
         await createSubPurpose({
           purpose: originalPurpose,
-          reservationStatus: 'SUB_INCLUDE',
           subPurpose: item.name,
-          subPurposeReservation: item.reservable,
         });
       }
 
-      await updatePurpose(id, {
-        purpose,
-        reservationStatus: toReservationStatus(
-          subPurposes.length > 0,
-          reservationStatus
-        ),
-      });
+      await updatePurpose(id, { purpose });
     },
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: ['purposeList'] });

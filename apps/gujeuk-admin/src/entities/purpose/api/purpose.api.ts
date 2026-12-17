@@ -13,11 +13,10 @@ import {
 const toPurpose = (dto: PurposeDto): Purpose => ({
   id: dto.purposeId,
   purpose: dto.purpose,
-  reservationStatus: dto.reservationStatus,
+  subInclude: dto.subInclude,
   subPurposes: (dto.subPurposes ?? []).map((item) => ({
     id: item.subPurposeId,
     name: item.subPurpose,
-    reservable: item.subPurposeReservation,
   })),
 });
 

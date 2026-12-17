@@ -1,9 +1,9 @@
 import {
   createPurpose,
   createSubPurpose,
-  toReservationStatus,
   type PurposeFormValues,
 } from '@entities/purpose';
+import { reservationListKey } from '@entities/reservation';
 import { AxiosError } from 'axios';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
@@ -12,27 +12,23 @@ export const useCreatePurpose = () => {
 
   return useMutation<void, AxiosError<{ message?: string }>, PurposeFormValues>(
     {
-      mutationFn: async ({ purpose, reservationStatus, subPurposes }) => {
+      mutationFn: async ({ purpose, subPurposes }) => {
         if (!subPurposes.length) {
-          await createPurpose({
-            purpose,
-            reservationStatus: toReservationStatus(false, reservationStatus),
-          });
+          await createPurpose({ purpose });
           return;
         }
 
         for (const subPurpose of subPurposes) {
           await createSubPurpose({
             purpose,
-            reservationStatus: 'SUB_INCLUDE',
             subPurpose: subPurpose.name,
-            subPurposeReservation: subPurpose.reservable,
           });
         }
       },
 
       onSettled: () => {
         queryClient.invalidateQueries({ queryKey: ['purposeList'] });
+        queryClient.invalidateQueries({ queryKey: reservationListKey });
       },
     }
   );

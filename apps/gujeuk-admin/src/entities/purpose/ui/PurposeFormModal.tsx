@@ -1,10 +1,8 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import styled from '@emotion/styled';
 import { ColorData } from '@center/tokens';
-import { LuCalendarCheck } from 'react-icons/lu';
 import { MdAdd, MdClose, MdOutlineEdit } from 'react-icons/md';
 import { useDialogFocusTrap } from '@shared/hooks/useDialogFocusTrap';
-import { isReservableStatus } from '../model/reservationStatus';
 import type {
   Purpose,
   PurposeFormSubPurpose,
@@ -13,8 +11,6 @@ import type {
 import { PurposeColors } from './purposeColors';
 
 type PurposeFormMode = 'create' | 'update';
-
-type SubPurposeDraft = Pick<PurposeFormSubPurpose, 'name' | 'reservable'>;
 
 const FORM_TEXT = {
   create: {
@@ -28,8 +24,6 @@ const FORM_TEXT = {
     pendingLabel: '저장 중...',
   },
 } as const;
-
-const EMPTY_SUB_PURPOSE: SubPurposeDraft = { name: '', reservable: false };
 
 interface PurposeFormModalProps {
   mode: PurposeFormMode;
@@ -47,18 +41,14 @@ export const PurposeFormModal = ({
   onSubmit,
 }: PurposeFormModalProps) => {
   const [purpose, setPurpose] = useState(initialValues?.purpose ?? '');
-  const [reservationStatus, setReservationStatus] = useState(
-    initialValues ? isReservableStatus(initialValues.reservationStatus) : false,
-  );
   const [subPurposes, setSubPurposes] = useState<PurposeFormSubPurpose[]>(() =>
     (initialValues?.subPurposes ?? []).map((item) => ({
       key: `server-${item.id}`,
       serverId: item.id,
       name: item.name,
-      reservable: item.reservable,
     })),
   );
-  const [newSubPurpose, setNewSubPurpose] = useState(EMPTY_SUB_PURPOSE);
+  const [newSubPurpose, setNewSubPurpose] = useState('');
   const [editing, setEditing] = useState<PurposeFormSubPurpose | null>(null);
   const nextKey = useRef(0);
   const dialogRef = useDialogFocusTrap(true);
@@ -72,11 +62,10 @@ export const PurposeFormModal = ({
   const text = FORM_TEXT[mode];
   const trimmedPurpose = purpose.trim();
   const editingKey = editing?.key;
-  const trimmedNewSubPurpose = newSubPurpose.name.trim();
+  const trimmedNewSubPurpose = newSubPurpose.trim();
   const isDuplicatedSubPurpose = subPurposes.some(
     (item) => item.name === trimmedNewSubPurpose,
   );
-  const hasSubPurpose = subPurposes.length > 0;
 
   const removeSubPurpose = (target: PurposeFormSubPurpose) => {
     setSubPurposes((current) =>
@@ -88,9 +77,9 @@ export const PurposeFormModal = ({
     const name = trimmedNewSubPurpose;
     if (!name || isSubmitting || isDuplicatedSubPurpose) return;
 
-    const item = { ...newSubPurpose, name, key: `new-${nextKey.current++}` };
+    const item = { name, key: `new-${nextKey.current++}` };
     setSubPurposes((current) => [...current, item]);
-    setNewSubPurpose(EMPTY_SUB_PURPOSE);
+    setNewSubPurpose('');
     subPurposeInputRef.current?.focus();
   };
 
@@ -133,7 +122,7 @@ export const PurposeFormModal = ({
     event.preventDefault();
     if (isSubmitting || !trimmedPurpose || editing) return;
 
-    onSubmit({ purpose: trimmedPurpose, reservationStatus, subPurposes });
+    onSubmit({ purpose: trimmedPurpose, subPurposes });
   };
 
   return (
@@ -183,15 +172,6 @@ export const PurposeFormModal = ({
               required
               disabled={isSubmitting}
             />
-            <ReservationCheckbox>
-              <input
-                type='checkbox'
-                checked={!hasSubPurpose && reservationStatus}
-                disabled={isSubmitting || hasSubPurpose}
-                onChange={(event) => setReservationStatus(event.target.checked)}
-              />
-              예약 가능
-            </ReservationCheckbox>
           </Field>
 
           <Field>
@@ -226,20 +206,6 @@ export const PurposeFormModal = ({
                     }}
                   />
                   <EditFooter>
-                    <SubPurposeCheckbox>
-                      <input
-                        type='checkbox'
-                        checked={editing.reservable}
-                        disabled={isSubmitting}
-                        onChange={(event) =>
-                          setEditing({
-                            ...editing,
-                            reservable: event.target.checked,
-                          })
-                        }
-                      />
-                      예약 가능
-                    </SubPurposeCheckbox>
                     <InlineActions>
                       <InlineAction
                         type='button'
@@ -262,12 +228,6 @@ export const PurposeFormModal = ({
               ) : (
                 <SubPurposeCard key={item.key}>
                   <SubPurposeName>{item.name}</SubPurposeName>
-                  {item.reservable && (
-                    <ReservableBadge>
-                      <LuCalendarCheck aria-hidden='true' />
-                      예약 가능
-                    </ReservableBadge>
-                  )}
                   <InlineActions>
                     <IconAction
                       type='button'
@@ -294,13 +254,8 @@ export const PurposeFormModal = ({
               <SubPurposeInput
                 ref={subPurposeInputRef}
                 id={subPurposeInputId}
-                value={newSubPurpose.name}
-                onChange={(event) =>
-                  setNewSubPurpose({
-                    ...newSubPurpose,
-                    name: event.target.value,
-                  })
-                }
+                value={newSubPurpose}
+                onChange={(event) => setNewSubPurpose(event.target.value)}
                 onKeyDown={(event) => {
                   if (event.key === 'Enter' && !event.nativeEvent.isComposing) {
                     event.preventDefault();
@@ -311,20 +266,6 @@ export const PurposeFormModal = ({
                 maxLength={30}
                 disabled={isSubmitting}
               />
-              <SubPurposeCheckbox>
-                <input
-                  type='checkbox'
-                  checked={newSubPurpose.reservable}
-                  disabled={isSubmitting}
-                  onChange={(event) =>
-                    setNewSubPurpose({
-                      ...newSubPurpose,
-                      reservable: event.target.checked,
-                    })
-                  }
-                />
-                예약 가능
-              </SubPurposeCheckbox>
               <InlineAction
                 type='button'
                 $variant='primary'
@@ -502,44 +443,6 @@ const SubPurposeInput = styled.input`
   font-size: 0.875rem;
 `;
 
-const SubPurposeCheckbox = styled.label`
-  display: inline-flex;
-  align-items: center;
-  gap: 0.375rem;
-  flex-shrink: 0;
-  color: ${PurposeColors.gray10};
-  font-size: 0.8125rem;
-  white-space: nowrap;
-
-  input {
-    width: 1rem;
-    height: 1rem;
-    margin: 0;
-    accent-color: ${PurposeColors.blue};
-  }
-`;
-
-const ReservationCheckbox = styled.label`
-  display: inline-flex;
-  align-items: center;
-  gap: 0.375rem;
-  align-self: flex-start;
-  color: ${PurposeColors.gray40};
-  font-size: 0.8125rem;
-
-  input {
-    width: 1rem;
-    height: 1rem;
-    margin: 0;
-    accent-color: ${PurposeColors.blue};
-  }
-
-  &:has(input:disabled) {
-    color: ${PurposeColors.gray30};
-  }
-`;
-
-
 const SubPurposeCard = styled.div`
   display: flex;
   align-items: center;
@@ -556,18 +459,6 @@ const SubPurposeCard = styled.div`
 const SubPurposeName = styled.span`
   min-width: 0;
   overflow-wrap: anywhere;
-`;
-
-const ReservableBadge = styled.span`
-  display: inline-flex;
-  align-items: center;
-  gap: 0.25rem;
-  padding: 0.1875rem 0.5rem;
-  border-radius: 999px;
-  background: ${PurposeColors.skyblue};
-  color: ${ColorData.colors.background};
-  font-size: 0.75rem;
-  white-space: nowrap;
 `;
 
 const EditCard = styled(Field)`

@@ -1,15 +1,12 @@
-export type ReservationStatus = 'RESERVATION' | 'NONE' | 'SUB_INCLUDE';
-
 export interface SubPurposeDto {
   subPurposeId: number;
   subPurpose: string;
-  subPurposeReservation: boolean;
 }
 
 export interface PurposeDto {
   purposeId: number;
   purpose: string;
-  reservationStatus: ReservationStatus;
+  subInclude: boolean;
   subPurposes: SubPurposeDto[];
 }
 
@@ -20,13 +17,12 @@ export interface PurposeListDto {
 export interface SubPurpose {
   id: number;
   name: string;
-  reservable: boolean;
 }
 
 export interface Purpose {
   id: number;
   purpose: string;
-  reservationStatus: ReservationStatus;
+  subInclude: boolean;
   subPurposes: SubPurpose[];
 }
 
@@ -34,24 +30,19 @@ export type PurposeResponse = Purpose;
 
 export interface CreatePurposeRequest {
   purpose: string;
-  reservationStatus: ReservationStatus;
 }
 
 export interface UpdatePurposeRequest {
   purpose: string;
-  reservationStatus: ReservationStatus;
 }
 
 export interface CreateSubPurposeRequest {
   purpose: string;
-  reservationStatus: ReservationStatus;
   subPurpose: string;
-  subPurposeReservation: boolean;
 }
 
 export interface UpdateSubPurposeRequest {
   subPurpose: string;
-  subPurposeReservation: boolean;
 }
 
 export type UpdatePurposeMovementRequest = {
@@ -62,11 +53,9 @@ export interface PurposeFormSubPurpose {
   key: string;
   serverId?: number;
   name: string;
-  reservable: boolean;
 }
 
 export interface PurposeFormValues {
   purpose: string;
-  reservationStatus: boolean;
   subPurposes: PurposeFormSubPurpose[];
 }
