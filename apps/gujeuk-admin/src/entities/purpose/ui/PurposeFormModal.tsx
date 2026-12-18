@@ -32,7 +32,10 @@ interface PurposeFormModalProps {
   initialValues?: Purpose;
   isSubmitting: boolean;
   onClose: () => void;
-  onSubmit: (values: PurposeFormValues) => void;
+  onSubmit: (
+    values: PurposeFormValues,
+    onSubPurposeCreated: (key: string, serverId: number) => void,
+  ) => void;
 }
 
 export const PurposeFormModal = ({
@@ -129,11 +132,22 @@ export const PurposeFormModal = ({
     event.preventDefault();
     if (isSubmitting || !trimmedPurpose || editing) return;
 
-    onSubmit({
-      purpose: trimmedPurpose,
-      description: description.trim(),
-      subPurposes,
-    });
+    const onSubPurposeCreated = (key: string, serverId: number) => {
+      setSubPurposes((current) =>
+        current.map((item) =>
+          item.key === key ? { ...item, serverId } : item,
+        ),
+      );
+    };
+
+    onSubmit(
+      {
+        purpose: trimmedPurpose,
+        description: description.trim(),
+        subPurposes,
+      },
+      onSubPurposeCreated,
+    );
   };
 
   return (

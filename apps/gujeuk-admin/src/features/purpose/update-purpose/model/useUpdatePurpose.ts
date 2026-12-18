@@ -3,6 +3,7 @@ import { AxiosError } from 'axios';
 import {
   createSubPurpose,
   deleteSubPurpose,
+  purposeList,
   updatePurpose,
   updatePurposeDescription,
   updateSubPurpose,
@@ -16,7 +17,15 @@ type UpdatePurposeVariables = PurposeFormValues & {
   originalPurpose: string;
   originalDescription: string;
   originalSubPurposes: SubPurpose[];
+  onProgress: (progress: UpdatePurposeProgress) => void;
 };
+
+export type UpdatePurposeProgress =
+  | { type: 'sub-purpose-created'; key: string; id: number; name: string }
+  | { type: 'sub-purpose-updated'; id: number; name: string }
+  | { type: 'sub-purpose-deleted'; id: number }
+  | { type: 'purpose-updated'; purpose: string }
+  | { type: 'description-updated'; description: string };
 
 export const useUpdatePurpose = () => {
   const queryClient = useQueryClient();
@@ -34,6 +43,7 @@ export const useUpdatePurpose = () => {
       originalPurpose,
       originalDescription,
       originalSubPurposes,
+      onProgress,
     }) => {
       const keptIds = new Set(
         subPurposes
@@ -42,7 +52,10 @@ export const useUpdatePurpose = () => {
       );
 
       for (const origin of originalSubPurposes) {
-        if (!keptIds.has(origin.id)) await deleteSubPurpose(origin.id);
+        if (!keptIds.has(origin.id)) {
+          await deleteSubPurpose(origin.id);
+          onProgress({ type: 'sub-purpose-deleted', id: origin.id });
+        }
       }
 
       for (const item of subPurposes) {
@@ -53,6 +66,11 @@ export const useUpdatePurpose = () => {
         if (origin && origin.name === item.name) continue;
 
         await updateSubPurpose(serverId, { subPurpose: item.name });
+        onProgress({
+          type: 'sub-purpose-updated',
+          id: serverId,
+          name: item.name,
+        });
       }
 
       for (const item of subPurposes) {
@@ -62,12 +80,31 @@ export const useUpdatePurpose = () => {
           purpose: originalPurpose,
           subPurpose: item.name,
         });
+
+        const updatedPurposeList = await purposeList();
+        const createdSubPurpose = updatedPurposeList
+          .find(({ id: listedPurposeId }) => listedPurposeId === id)
+          ?.subPurposes.find(({ name }) => name === item.name);
+        if (!createdSubPurpose) {
+          throw new Error(
+            `추가한 하위 방문 목적을 찾지 못했어요: ${item.name}`,
+          );
+        }
+
+        onProgress({
+          type: 'sub-purpose-created',
+          key: item.key,
+          id: createdSubPurpose.id,
+          name: item.name,
+        });
       }
 
       await updatePurpose(id, { purpose });
+      onProgress({ type: 'purpose-updated', purpose });
 
       if (description !== originalDescription) {
         await updatePurposeDescription(id, { description: description || null });
+        onProgress({ type: 'description-updated', description });
       }
     },
     onSettled: () => {
