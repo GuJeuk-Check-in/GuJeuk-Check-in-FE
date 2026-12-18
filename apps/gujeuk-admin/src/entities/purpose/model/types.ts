@@ -6,6 +6,7 @@ export interface SubPurposeDto {
 export interface PurposeDto {
   purposeId: number;
   purpose: string;
+  description?: string | null;
   subInclude: boolean;
   subPurposes: SubPurposeDto[];
 }
@@ -22,6 +23,7 @@ export interface SubPurpose {
 export interface Purpose {
   id: number;
   purpose: string;
+  description: string;
   subInclude: boolean;
   subPurposes: SubPurpose[];
 }
@@ -34,6 +36,10 @@ export interface CreatePurposeRequest {
 
 export interface UpdatePurposeRequest {
   purpose: string;
+}
+
+export interface UpdatePurposeDescriptionRequest {
+  description: string | null;
 }
 
 export interface CreateSubPurposeRequest {
@@ -57,5 +63,6 @@ export interface PurposeFormSubPurpose {
 
 export interface PurposeFormValues {
   purpose: string;
+  description: string;
   subPurposes: PurposeFormSubPurpose[];
 }

@@ -25,6 +25,8 @@ const FORM_TEXT = {
   },
 } as const;
 
+const DESCRIPTION_MAX_LENGTH = 100;
+
 interface PurposeFormModalProps {
   mode: PurposeFormMode;
   initialValues?: Purpose;
@@ -41,6 +43,9 @@ export const PurposeFormModal = ({
   onSubmit,
 }: PurposeFormModalProps) => {
   const [purpose, setPurpose] = useState(initialValues?.purpose ?? '');
+  const [description, setDescription] = useState(
+    initialValues?.description ?? '',
+  );
   const [subPurposes, setSubPurposes] = useState<PurposeFormSubPurpose[]>(() =>
     (initialValues?.subPurposes ?? []).map((item) => ({
       key: `server-${item.id}`,
@@ -53,10 +58,12 @@ export const PurposeFormModal = ({
   const nextKey = useRef(0);
   const dialogRef = useDialogFocusTrap(true);
   const inputRef = useRef<HTMLInputElement>(null);
+  const descriptionInputRef = useRef<HTMLInputElement>(null);
   const subPurposeInputRef = useRef<HTMLInputElement>(null);
   const editInputRef = useRef<HTMLInputElement>(null);
   const titleId = useId();
   const inputId = useId();
+  const descriptionInputId = useId();
   const subPurposeInputId = useId();
   const editInputId = useId();
   const text = FORM_TEXT[mode];
@@ -122,7 +129,11 @@ export const PurposeFormModal = ({
     event.preventDefault();
     if (isSubmitting || !trimmedPurpose || editing) return;
 
-    onSubmit({ purpose: trimmedPurpose, subPurposes });
+    onSubmit({
+      purpose: trimmedPurpose,
+      description: description.trim(),
+      subPurposes,
+    });
   };
 
   return (
@@ -164,12 +175,31 @@ export const PurposeFormModal = ({
               onKeyDown={(event) => {
                 if (event.key === 'Enter' && !event.nativeEvent.isComposing) {
                   event.preventDefault();
-                  subPurposeInputRef.current?.focus(); // Enter 누르면 하위 목적 입력창으로 이동하게 개선함.
+                  descriptionInputRef.current?.focus();
                 }
               }}
               placeholder='예: 노래방, PC, 독서'
               maxLength={30}
               required
+              disabled={isSubmitting}
+            />
+          </Field>
+
+          <Field>
+            <Label htmlFor={descriptionInputId}>방문 목적 설명</Label>
+            <Input
+              ref={descriptionInputRef}
+              id={descriptionInputId}
+              value={description}
+              onChange={(event) => setDescription(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter' && !event.nativeEvent.isComposing) {
+                  event.preventDefault();
+                  subPurposeInputRef.current?.focus();
+                }
+              }}
+              placeholder='예: 노래방 최대 4인'
+              maxLength={DESCRIPTION_MAX_LENGTH}
               disabled={isSubmitting}
             />
           </Field>

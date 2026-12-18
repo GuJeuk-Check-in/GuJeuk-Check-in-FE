@@ -25,6 +25,7 @@ export const useUpdatePurposeHandler = () => {
       {
         id: editingPurpose.id,
         originalPurpose: editingPurpose.purpose,
+        originalDescription: editingPurpose.description,
         originalSubPurposes: editingPurpose.subPurposes,
         ...values,
       },

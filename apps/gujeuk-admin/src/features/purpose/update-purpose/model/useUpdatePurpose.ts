@@ -4,6 +4,7 @@ import {
   createSubPurpose,
   deleteSubPurpose,
   updatePurpose,
+  updatePurposeDescription,
   updateSubPurpose,
   type PurposeFormValues,
   type SubPurpose,
@@ -13,6 +14,7 @@ import { reservationListKey } from '@entities/reservation';
 type UpdatePurposeVariables = PurposeFormValues & {
   id: number;
   originalPurpose: string;
+  originalDescription: string;
   originalSubPurposes: SubPurpose[];
 };
 
@@ -27,8 +29,10 @@ export const useUpdatePurpose = () => {
     mutationFn: async ({
       id,
       purpose,
+      description,
       subPurposes,
       originalPurpose,
+      originalDescription,
       originalSubPurposes,
     }) => {
       const keptIds = new Set(
@@ -61,6 +65,10 @@ export const useUpdatePurpose = () => {
       }
 
       await updatePurpose(id, { purpose });
+
+      if (description !== originalDescription) {
+        await updatePurposeDescription(id, { description: description || null });
+      }
     },
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: ['purposeList'] });
