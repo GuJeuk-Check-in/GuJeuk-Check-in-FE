@@ -67,7 +67,7 @@ const ReservationDashboardPage = ({
         <p role='status'>
           {readOnly
             ? '예약 가능한 시설이 없어요. 관리자에게 문의해 주세요.'
-            : '예약 가능한 시설이 없어요. 방문 목적 커스텀에서 예약 가능 시설을 설정해 주세요.'}
+            : '예약 가능한 시설이 없어요. 방문 목적 커스텀에서 방문 목적을 추가해 주세요.'}
         </p>
       )}
       {data && places.length > 0 && (

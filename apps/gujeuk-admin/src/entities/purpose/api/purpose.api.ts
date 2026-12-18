@@ -4,28 +4,26 @@ import {
   CreateSubPurposeRequest,
   Purpose,
   PurposeDto,
-  PurposeListDto,
+  UpdatePurposeDescriptionRequest,
   UpdatePurposeMovementRequest,
   UpdatePurposeRequest,
   UpdateSubPurposeRequest,
 } from '../model/types';
 
 const toPurpose = (dto: PurposeDto): Purpose => ({
-  id: dto.purposeId,
+  id: dto.id,
   purpose: dto.purpose,
-  reservationStatus: dto.reservationStatus,
+  description: dto.description ?? '',
+  subInclude: dto.subInclude,
   subPurposes: (dto.subPurposes ?? []).map((item) => ({
     id: item.subPurposeId,
     name: item.subPurpose,
-    reservable: item.subPurposeReservation,
   })),
 });
 
 export const purposeList = async (): Promise<Purpose[]> => {
-  const response = await axiosInstance.get<PurposeListDto>(
-    '/purpose/all/with-sub'
-  );
-  return (response.data?.purposes ?? []).map(toPurpose);
+  const response = await axiosInstance.get<PurposeDto[]>('/purpose/all');
+  return (response.data ?? []).map(toPurpose);
 };
 
 export const createPurpose = async (
@@ -39,6 +37,14 @@ export const updatePurpose = async (
   payload: UpdatePurposeRequest
 ): Promise<void> => {
   await axiosInstance.patch(`/purpose/${id}`, payload);
+};
+
+// 설명은 이름과 따로 저장한다. 빈 값이면 서버가 설명을 지운다.
+export const updatePurposeDescription = async (
+  id: number,
+  payload: UpdatePurposeDescriptionRequest
+): Promise<void> => {
+  await axiosInstance.patch(`/purpose/${id}/description`, payload);
 };
 
 export const updatePurposeMovement = async (

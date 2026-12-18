@@ -1,13 +1,8 @@
 import { useRef, type KeyboardEvent, type MouseEvent } from 'react';
 import { TileContainer, TileDeleteIcon, TileLabel } from '@center/ui/card';
 import styled from '@emotion/styled';
-import { LuCalendarCheck } from 'react-icons/lu';
 import { MdClose } from 'react-icons/md';
 import subItemIcon from '@shared/assets/purpose-sub-item.png';
-import {
-  isReservableStatus,
-  isSubIncludeStatus,
-} from '../model/reservationStatus';
 import type { Purpose } from '../model/types';
 import { PurposeColors } from './purposeColors';
 
@@ -27,15 +22,8 @@ export const PurposeCard = ({
   isDeleting,
 }: PurposeProps) => {
   const pressStartRef = useRef<{ x: number; y: number } | null>(null);
-  const hasSubPurposes =
-    purpose.subPurposes.length > 0 ||
-    isSubIncludeStatus(purpose.reservationStatus);
-  const isReservable = isReservableStatus(purpose.reservationStatus);
-  const editLabel = [
-    purpose.purpose,
-    isReservable && '예약 가능',
-    hasSubPurposes && '세부 항목 있음',
-  ]
+  const hasSubPurposes = purpose.subPurposes.length > 0 || purpose.subInclude;
+  const editLabel = [purpose.purpose, hasSubPurposes && '세부 항목 있음']
     .filter(Boolean)
     .join(', ');
 
@@ -62,7 +50,7 @@ export const PurposeCard = ({
   };
 
   return (
-    <Card isDisabled={isDeleting} $isReservable={isReservable}>
+    <Card isDisabled={isDeleting}>
       <EditButton
         type='button'
         aria-label={`${editLabel} 수정`}
@@ -73,20 +61,12 @@ export const PurposeCard = ({
         onClick={handleClick}
         onKeyDown={handleKeyDown}
       />
-      {(isReservable || hasSubPurposes) && (
+      {hasSubPurposes && (
         <BadgeList aria-hidden='true'>
-          {isReservable && (
-            <Badge>
-              <LuCalendarCheck />
-              예약 가능
-            </Badge>
-          )}
-          {hasSubPurposes && (
-            <Badge>
-              <img src={subItemIcon} width={14} height={14} alt='세부 항목 아이콘' />
-              세부 항목
-            </Badge>
-          )}
+          <Badge>
+            <img src={subItemIcon} width={14} height={14} alt='세부 항목 아이콘' />
+            세부 항목
+          </Badge>
         </BadgeList>
       )}
       <DeleteButton
@@ -110,18 +90,18 @@ export const PurposeCard = ({
 
 const DRAG_DISTANCE = 8;
 
-const Card = styled(TileContainer)<{ $isReservable: boolean }>`
+const Card = styled(TileContainer)`
   box-sizing: border-box;
   border-radius: 1.25rem;
   box-shadow: 0 0.25rem 0.25rem rgba(0, 0, 0, 0.25);
   color: ${PurposeColors.gray40};
   outline: 0 solid ${PurposeColors.skyblue};
-  outline-offset: ${({ $isReservable }) => ($isReservable ? '-2px' : '-1px')};
+  outline-offset: -1px;
   cursor: ${({ isDisabled }) => (isDisabled ? 'not-allowed' : 'pointer')};
   transition: outline-width 0.15s ease;
 
   &:hover {
-    outline-width: ${({ $isReservable }) => ($isReservable ? '2px' : '1px')};
+    outline-width: 1px;
   }
 `;
 
@@ -166,12 +146,6 @@ const Badge = styled.span`
   font-size: 0.8125rem;
   font-weight: 700;
   white-space: nowrap;
-
-  svg {
-    width: 0.875rem;
-    height: 0.875rem;
-    color: ${PurposeColors.skyblue};
-  }
 `;
 
 const DeleteButton = styled(TileDeleteIcon)`

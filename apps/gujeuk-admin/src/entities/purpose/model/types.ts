@@ -1,32 +1,27 @@
-export type ReservationStatus = 'RESERVATION' | 'NONE' | 'SUB_INCLUDE';
-
 export interface SubPurposeDto {
   subPurposeId: number;
   subPurpose: string;
-  subPurposeReservation: boolean;
 }
 
+// GET /purpose/all 응답 항목. 서버 고정 항목(PC 1~4번)은 내려오지 않는다.
 export interface PurposeDto {
-  purposeId: number;
+  id: number;
   purpose: string;
-  reservationStatus: ReservationStatus;
-  subPurposes: SubPurposeDto[];
-}
-
-export interface PurposeListDto {
-  purposes: PurposeDto[];
+  subInclude: boolean;
+  description: string | null;
+  subPurposes?: SubPurposeDto[];
 }
 
 export interface SubPurpose {
   id: number;
   name: string;
-  reservable: boolean;
 }
 
 export interface Purpose {
   id: number;
   purpose: string;
-  reservationStatus: ReservationStatus;
+  description: string;
+  subInclude: boolean;
   subPurposes: SubPurpose[];
 }
 
@@ -34,24 +29,23 @@ export type PurposeResponse = Purpose;
 
 export interface CreatePurposeRequest {
   purpose: string;
-  reservationStatus: ReservationStatus;
 }
 
 export interface UpdatePurposeRequest {
   purpose: string;
-  reservationStatus: ReservationStatus;
+}
+
+export interface UpdatePurposeDescriptionRequest {
+  description: string | null;
 }
 
 export interface CreateSubPurposeRequest {
   purpose: string;
-  reservationStatus: ReservationStatus;
   subPurpose: string;
-  subPurposeReservation: boolean;
 }
 
 export interface UpdateSubPurposeRequest {
   subPurpose: string;
-  subPurposeReservation: boolean;
 }
 
 export type UpdatePurposeMovementRequest = {
@@ -62,11 +56,10 @@ export interface PurposeFormSubPurpose {
   key: string;
   serverId?: number;
   name: string;
-  reservable: boolean;
 }
 
 export interface PurposeFormValues {
   purpose: string;
-  reservationStatus: boolean;
+  description: string;
   subPurposes: PurposeFormSubPurpose[];
 }

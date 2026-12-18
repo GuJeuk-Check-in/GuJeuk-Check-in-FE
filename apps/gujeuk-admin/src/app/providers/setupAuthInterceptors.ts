@@ -14,6 +14,7 @@ interface CustomAxiosRequestConfig extends InternalAxiosRequestConfig {
 
 interface ServerErrorResponse {
   message?: string;
+  description?: string;
 }
 
 interface CustomError extends Error {
@@ -185,7 +186,9 @@ export const setupAuthInterceptors = () => {
         return Promise.reject(new Error('다시 로그인을 진행해주세요.'));
       }
 
-      const customError: CustomError = new Error(errorMsg);
+      const customError: CustomError = new Error(
+        response.data?.description || errorMsg
+      );
       customError.status = status;
 
       return Promise.reject(customError);

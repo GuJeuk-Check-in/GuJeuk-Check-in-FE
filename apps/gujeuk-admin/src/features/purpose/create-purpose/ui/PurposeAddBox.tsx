@@ -11,6 +11,7 @@ import { useCreatePurpose } from '../model/useCreatePurpose';
 import { FaCheckCircle, FaExclamationTriangle } from 'react-icons/fa';
 import { useModal } from '@shared/hooks/useModal';
 import { Modal } from '../../../../shared/ui/modal/Modal';
+import { getApiErrorMessage } from '@shared/api';
 
 export const PurposeAddBox = () => {
   const { mutate: createMutate, isPending: isCreating } = useCreatePurpose();
@@ -40,11 +41,11 @@ export const PurposeAddBox = () => {
           });
         },
         onError: (error) => {
-          const message = error.response?.data?.message || '생성 실패';
+          const message = getApiErrorMessage(error, '생성 실패');
           openModal({
             icon: <FaExclamationTriangle color="#D88282" />,
             title: '생성 실패',
-            subtitle: message || '생성 실패',
+            subtitle: message,
             theme: 'warning',
             buttons: [
               { label: '닫기', variant: 'secondary', onClick: closeModal },
