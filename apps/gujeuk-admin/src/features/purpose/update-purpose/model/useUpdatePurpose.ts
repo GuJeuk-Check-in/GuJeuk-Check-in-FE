@@ -76,15 +76,22 @@ export const useUpdatePurpose = () => {
       for (const item of subPurposes) {
         if (item.serverId !== undefined) continue;
 
-        await createSubPurpose({
-          purpose: originalPurpose,
-          subPurpose: item.name,
-        });
-
-        const updatedPurposeList = await purposeList();
-        const createdSubPurpose = updatedPurposeList
+        let createdSubPurpose = (await purposeList())
           .find(({ id: listedPurposeId }) => listedPurposeId === id)
           ?.subPurposes.find(({ name }) => name === item.name);
+
+        if (!createdSubPurpose) {
+          await createSubPurpose({
+            purpose: originalPurpose,
+            subPurpose: item.name,
+          });
+
+          const updatedPurposeList = await purposeList();
+          createdSubPurpose = updatedPurposeList
+            .find(({ id: listedPurposeId }) => listedPurposeId === id)
+            ?.subPurposes.find(({ name }) => name === item.name); 
+        }
+
         if (!createdSubPurpose) {
           throw new Error(
             `추가한 하위 방문 목적을 찾지 못했어요: ${item.name}`,
