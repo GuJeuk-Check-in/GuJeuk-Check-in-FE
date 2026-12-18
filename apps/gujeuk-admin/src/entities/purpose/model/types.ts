@@ -3,16 +3,13 @@ export interface SubPurposeDto {
   subPurpose: string;
 }
 
+// GET /purpose/all 응답 항목. 서버 고정 항목(PC 1~4번)은 내려오지 않는다.
 export interface PurposeDto {
-  purposeId: number;
+  id: number;
   purpose: string;
-  description?: string | null;
   subInclude: boolean;
-  subPurposes: SubPurposeDto[];
-}
-
-export interface PurposeListDto {
-  purposes: PurposeDto[];
+  description: string | null;
+  subPurposes?: SubPurposeDto[];
 }
 
 export interface SubPurpose {

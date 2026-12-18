@@ -4,7 +4,6 @@ import {
   CreateSubPurposeRequest,
   Purpose,
   PurposeDto,
-  PurposeListDto,
   UpdatePurposeDescriptionRequest,
   UpdatePurposeMovementRequest,
   UpdatePurposeRequest,
@@ -12,7 +11,7 @@ import {
 } from '../model/types';
 
 const toPurpose = (dto: PurposeDto): Purpose => ({
-  id: dto.purposeId,
+  id: dto.id,
   purpose: dto.purpose,
   description: dto.description ?? '',
   subInclude: dto.subInclude,
@@ -23,10 +22,8 @@ const toPurpose = (dto: PurposeDto): Purpose => ({
 });
 
 export const purposeList = async (): Promise<Purpose[]> => {
-  const response = await axiosInstance.get<PurposeListDto>(
-    '/purpose/all/with-sub'
-  );
-  return (response.data?.purposes ?? []).map(toPurpose);
+  const response = await axiosInstance.get<PurposeDto[]>('/purpose/all');
+  return (response.data ?? []).map(toPurpose);
 };
 
 export const createPurpose = async (
