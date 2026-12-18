@@ -4,6 +4,7 @@ import { useModal } from '@shared/hooks';
 import { useUpdatePurpose } from '../model/useUpdatePurpose';
 import { FaRegCheckCircle, FaExclamationTriangle } from 'react-icons/fa';
 import { AxiosError } from 'axios';
+import { getApiErrorMessage } from '@shared/api';
 
 export const useUpdatePurposeHandler = () => {
   const { openModal, closeModal, isOpen, config } = useModal();
@@ -46,15 +47,15 @@ export const useUpdatePurposeHandler = () => {
           });
         },
         onError: (error: AxiosError<{ message?: string }>) => {
-          const message =
-            error.response?.data?.message ||
-            error.message ||
-            '수정 중 오류가 발생했습니다.';
+          const message = getApiErrorMessage(
+            error,
+            '수정 중 오류가 발생했습니다.',
+          );
 
           openModal({
             icon: <FaExclamationTriangle size={48} color="#D88282" />,
             title: '수정 실패',
-            subtitle: message || '수정 중 오류가 발생했습니다.',
+            subtitle: message,
             theme: 'warning',
             buttons: [
               {

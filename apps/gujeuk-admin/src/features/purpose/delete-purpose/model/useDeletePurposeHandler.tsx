@@ -3,6 +3,7 @@ import { useDeletePurposeList } from '../model/useDeletePurpose';
 import { FaRegCheckCircle, FaExclamationTriangle } from 'react-icons/fa';
 import { AxiosError } from 'axios';
 import { useState } from 'react';
+import { getApiErrorMessage } from '@shared/api';
 
 export const useDeletePurposeHandler = () => {
   const { openModal, closeModal, isOpen, config } = useModal();
@@ -57,13 +58,15 @@ export const useDeletePurposeHandler = () => {
         }, 300);
       },
       onError: (error: AxiosError<{ message?: string }>) => {
-        const message =
-          error.response?.data?.message || '삭제 중 오류가 발생했습니다.';
+        const message = getApiErrorMessage(
+          error,
+          '삭제 중 오류가 발생했습니다.',
+        );
 
         setDeletingId(null);
         openModal({
           title: '삭제 실패',
-          subtitle: message || '삭제 중 오류가 발생했습니다.',
+          subtitle: message,
           theme: 'warning',
           buttons: [
             {
