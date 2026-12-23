@@ -1,8 +1,9 @@
-import { useId, useRef, useState, type ReactNode } from 'react';
+import { useId, useRef, useState, type MouseEvent, type ReactNode } from 'react';
 import { FaCalendarDays } from 'react-icons/fa6';
 import { IoIosArrowBack, IoIosArrowDown, IoIosArrowForward, IoIosArrowUp } from 'react-icons/io';
 import { DropdownContainer, DropdownLabel, DropdownArrowIcon } from './DropdownParts';
 import { CalendarTrigger, CalendarValue, CalendarWrapper, StyledCalendar } from './CalendarParts';
+import { CalendarYearPicker } from './CalendarYearPicker';
 import { formatCalendarDate } from './dateFormatters';
 import 'react-calendar/dist/Calendar.css';
 
@@ -19,18 +20,47 @@ interface CalendarFieldProps {
   readonly maxDate?: Date;
 }
 
+const startOfMonth = (date: Date) => new Date(date.getFullYear(), date.getMonth(), 1);
+
 export const CalendarField = ({ value, onChange, label = '방문 날짜', legacy = false, invalid = false, icon, variant = 'default', span = 'full', formatValue = formatCalendarDate, maxDate }: CalendarFieldProps) => {
   const wide = variant === 'wide';
   const id = useId();
   const trigger = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
+  const [yearPicking, setYearPicking] = useState(false);
+  const [activeDate, setActiveDate] = useState(() => startOfMonth(value ?? new Date()));
 
   const handleDateSelect = (date: Date | null | [Date | null, Date | null]) => {
     if (!(date instanceof Date)) return;
     onChange(date);
     setOpen(false);
+    setYearPicking(false);
     trigger.current?.focus();
   };
+
+  const handleTriggerClick = () => {
+    if (!open) setActiveDate(startOfMonth(value ?? new Date()));
+
+    setYearPicking(false);
+    setOpen((previous) => !previous);
+  };
+
+  const handleWrapperClick = (event: MouseEvent<HTMLDivElement>) => {
+    if (!yearPicking) return;
+    if ((event.target as HTMLElement).closest('button, input')) return;
+
+    setYearPicking(false);
+  };
+
+  const handleYearChange = (year: number) => setActiveDate(new Date(year, activeDate.getMonth(), 1));
+
+  const handleActiveStartDateChange = ({ activeStartDate }: { activeStartDate: Date | null }) => {
+    if (activeStartDate) setActiveDate(activeStartDate);
+  };
+
+  const wideCalendarProps = wide
+    ? { view: 'month' as const, activeStartDate: activeDate, onActiveStartDateChange: handleActiveStartDateChange, onDrillUp: () => setYearPicking(true) }
+    : {};
 
   return (
     <DropdownContainer
@@ -49,7 +79,7 @@ export const CalendarField = ({ value, onChange, label = '방문 날짜', legacy
         $legacy={legacy} $invalid={invalid} aria-invalid={invalid || undefined} type="button" id={id} ref={trigger}
         aria-labelledby={`${id}-label ${id}-value`}
         aria-expanded={open} aria-controls={open ? `${id}-calendar` : undefined}
-        onClick={() => setOpen((previous) => !previous)}
+        onClick={handleTriggerClick}
       >
         {icon ?? <FaCalendarDays size={24} aria-hidden="true" />}
         <CalendarValue id={`${id}-value`} $placeholder={!value} $legacy={legacy}>
@@ -62,17 +92,27 @@ export const CalendarField = ({ value, onChange, label = '방문 날짜', legacy
         )}
       </CalendarTrigger>
       {open && (
-        <CalendarWrapper $legacy={legacy} $wide={wide} $span={span} id={`${id}-calendar`} role="group" aria-labelledby={`${id}-label`}>
-          <StyledCalendar
-            $legacy={legacy} $wide={wide} value={value} onChange={handleDateSelect} maxDate={maxDate}
-            calendarType="gregory" locale="ko-KR"
-            nextLabel={wide ? <IoIosArrowForward aria-hidden="true" /> : '›'}
-            prevLabel={wide ? <IoIosArrowBack aria-hidden="true" /> : '‹'}
-            next2Label={wide ? null : undefined} prev2Label={wide ? null : undefined}
-            formatDay={wide ? (_locale, date) => String(date.getDate()) : undefined}
-            navigationAriaLabel="달력 탐색" prevAriaLabel="이전 기간" nextAriaLabel="다음 기간"
-            prev2AriaLabel="이전 연도" next2AriaLabel="다음 연도"
-          />
+        <CalendarWrapper $legacy={legacy} $wide={wide} $span={span} id={`${id}-calendar`} role="group" aria-labelledby={`${id}-label`} onClick={handleWrapperClick}>
+          {wide && yearPicking ? (
+            <CalendarYearPicker
+              activeDate={activeDate}
+              maxYear={maxDate?.getFullYear()}
+              onYearChange={handleYearChange}
+              onClose={() => setYearPicking(false)}
+            />
+          ) : (
+            <StyledCalendar
+              {...wideCalendarProps}
+              $legacy={legacy} $wide={wide} value={value} onChange={handleDateSelect} maxDate={maxDate}
+              calendarType="gregory" locale="ko-KR"
+              nextLabel={wide ? <IoIosArrowForward aria-hidden="true" /> : '›'}
+              prevLabel={wide ? <IoIosArrowBack aria-hidden="true" /> : '‹'}
+              next2Label={wide ? null : undefined} prev2Label={wide ? null : undefined}
+              formatDay={wide ? (_locale, date) => String(date.getDate()) : undefined}
+              navigationAriaLabel="달력 탐색" prevAriaLabel="이전 기간" nextAriaLabel="다음 기간"
+              prev2AriaLabel="이전 연도" next2AriaLabel="다음 연도"
+            />
+          )}
         </CalendarWrapper>
       )}
     </DropdownContainer>
