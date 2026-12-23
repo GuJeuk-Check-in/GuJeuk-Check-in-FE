@@ -9,7 +9,7 @@ export interface DateParts {
 export const MIN_YEAR = 1900;
 export const MAX_YEAR = 2100;
 
-const clamp = (value: number, min: number, max: number) => Math.min(Math.max(value, min), max);
+export const clamp = (value: number, min: number, max: number) => Math.min(Math.max(value, min), max);
 
 export const wrap = (value: number, max: number) => ((value - 1 + max) % max) + 1;
 
