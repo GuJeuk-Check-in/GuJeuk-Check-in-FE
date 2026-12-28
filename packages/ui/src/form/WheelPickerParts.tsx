@@ -64,6 +64,9 @@ export const Spinner = ({
   useEffect(() => {
     if (previousCurrent.current !== current && !isTyping.current) setTyped(null);
     previousCurrent.current = current;
+  }, [current]);
+
+  useEffect(() => {
     isTyping.current = false;
   });
 
