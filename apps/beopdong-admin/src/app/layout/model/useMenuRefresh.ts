@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useLocation } from 'react-router-dom';
 
-const CLEAR_CACHE_PATHS: readonly string[] = ['/log', '/usage/current', '/usage/history'];
+const CLEAR_CACHE_PATHS: readonly string[] = ['/log', '/usage/current', '/usage/history', '/organ/user/all', '/purpose/all'];
 
 export const useMenuRefresh = () => {
   const queryClient = useQueryClient();
