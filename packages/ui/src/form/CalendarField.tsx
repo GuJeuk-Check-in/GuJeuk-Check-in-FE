@@ -1,4 +1,4 @@
-import { useId, useRef, useState, type MouseEvent, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type FocusEvent, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react';
 import { FaCalendarDays } from 'react-icons/fa6';
 import { IoIosArrowBack, IoIosArrowDown, IoIosArrowForward, IoIosArrowUp } from 'react-icons/io';
 import { DropdownContainer, DropdownLabel, DropdownArrowIcon } from './DropdownParts';
@@ -20,18 +20,39 @@ interface CalendarFieldProps {
   readonly maxDate?: Date;
 }
 
+const INTERACTIVE_SELECTOR = 'button, input';
+const YEAR_INPUT_SELECTOR = 'input';
+const CALENDAR_HEADER_SELECTOR = '.react-calendar__navigation__label';
+
 const startOfMonth = (date: Date) => new Date(date.getFullYear(), date.getMonth(), 1);
 
+const isInteractiveTarget = (event: MouseEvent<HTMLDivElement>) => Boolean((event.target as HTMLElement).closest(INTERACTIVE_SELECTOR));
+
 export const CalendarField = ({ value, onChange, label = '방문 날짜', legacy = false, invalid = false, icon, variant = 'default', span = 'full', formatValue = formatCalendarDate, maxDate }: CalendarFieldProps) => {
-  const wide = variant === 'wide';
   const id = useId();
+  const wide = variant === 'wide';
+
   const trigger = useRef<HTMLButtonElement>(null);
+  const calendarWrapper = useRef<HTMLDivElement>(null);
+  const wasYearPicking = useRef(false);
+
   const [open, setOpen] = useState(false);
   const [yearPicking, setYearPicking] = useState(false);
   const [activeDate, setActiveDate] = useState(() => startOfMonth(value ?? new Date()));
 
+  useEffect(() => {
+    if (wasYearPicking.current === yearPicking) return;
+
+    wasYearPicking.current = yearPicking;
+
+    const target = yearPicking ? YEAR_INPUT_SELECTOR : CALENDAR_HEADER_SELECTOR;
+
+    calendarWrapper.current?.querySelector<HTMLElement>(target)?.focus();
+  }, [yearPicking]);
+
   const handleDateSelect = (date: Date | null | [Date | null, Date | null]) => {
     if (!(date instanceof Date)) return;
+
     onChange(date);
     setOpen(false);
     setYearPicking(false);
@@ -45,9 +66,16 @@ export const CalendarField = ({ value, onChange, label = '방문 날짜', legacy
     setOpen((previous) => !previous);
   };
 
+  const handleWrapperMouseDown = (event: MouseEvent<HTMLDivElement>) => {
+    if (!yearPicking) return;
+    if (isInteractiveTarget(event)) return;
+
+    event.preventDefault();
+  };
+
   const handleWrapperClick = (event: MouseEvent<HTMLDivElement>) => {
     if (!yearPicking) return;
-    if ((event.target as HTMLElement).closest('button, input')) return;
+    if (isInteractiveTarget(event)) return;
 
     setYearPicking(false);
   };
@@ -56,7 +84,22 @@ export const CalendarField = ({ value, onChange, label = '방문 날짜', legacy
 
   const handleActiveStartDateChange = ({ action, activeStartDate }: { action: string; activeStartDate: Date | null }) => {
     if (action === 'drillUp') return;
-    if (activeStartDate) setActiveDate(activeStartDate);
+    if (!activeStartDate) return;
+
+    setActiveDate(activeStartDate);
+  };
+
+  const handleBlur = (event: FocusEvent<HTMLDivElement>) => {
+    if (event.currentTarget.contains(event.relatedTarget)) return;
+
+    setOpen(false);
+  };
+
+  const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (event.key !== 'Escape') return;
+
+    setOpen(false);
+    trigger.current?.focus();
   };
 
   const wideCalendarProps = wide
@@ -64,17 +107,7 @@ export const CalendarField = ({ value, onChange, label = '방문 날짜', legacy
     : {};
 
   return (
-    <DropdownContainer
-      onBlur={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
-      }}
-      onKeyDown={(event) => {
-        if (event.key === 'Escape') {
-          setOpen(false);
-          trigger.current?.focus();
-        }
-      }}
-    >
+    <DropdownContainer onBlur={handleBlur} onKeyDown={handleKeyDown}>
       <DropdownLabel id={`${id}-label`} htmlFor={id}>{label}</DropdownLabel>
       <CalendarTrigger
         $legacy={legacy} $invalid={invalid} aria-invalid={invalid || undefined} type="button" id={id} ref={trigger}
@@ -93,7 +126,7 @@ export const CalendarField = ({ value, onChange, label = '방문 날짜', legacy
         )}
       </CalendarTrigger>
       {open && (
-        <CalendarWrapper $legacy={legacy} $wide={wide} $span={span} id={`${id}-calendar`} role="group" aria-labelledby={`${id}-label`} onClick={handleWrapperClick}>
+        <CalendarWrapper $legacy={legacy} $wide={wide} $span={span} id={`${id}-calendar`} ref={calendarWrapper} role="group" aria-labelledby={`${id}-label`} onMouseDown={handleWrapperMouseDown} onClick={handleWrapperClick}>
           {wide && yearPicking ? (
             <CalendarYearPicker
               activeDate={activeDate}
