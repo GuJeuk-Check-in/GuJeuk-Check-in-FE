@@ -54,7 +54,8 @@ export const CalendarField = ({ value, onChange, label = '방문 날짜', legacy
 
   const handleYearChange = (year: number) => setActiveDate(new Date(year, activeDate.getMonth(), 1));
 
-  const handleActiveStartDateChange = ({ activeStartDate }: { activeStartDate: Date | null }) => {
+  const handleActiveStartDateChange = ({ action, activeStartDate }: { action: string; activeStartDate: Date | null }) => {
+    if (action === 'drillUp') return;
     if (activeStartDate) setActiveDate(activeStartDate);
   };
 
