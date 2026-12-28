@@ -7,4 +7,5 @@ export const useUserDetail = (userId: string) => useQuery({
   queryKey: userDetailQueryKey(userId),
   queryFn: ({ signal }) => getUserDetail(userId, signal),
   retry: false,
+  staleTime: 1000 * 60 * 5,
 });
