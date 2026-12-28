@@ -8,4 +8,5 @@ export const useUserSearch = (name: string) => useQuery({
   queryFn: ({ signal }) => searchUsers(name, signal),
   enabled: name !== '',
   retry: false,
+  staleTime: 1000 * 60,
 });
