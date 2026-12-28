@@ -30,6 +30,7 @@ const isInteractiveTarget = (event: MouseEvent<HTMLDivElement>) => Boolean((even
 
 export const CalendarField = ({ value, onChange, label = '방문 날짜', legacy = false, invalid = false, icon, variant = 'default', span = 'full', formatValue = formatCalendarDate, maxDate }: CalendarFieldProps) => {
   const id = useId();
+  const getMaxMonthIndex = (year: number) => (maxDate && year === maxDate.getFullYear() ? maxDate.getMonth() : 11);
   const wide = variant === 'wide';
 
   const trigger = useRef<HTMLButtonElement>(null);
@@ -80,7 +81,13 @@ export const CalendarField = ({ value, onChange, label = '방문 날짜', legacy
     setYearPicking(false);
   };
 
-  const handleYearChange = (year: number) => setActiveDate(new Date(year, activeDate.getMonth(), 1));
+  const handleYearChange = (year: number) => {
+    const month = Math.min(activeDate.getMonth(), getMaxMonthIndex(year));
+
+    setActiveDate(new Date(year, month, 1));
+  };
+
+  const handleMonthChange = (month: number) => setActiveDate(new Date(activeDate.getFullYear(), month - 1, 1));
 
   const handleActiveStartDateChange = ({ action, activeStartDate }: { action: string; activeStartDate: Date | null }) => {
     if (action === 'drillUp') return;
@@ -88,6 +95,8 @@ export const CalendarField = ({ value, onChange, label = '방문 날짜', legacy
 
     setActiveDate(activeStartDate);
   };
+
+  const maxMonth = maxDate && activeDate.getFullYear() === maxDate.getFullYear() ? maxDate.getMonth() + 1 : undefined;
 
   const handleBlur = (event: FocusEvent<HTMLDivElement>) => {
     if (event.currentTarget.contains(event.relatedTarget)) return;
@@ -131,7 +140,9 @@ export const CalendarField = ({ value, onChange, label = '방문 날짜', legacy
             <CalendarYearPicker
               activeDate={activeDate}
               maxYear={maxDate?.getFullYear()}
+              maxMonth={maxMonth}
               onYearChange={handleYearChange}
+              onMonthChange={handleMonthChange}
               onClose={() => setYearPicking(false)}
             />
           ) : (
