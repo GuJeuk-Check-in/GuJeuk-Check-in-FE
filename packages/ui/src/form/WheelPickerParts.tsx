@@ -23,6 +23,7 @@ interface SpinnerProps {
   readonly onType?: (digits: string) => void;
   readonly onEnter?: () => void;
   readonly maxDigits?: number;
+  readonly accentOnInteract?: boolean;
 }
 
 const WHEEL_STEP_DISTANCE = 50;
@@ -43,6 +44,7 @@ export const Spinner = ({
   onType,
   onEnter,
   maxDigits = 2,
+  accentOnInteract = false,
 }: SpinnerProps) => {
   const column = useRef<HTMLDivElement>(null);
   const [direction, setDirection] = useState<1 | -1>(1);
@@ -126,7 +128,7 @@ export const Spinner = ({
         </NeighborButton>
       )}
       {onType ? (
-        <Current $period={false}>
+        <Current $period={false} $accent={accentOnInteract}>
           <Roll key={current} data-roll $direction={direction} aria-hidden="true">{current}</Roll>
           <CurrentInput
             type="text"
@@ -297,7 +299,7 @@ const NeighborButton = styled.button<{ $period: boolean }>`
   }
 `;
 
-const Current = styled.div<{ $period: boolean }>`
+const Current = styled.div<{ $period: boolean; $accent?: boolean }>`
   position: relative;
   display: flex;
   align-items: center;
@@ -317,6 +319,25 @@ const Current = styled.div<{ $period: boolean }>`
   &:focus-within [data-roll] {
     visibility: hidden;
   }
+
+  ${({ $accent, theme }) => $accent && `
+    cursor: pointer;
+    transition: color 0.15s;
+
+    &:hover {
+      color: ${adminTokens(theme).colors.primary};
+    }
+
+    &:active,
+    &:focus-within {
+      color: ${adminTokens(theme).colors.primaryDark};
+    }
+
+    &:active input,
+    &:focus-within input {
+      color: ${adminTokens(theme).colors.primaryDark};
+    }
+  `}
 `;
 
 const CurrentInput = styled.input`

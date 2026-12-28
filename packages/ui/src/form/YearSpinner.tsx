@@ -25,6 +25,7 @@ export const YearSpinner = ({ year, minYear, maxYear, showLabel, onYearChange, o
       max={maxYear}
       valueText={`${year}년`}
       maxDigits={4}
+      accentOnInteract
       onStep={(delta) => changeYear(year + delta)}
       onType={(digits) => digits.length >= 4 && changeYear(Number(digits))}
       onEnter={onEnter}
