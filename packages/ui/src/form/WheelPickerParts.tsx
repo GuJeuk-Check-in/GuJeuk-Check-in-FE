@@ -58,6 +58,15 @@ export const Spinner = ({
   const stepForWheel = useRef(step);
   stepForWheel.current = step;
 
+  const isTyping = useRef(false);
+  const previousCurrent = useRef(current);
+
+  useEffect(() => {
+    if (previousCurrent.current !== current && !isTyping.current) setTyped(null);
+    previousCurrent.current = current;
+    isTyping.current = false;
+  });
+
   useEffect(() => {
     const element = column.current;
     if (!element) return undefined;
@@ -97,6 +106,7 @@ export const Spinner = ({
 
   const handleInput = (event: ChangeEvent<HTMLInputElement>) => {
     const digits = event.target.value.replace(/\D/g, '').slice(-maxDigits);
+    isTyping.current = true;
     setTyped(digits.length >= maxDigits ? null : digits);
     if (digits) onType?.(digits);
   };
