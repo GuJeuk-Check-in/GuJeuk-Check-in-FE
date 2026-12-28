@@ -16,6 +16,7 @@ import {
   wrap,
   type DateParts,
 } from './datePickerDate';
+import { YearSpinner } from './YearSpinner';
 import { Columns, Panel, PanelTitle, Spinner, Trigger, Value } from './WheelPickerParts';
 
 interface DatePickerFieldProps {
@@ -100,18 +101,13 @@ export const DatePickerField = ({ label, value, onChange, panelTitle = '날짜',
     });
   };
 
-  const stepYear = (delta: number) => updateDraft((date) => ({ year: date.year + delta }));
+  const changeYear = (year: number) => updateDraft(() => ({ year }));
 
   const stepMonth = (delta: number) =>
     updateDraft((date) => ({ month: wrap(date.month + delta, getMaxMonth(date.year, limit)) }));
 
   const stepDay = (delta: number) =>
     updateDraft((date) => ({ day: wrap(date.day + delta, getMaxDay(date.year, date.month, limit)) }));
-
-  const typeYear = (digits: string) => {
-    if (digits.length < 4) return;
-    updateDraft(() => ({ year: Number(digits) }));
-  };
 
   const typeMonth = (digits: string) => updateDraft(() => ({ month: Number(digits) }));
 
@@ -151,18 +147,11 @@ export const DatePickerField = ({ label, value, onChange, panelTitle = '날짜',
         <Panel id={`${id}-panel`} tabIndex={-1} role="group" aria-label={panelTitle}>
           <PanelTitle>{panelTitle}</PanelTitle>
           <Columns>
-            <Spinner
-              label="연도"
-              prev={draft.year > minYear ? String(draft.year - 1) : null}
-              current={String(draft.year)}
-              next={draft.year < limit.year ? String(draft.year + 1) : null}
-              valueNow={draft.year}
-              min={minYear}
-              max={limit.year}
-              valueText={`${draft.year}년`}
-              maxDigits={4}
-              onStep={stepYear}
-              onType={typeYear}
+            <YearSpinner
+              year={draft.year}
+              minYear={minYear}
+              maxYear={limit.year}
+              onYearChange={changeYear}
               onEnter={close}
             />
             {hasMonth && (

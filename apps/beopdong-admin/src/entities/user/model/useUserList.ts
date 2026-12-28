@@ -9,4 +9,5 @@ export const useUserList = () => useInfiniteQuery({
   initialPageParam: 0,
   getNextPageParam: ({ slice }) => (slice.last ? undefined : slice.number + 1),
   retry: false,
+  staleTime: 1000 * 60 * 5,
 });

@@ -143,6 +143,13 @@ export const StyledCalendar = styled(Calendar)<{ $legacy: boolean; $wide?: boole
   ${({ $wide, theme }) => $wide && `
     .react-calendar__navigation { margin-bottom: 2rem; }
     .react-calendar__navigation__label { font-size: 1.375rem; font-weight: 700; flex-grow: 0 !important; padding: 0 1.5rem; }
+    .react-calendar__navigation__label:enabled:hover,
+    .react-calendar__navigation__label:enabled:focus-visible { background: none; color: ${adminTokens(theme).colors.primary}; }
+    .react-calendar__navigation__label > span { text-decoration: underline transparent 0.125rem; text-underline-offset: 0.375rem; transition: color 0.15s, text-decoration-color 0.15s; }
+    .react-calendar__navigation__label:enabled:hover > span,
+    .react-calendar__navigation__label:enabled:focus-visible > span { text-decoration-color: ${adminTokens(theme).colors.primary}; }
+    .react-calendar__navigation__label:enabled:active { color: ${orangePalette.mainPressed}; }
+    .react-calendar__navigation__label:enabled:active > span { text-decoration-color: transparent; }
     .react-calendar__navigation button { font-size: 1.5rem; display: flex; align-items: center; justify-content: center; }
     .react-calendar__navigation button:enabled:hover,
     .react-calendar__navigation button:enabled:focus { background: none; }

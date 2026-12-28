@@ -39,6 +39,7 @@ export const usePurposeList = (refetchInterval?: number) => {
     select: toPurposes,
     retry: false,
     staleTime: PURPOSE_LIST_STALE_TIME_MS,
+    refetchOnMount: 'always',
     refetchInterval,
   });
 };
