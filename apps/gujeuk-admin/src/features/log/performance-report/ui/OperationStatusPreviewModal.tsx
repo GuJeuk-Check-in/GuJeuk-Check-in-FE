@@ -102,7 +102,9 @@ export const OperationStatusPreviewModal = ({
             onMonthChange={onMonthChange}
           />
           <ActionButtonGroup>
-            <PrimaryButton onClick={handlePrint}>PDF로 저장/인쇄</PrimaryButton>
+            <PrimaryButton onClick={handlePrint} disabled={isMonthLoading}>
+              PDF로 저장/인쇄
+            </PrimaryButton>
             <SecondaryButton onClick={onClose}>닫기</SecondaryButton>
           </ActionButtonGroup>
         </ActionBar>
