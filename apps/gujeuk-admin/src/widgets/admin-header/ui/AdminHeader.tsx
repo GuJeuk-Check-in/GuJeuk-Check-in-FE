@@ -10,6 +10,7 @@ import {
 import { Modal } from '@shared/ui/modal/Modal';
 import { useModal } from '@shared/hooks/useModal';
 import { useUserListExportExcel } from '@features/user/export-excel';
+import type { VisitStatisticsRequest } from '@entities/log';
 import {
   OperationStatusPreviewModal,
   type OperationStatusPreviewData,
@@ -17,12 +18,7 @@ import {
   useVisitPerformanceReport,
 } from '@features/log/performance-report';
 
-type ReportPeriod = {
-  readonly year: number;
-  readonly month: number;
-};
-
-const createDefaultReportPeriod = (): ReportPeriod => {
+const createDefaultReportPeriod = (): VisitStatisticsRequest => {
   const currentDate = new Date();
 
   return {
@@ -55,8 +51,10 @@ export const AdminHeader = () => {
     isPending: isFacilityUsageLoading,
   } = useFacilityUsageReport(modal);
 
+  const isOperationReportLoading =
+    isPerformanceLoading || isFacilityUsageLoading;
   const isOperationPreviewInitialLoading =
-    (isPerformanceLoading || isFacilityUsageLoading) && !operationPreviewData;
+    isOperationReportLoading && !operationPreviewData;
 
   const handleVisitListExcelExportClick = () => {
     setIsModalOpen(true);
@@ -73,18 +71,17 @@ export const AdminHeader = () => {
     throw error;
   };
 
-  const openOperationStatusPreview = async (month: number) => {
-    const currentReportPeriod = createDefaultReportPeriod();
-    const dataString = `${currentReportPeriod.year}-${month}`;
+  const openOperationStatusPreview = async (period: VisitStatisticsRequest) => {
+    const dataString = `${period.year}-${period.month}`;
     setPerformanceExportingDate(dataString);
 
     try {
       const [performance, facilityUsage] = await Promise.all([
-        fetchPerformanceReport({ year: currentReportPeriod.year, month }),
-        fetchFacilityUsageReport({ year: currentReportPeriod.year }),
+        fetchPerformanceReport(period),
+        fetchFacilityUsageReport({ year: period.year }),
       ]);
 
-      setSelectedReportPeriod({ year: currentReportPeriod.year, month });
+      setSelectedReportPeriod(period);
       setOperationPreviewData({ performance, facilityUsage });
     } catch (error) {
       ignoreHandledRequestError(error);
@@ -94,23 +91,22 @@ export const AdminHeader = () => {
   };
 
   const handleOperationStatusPreviewClick = () => {
-    void openOperationStatusPreview(selectedReportPeriod.month);
+    void openOperationStatusPreview(selectedReportPeriod);
   };
 
-  const handleReportMonthChange = async (month: number) => {
-    const dataString = `${selectedReportPeriod.year}-${month}`;
+  const handleReportMonthChange = async (period: VisitStatisticsRequest) => {
+    const dataString = `${period.year}-${period.month}`;
     setPerformanceExportingDate(dataString);
 
     try {
-      const performance = await fetchPerformanceReport({
-        year: selectedReportPeriod.year,
-        month,
-      });
+      const [performance, facilityUsage] = await Promise.all([
+        fetchPerformanceReport(period),
+        period.year !== selectedReportPeriod.year
+          ? fetchFacilityUsageReport({ year: period.year })
+          : Promise.resolve(null),
+      ]);
 
-      setSelectedReportPeriod((currentPeriod) => ({
-        ...currentPeriod,
-        month,
-      }));
+      setSelectedReportPeriod(period);
       setOperationPreviewData((currentData) => {
         if (!currentData) {
           return currentData;
@@ -119,6 +115,7 @@ export const AdminHeader = () => {
         return {
           ...currentData,
           performance,
+          facilityUsage: facilityUsage ?? currentData.facilityUsage,
         };
       });
     } catch (error) {
@@ -175,7 +172,7 @@ export const AdminHeader = () => {
         />
         <ExcelButton
           onClick={handleOperationStatusPreviewClick}
-          disabled={isOperationPreviewInitialLoading}
+          disabled={isOperationReportLoading}
           label="한글 파일 미리보기"
         />
         <ExcelButton
@@ -216,10 +213,12 @@ export const AdminHeader = () => {
         <OperationStatusPreviewModal
           isOpen={Boolean(operationPreviewData)}
           data={operationPreviewData}
-          selectedMonth={selectedReportPeriod.month}
-          isMonthLoading={isPerformanceLoading && Boolean(operationPreviewData)}
-          onMonthChange={(month) => {
-            void handleReportMonthChange(month);
+          selectedPeriod={selectedReportPeriod}
+          isMonthLoading={
+            isOperationReportLoading && Boolean(operationPreviewData)
+          }
+          onMonthChange={(period) => {
+            void handleReportMonthChange(period);
           }}
           onClose={() => setOperationPreviewData(null)}
         />
