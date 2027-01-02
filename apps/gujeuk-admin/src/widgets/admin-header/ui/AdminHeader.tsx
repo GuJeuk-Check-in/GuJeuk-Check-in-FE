@@ -11,6 +11,7 @@ import {
 import { Modal } from '@shared/ui/modal/Modal';
 import { useModal } from '@shared/hooks/useModal';
 import { useUserListExportExcel } from '@features/user/export-excel';
+import type { VisitStatisticsRequest } from '@entities/log';
 import {
   OperationStatusPreviewModal,
   type OperationStatusPreviewData,
@@ -18,12 +19,7 @@ import {
   useVisitPerformanceReport,
 } from '@features/log/performance-report';
 
-type ReportPeriod = {
-  readonly year: number;
-  readonly month: number;
-};
-
-const createDefaultReportPeriod = (): ReportPeriod => {
+const createDefaultReportPeriod = (): VisitStatisticsRequest => {
   const currentDate = new Date();
 
   return {
@@ -76,18 +72,17 @@ export const AdminHeader = () => {
     throw error;
   };
 
-  const openOperationStatusPreview = async (month: number) => {
-    const currentReportPeriod = createDefaultReportPeriod();
-    const dataString = `${currentReportPeriod.year}-${month}`;
+  const openOperationStatusPreview = async (period: VisitStatisticsRequest) => {
+    const dataString = `${period.year}-${period.month}`;
     setPerformanceExportingDate(dataString);
 
     try {
       const [performance, facilityUsage] = await Promise.all([
-        fetchPerformanceReport({ year: currentReportPeriod.year, month }),
-        fetchFacilityUsageReport({ year: currentReportPeriod.year, month }),
+        fetchPerformanceReport(period),
+        fetchFacilityUsageReport(period),
       ]);
 
-      setSelectedReportPeriod({ year: currentReportPeriod.year, month });
+      setSelectedReportPeriod(period);
       setOperationPreviewData({ performance, facilityUsage });
     } catch (error) {
       ignoreHandledRequestError(error);
@@ -97,23 +92,20 @@ export const AdminHeader = () => {
   };
 
   const handleOperationStatusPreviewClick = () => {
-    void openOperationStatusPreview(selectedReportPeriod.month);
+    void openOperationStatusPreview(selectedReportPeriod);
   };
 
-  const handleReportMonthChange = async (month: number) => {
-    const dataString = `${selectedReportPeriod.year}-${month}`;
+  const handleReportMonthChange = async (period: VisitStatisticsRequest) => {
+    const dataString = `${period.year}-${period.month}`;
     setPerformanceExportingDate(dataString);
 
     try {
       const [performance, facilityUsage] = await Promise.all([
-        fetchPerformanceReport({ year: selectedReportPeriod.year, month }),
-        fetchFacilityUsageReport({ year: selectedReportPeriod.year, month }),
+        fetchPerformanceReport(period),
+        fetchFacilityUsageReport(period),
       ]);
 
-      setSelectedReportPeriod((currentPeriod) => ({
-        ...currentPeriod,
-        month,
-      }));
+      setSelectedReportPeriod(period);
       setOperationPreviewData((currentData) => {
         if (!currentData) {
           return currentData;
@@ -226,12 +218,12 @@ export const AdminHeader = () => {
         <OperationStatusPreviewModal
           isOpen={Boolean(operationPreviewData)}
           data={operationPreviewData}
-          selectedMonth={selectedReportPeriod.month}
+          selectedPeriod={selectedReportPeriod}
           isMonthLoading={
             isOperationReportLoading && Boolean(operationPreviewData)
           }
-          onMonthChange={(month) => {
-            void handleReportMonthChange(month);
+          onMonthChange={(period) => {
+            void handleReportMonthChange(period);
           }}
           onClose={() => setOperationPreviewData(null)}
         />
