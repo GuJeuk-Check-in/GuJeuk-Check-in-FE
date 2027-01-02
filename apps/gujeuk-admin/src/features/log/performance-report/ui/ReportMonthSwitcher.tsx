@@ -1,69 +1,49 @@
+import type { VisitStatisticsRequest } from '@entities/log';
 import {
   MonthOptionButton,
   MonthSwitcher,
 } from './ReportMonthSwitcher.styles';
 
-const FIRST_REPORT_MONTH = 1;
-const LAST_REPORT_MONTH = 12;
-
-type MonthPosition = 'previous' | 'active' | 'next';
+const MONTH_POSITIONS = ['previous', 'active', 'next'] as const;
 
 type ReportMonthSwitcherProps = {
-  readonly selectedMonth: number;
+  readonly selectedPeriod: Readonly<VisitStatisticsRequest>;
   readonly isLoading: boolean;
-  readonly onMonthChange: (month: number) => void;
-};
-
-const getVisibleMonths = (selectedMonth: number) => {
-  const firstMonth = Math.max(FIRST_REPORT_MONTH, selectedMonth - 1);
-  const lastMonth = Math.min(LAST_REPORT_MONTH, selectedMonth + 1);
-
-  return Array.from(
-    { length: lastMonth - firstMonth + 1 },
-    (_, index) => firstMonth + index
-  );
-};
-
-const getMonthPosition = (
-  month: number,
-  selectedMonth: number
-): MonthPosition => {
-  if (month < selectedMonth) {
-    return 'previous';
-  }
-
-  if (month > selectedMonth) {
-    return 'next';
-  }
-
-  return 'active';
+  readonly onMonthChange: (period: VisitStatisticsRequest) => void;
 };
 
 export const ReportMonthSwitcher = ({
-  selectedMonth,
+  selectedPeriod,
   isLoading,
   onMonthChange,
 }: ReportMonthSwitcherProps) => {
   return (
     <MonthSwitcher aria-label="월별 실적 월 선택" role="group">
-      {getVisibleMonths(selectedMonth).map((month) => {
-        const monthPosition = getMonthPosition(month, selectedMonth);
+      {MONTH_POSITIONS.map((monthPosition, index) => {
+        const date = new Date(
+          selectedPeriod.year,
+          selectedPeriod.month - 2 + index,
+          1
+        );
+        const year = date.getFullYear();
+        const month = date.getMonth() + 1;
         const isSelected = monthPosition === 'active';
         const isDisabled = isLoading || isSelected;
 
         return (
           <MonthOptionButton
-            key={month}
+            key={`${year}-${month}`}
             aria-disabled={isDisabled}
-            aria-label={`${month}월 월별 실적 조회`}
+            aria-label={`${year}년 ${month}월 월별 실적 조회`}
             aria-pressed={isSelected}
             data-position={monthPosition}
+            title={`${year}년 ${month}월`}
             onClick={() => {
               if (isDisabled) {
                 return;
               }
 
-              onMonthChange(month);
+              onMonthChange({ year, month });
             }}
             type="button"
           >

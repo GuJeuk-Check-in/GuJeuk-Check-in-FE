@@ -1,5 +1,9 @@
 import { useEffect } from 'react';
-import type { FacilityUsageResponse, VisitStatisticsResponse } from '@entities/log';
+import type {
+  FacilityUsageResponse,
+  VisitStatisticsRequest,
+  VisitStatisticsResponse,
+} from '@entities/log';
 import {
   createFacilityUsageRows,
   FACILITY_CAPACITY,
@@ -43,16 +47,16 @@ export type OperationStatusPreviewData = {
 type OperationStatusPreviewModalProps = {
   readonly isOpen: boolean;
   readonly data: OperationStatusPreviewData | null;
-  readonly selectedMonth: number;
+  readonly selectedPeriod: Readonly<VisitStatisticsRequest>;
   readonly isMonthLoading: boolean;
-  readonly onMonthChange: (month: number) => void;
+  readonly onMonthChange: (period: VisitStatisticsRequest) => void;
   readonly onClose: () => void;
 };
 
 export const OperationStatusPreviewModal = ({
   isOpen,
   data,
-  selectedMonth,
+  selectedPeriod,
   isMonthLoading,
   onMonthChange,
   onClose,
@@ -97,12 +101,14 @@ export const OperationStatusPreviewModal = ({
             인쇄 화면에서 “PDF로 저장”을 선택하세요.
           </HelperText>
           <ReportMonthSwitcher
-            selectedMonth={selectedMonth}
+            selectedPeriod={selectedPeriod}
             isLoading={isMonthLoading}
             onMonthChange={onMonthChange}
           />
           <ActionButtonGroup>
-            <PrimaryButton onClick={handlePrint}>PDF로 저장/인쇄</PrimaryButton>
+            <PrimaryButton onClick={handlePrint} disabled={isMonthLoading}>
+              PDF로 저장/인쇄
+            </PrimaryButton>
             <SecondaryButton onClick={onClose}>닫기</SecondaryButton>
           </ActionButtonGroup>
         </ActionBar>
